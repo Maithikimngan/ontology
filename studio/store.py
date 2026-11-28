@@ -1,0 +1,221 @@
+"""Ontology của một bộ: workspaces/<domain>/ontology.json.
+
+Máy đề xuất từng mục (thực thể, thuộc tính, quan hệ, trạng thái, luật, quy định), mỗi mục kèm câu trích nguyên văn và
+vị trí trong tài liệu. Người duyệt từng mục: đồng ý, sửa (sửa xong tính là đã duyệt), bỏ, mở lại. Chỉ mục đã duyệt ra
+approved.yaml cho agent dùng. Mục có độ chắc "mau_thuan" phải kèm căn cứ mới được đồng ý.
+
+Phiên bản: "chốt" chụp lại toàn bộ mục đã duyệt vào versions/vN.json (+ .yaml), so được hai bản với nhau.
+"""
+from __future__ import annotations
+
+import json
+import threading
+from datetime import datetime, timezone
+from typing import Any, Optional
+
+import yaml
+
+from .config import atomic_write, data_dir, domain_dir
+
+KINDS = ("thuc_the", "thuoc_tinh", "quan_he", "trang_thai", "luat", "quy_dinh")
+CERTAINTY = ("chac", "can_doi_chieu", "mau_thuan")
+ACTIONS = ("dong_y", "sua", "bo", "mo_lai")
+STATUSES = ("de_xuat", "da_duyet", "da_bo")
+EDITABLE = ("name", "definition")
+_LOCK = threading.RLock()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _file(domain: str):
+    return domain_dir(domain) / "ontology.json"
+
+
+def domains() -> list[dict]:
+    d = data_dir()
+    if not d.exists():
+        return []
+    out = []
+    for f in sorted(d.glob("*/ontology.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        out.append({"domain": f.parent.name, "title": doc.get("title", f.parent.name)})
+    return out
+
+
+def create(domain: str, title: str) -> dict:
+    with _LOCK:
+        if _file(domain).exists():
+            raise ValueError(f"Bộ {domain} đã có.")
+        doc = {"domain": domain, "title": (title or domain).strip(), "created_at": _now(), "items": []}
+        _save(domain, doc)
+        return doc
+
+
+def load(domain: str) -> dict[str, Any]:
+    f = _file(domain)
+    if not f.exists():
+        raise ValueError(f"Chưa có bộ {domain}.")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def _save(domain: str, doc: dict[str, Any]) -> None:
+    atomic_write(_file(domain), json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+    atomic_write(domain_dir(domain) / "approved.yaml", export_yaml(domain, doc))
+
+
+def add_items(domain: str, items: list[dict]) -> dict[str, int]:
+    """Thêm mục đề xuất mới. Mã đã có (dù đã duyệt hay đã bỏ) thì giữ nguyên, không ghi đè quyết định của người."""
+    with _LOCK:
+        doc = load(domain)
+        have = {i["id"] for i in doc["items"]}
+        added = skipped = 0
+        for it in items:
+            if it["id"] in have:
+                skipped += 1
+                continue
+            it = dict(it, status="de_xuat", history=[{"action": "de_xuat", "by": it.get("proposed_by", "may"),
+                                                       "at": _now()}])
+            doc["items"].append(it)
+            have.add(it["id"])
+            added += 1
+        _save(domain, doc)
+        return {"added": added, "skipped": skipped}
+
+
+def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional[dict] = None,
+           note: str = "") -> dict[str, Any]:
+    if action not in ACTIONS:
+        raise ValueError(f"Thao tác không hợp lệ: {action}. Chỉ nhận: {', '.join(ACTIONS)}.")
+    note = (note or "").strip()
+    with _LOCK:
+        doc = load(domain)
+        item = next((i for i in doc["items"] if i["id"] == item_id), None)
+        if item is None:
+            raise ValueError(f"Không có mục {item_id}.")
+        entry: dict[str, Any] = {"action": action, "by": by, "at": _now()}
+        if action == "sua":
+            changes = {k: str(v).strip() for k, v in (changes or {}).items()}
+            if set(changes) - set(EDITABLE):
+                raise ValueError(f"Chỉ sửa được: {', '.join(EDITABLE)}.")
+            if not changes.get("name", item["name"]):
+                raise ValueError("Tên không được để trống.")
+            entry["before"] = {k: item.get(k, "") for k in changes}
+            item.update(changes)
+            item["status"] = "da_duyet"
+        elif action == "dong_y":
+            if item.get("certainty") == "mau_thuan" and not note:
+                raise ValueError("Mục này các nguồn nói khác nhau: ghi căn cứ (văn bản, người xác nhận) rồi mới đồng ý.")
+            item["status"] = "da_duyet"
+        elif action == "bo":
+            item["status"] = "da_bo"
+        else:
+            item["status"] = "de_xuat"
+        if note:
+            entry["note"] = note
+            item["review_note"] = note
+        item.setdefault("history", []).append(entry)
+        _save(domain, doc)
+        return item
+
+
+def summary(domain: str, doc: Optional[dict] = None) -> dict[str, int]:
+    counts = {s: 0 for s in STATUSES}
+    for i in (doc or load(domain))["items"]:
+        counts[i.get("status", "de_xuat")] += 1
+    return counts
+
+
+def approved(doc: dict) -> dict[str, dict]:
+    return {i["id"]: i for i in doc["items"] if i.get("status") == "da_duyet"}
+
+
+def export_yaml(domain: str, doc: Optional[dict] = None) -> str:
+    """Các mục đã duyệt, dạng YAML gọn cho agent. Quan hệ chỉ ra khi cả hai đầu đã duyệt."""
+    doc = doc or load(domain)
+    ok = approved(doc)
+
+    def base(i: dict) -> dict:
+        out = {"title": i["name"]}
+        if i.get("definition"):
+            out["description"] = i["definition"]
+        src = i.get("source") or {}
+        if src:
+            out["source"] = f"{src.get('file')}:{src.get('line')}"
+        if i.get("review_note"):
+            out["review_note"] = i["review_note"]
+        return out
+
+    pick = lambda kind: {k: base(v) for k, v in ok.items() if v["kind"] == kind}  # noqa: E731
+    relations = [dict(base(v), id=k, **{"from": v["from"], "to": v["to"]})
+                 for k, v in ok.items() if v["kind"] == "quan_he" and v.get("from") in ok and v.get("to") in ok]
+    out = {"domain": doc.get("domain", domain), "title": doc.get("title", domain),
+           "classes": pick("thuc_the"), "attributes": pick("thuoc_tinh"), "relations": relations,
+           "states": pick("trang_thai"), "rules": pick("luat"), "regulations": pick("quy_dinh")}
+    return yaml.safe_dump(out, allow_unicode=True, sort_keys=False)
+
+
+# ── Phiên bản ────────────────────────────────────────────────────────────────
+
+def _vdir(domain: str):
+    return domain_dir(domain) / "versions"
+
+
+def versions(domain: str) -> list[dict]:
+    f = _vdir(domain) / "index.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+
+
+def freeze(domain: str, note: str, by: str) -> dict:
+    """Chốt phiên bản: chụp các mục đã duyệt. Không có gì đổi so với bản trước thì từ chối."""
+    with _LOCK:
+        doc = load(domain)
+        snap = {k: {f: v.get(f) for f in ("kind", "name", "definition", "from", "to", "review_note", "source")}
+                for k, v in approved(doc).items()}
+        if not snap:
+            raise ValueError("Chưa có mục nào được duyệt để chốt.")
+        idx = versions(domain)
+        if idx and _snapshot(domain, idx[-1]["version"]) == snap:
+            raise ValueError("Không có gì thay đổi so với bản trước.")
+        n = (idx[-1]["version"] + 1) if idx else 1
+        vd = _vdir(domain)
+        atomic_write(vd / f"v{n}.json", json.dumps(snap, ensure_ascii=False, indent=2))
+        atomic_write(vd / f"v{n}.yaml", export_yaml(domain, doc))
+        meta = {"version": n, "note": (note or "").strip(), "by": by, "at": _now(), "items": len(snap)}
+        idx.append(meta)
+        atomic_write(vd / "index.json", json.dumps(idx, ensure_ascii=False, indent=2))
+        return meta
+
+
+def _snapshot(domain: str, n: int) -> dict:
+    f = _vdir(domain) / f"v{n}.json"
+    if not f.exists():
+        raise ValueError(f"Không có phiên bản {n}.")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def version_yaml(domain: str, n: int) -> str:
+    f = _vdir(domain) / f"v{n}.yaml"
+    if not f.exists():
+        raise ValueError(f"Không có phiên bản {n}.")
+    return f.read_text(encoding="utf-8")
+
+
+def diff(domain: str, a: int, b: Optional[int] = None) -> dict:
+    """So bản a với bản b (bỏ trống b là so với hiện tại: các mục đang được duyệt)."""
+    old = _snapshot(domain, a)
+    if b is None:
+        new = {k: {f: v.get(f) for f in ("kind", "name", "definition", "from", "to", "review_note", "source")}
+               for k, v in approved(load(domain)).items()}
+    else:
+        new = _snapshot(domain, b)
+    added = [dict(new[k], id=k) for k in new if k not in old]
+    removed = [dict(old[k], id=k) for k in old if k not in new]
+    changed = []
+    for k in new:
+        if k in old:
+            fields = [f for f in ("name", "definition", "from", "to") if (old[k].get(f) or "") != (new[k].get(f) or "")]
+            if fields:
+                changed.append({"id": k, "fields": {f: [old[k].get(f), new[k].get(f)] for f in fields}})
+    return {"added": added, "removed": removed, "changed": changed}

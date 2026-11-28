@@ -1,0 +1,54 @@
+"""Chạy đề xuất ở nền (mất vài phút), mỗi bộ một việc tại một thời điểm. Kết quả lần gần nhất lưu last_job.json."""
+from __future__ import annotations
+
+import json
+import threading
+from datetime import datetime, timezone
+
+from . import extract
+from .config import atomic_write, domain_dir
+
+_STATE: dict[str, dict] = {}
+_LOCK = threading.Lock()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def status(domain: str) -> dict:
+    with _LOCK:
+        if domain in _STATE:
+            return dict(_STATE[domain])
+    f = domain_dir(domain) / "last_job.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"state": "chua_chay"}
+
+
+def start(domain: str, names: list[str] | None = None, runner=None) -> dict:
+    with _LOCK:
+        if _STATE.get(domain, {}).get("state") == "dang_chay":
+            raise ValueError("Đang đề xuất cho bộ này, chờ xong đã.")
+        _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu"}
+
+    def progress(msg: str) -> None:
+        with _LOCK:
+            _STATE[domain]["message"] = msg
+
+    def work() -> None:
+        try:
+            kw = {"progress": progress}
+            if runner:
+                kw["runner"] = runner
+            res = extract.propose(domain, names, **kw)
+            final = {"state": "xong", "result": res, "message": f"Thêm {res['added']} mục, loại {len(res['rejected'])}"}
+        except Exception as exc:  # noqa: BLE001 - báo lỗi cho người dùng thấy
+            final = {"state": "loi", "message": str(exc)[:500]}
+        with _LOCK:
+            final["started_at"] = _STATE[domain]["started_at"]
+            final["finished_at"] = _now()
+            _STATE.pop(domain, None)
+        atomic_write(domain_dir(domain) / "last_job.json", json.dumps(final, ensure_ascii=False, indent=2))
+
+    t = threading.Thread(target=work, daemon=True, name=f"propose-{domain}")
+    t.start()
+    return {"state": "dang_chay"}

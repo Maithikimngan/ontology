@@ -1,0 +1,110 @@
+"""Tài liệu nguồn của một bộ: lưu bản gốc và bản chữ (để trích dẫn theo dòng)."""
+from __future__ import annotations
+
+import io
+import re
+import unicodedata
+from pathlib import Path
+
+from .config import atomic_write, domain_dir
+
+ALLOWED = (".md", ".txt", ".pdf", ".docx")
+MAX_BYTES = 20 * 1024 * 1024
+_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def _dir(domain: str) -> Path:
+    return domain_dir(domain) / "sources"
+
+
+def safe_name(name: str) -> str:
+    base = unicodedata.normalize("NFKD", Path(name or "").name).encode("ascii", "ignore").decode()
+    base = _SAFE.sub("-", base).strip("-.") or "tai-lieu"
+    return base[:80]
+
+
+def to_text(name: str, data: bytes) -> str:
+    ext = Path(name).suffix.lower()
+    if ext in (".md", ".txt"):
+        return data.decode("utf-8", errors="replace")
+    if ext == ".pdf":
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        return "\n".join((p.extract_text() or "") for p in reader.pages)
+    if ext == ".docx":
+        import docx
+        doc = docx.Document(io.BytesIO(data))
+        return "\n".join(p.text for p in doc.paragraphs)
+    raise ValueError(f"Chưa đọc được loại tệp {ext}. Nhận: {', '.join(ALLOWED)}.")
+
+
+def add(domain: str, name: str, data: bytes) -> dict:
+    """Lưu tài liệu và bản chữ. Trùng tên thì ghi đè (tải lại bản mới)."""
+    if len(data) > MAX_BYTES:
+        raise ValueError("Tệp lớn hơn 20 MB.")
+    if Path(name or "").suffix.lower() not in ALLOWED:
+        raise ValueError(f"Chỉ nhận {', '.join(ALLOWED)}.")
+    fname = safe_name(name)
+    text = to_text(fname, data)
+    if not text.strip():
+        raise ValueError("Không đọc được chữ nào trong tệp (PDF scan cần OCR trước).")
+    d = _dir(domain)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / fname).write_bytes(data)
+    atomic_write(d / f"{fname}.txt", text)
+    return {"name": fname, "chars": len(text), "lines": text.count("\n") + 1}
+
+
+def remove(domain: str, name: str) -> None:
+    fname = safe_name(name)
+    for p in (_dir(domain) / fname, _dir(domain) / f"{fname}.txt"):
+        p.unlink(missing_ok=True)
+
+
+def listing(domain: str) -> list[dict]:
+    d = _dir(domain)
+    if not d.exists():
+        return []
+    out = []
+    for txt in sorted(d.glob("*.txt")):
+        orig = txt.with_suffix("")
+        if not orig.exists():
+            continue
+        text = txt.read_text(encoding="utf-8")
+        out.append({"name": orig.name, "chars": len(text), "lines": text.count("\n") + 1})
+    return out
+
+
+def text_of(domain: str, name: str) -> str:
+    return (_dir(domain) / f"{safe_name(name)}.txt").read_text(encoding="utf-8")
+
+
+def _norm(s: str) -> str:
+    return " ".join(s.replace("“", '"').replace("”", '"').replace("’", "'").split())
+
+
+def locate(text: str, quote: str) -> int | None:
+    """Dòng (tính từ 1) chứa câu trích; so sau khi gộp khoảng trắng và chuẩn hoá ngoặc kép. Không thấy thì None."""
+    q = _norm(quote)
+    if len(q) < 8:
+        return None
+    pos = text.find(quote)
+    if pos >= 0:
+        return text.count("\n", 0, pos) + 1
+    # So theo bản đã chuẩn hoá, rồi đổi vị trí về dòng của bản gốc.
+    flat, index = [], []
+    prev_space = False
+    for i, ch in enumerate(text.replace("“", '"').replace("”", '"').replace("’", "'")):
+        if ch.isspace():
+            if prev_space or not flat:
+                continue
+            flat.append(" ")
+            prev_space = True
+        else:
+            flat.append(ch)
+            prev_space = False
+        index.append(i)
+    pos = "".join(flat).find(q)
+    if pos < 0:
+        return None
+    return text.count("\n", 0, index[pos]) + 1
