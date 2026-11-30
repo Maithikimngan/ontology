@@ -116,6 +116,10 @@ Các bước cho FDE:
      docker compose run --rm studio uv run onto-user add <tên> --vai-tro quan_tri
      ```
 
+   Compose gán Caddy địa chỉ cố định `172.28.0.10` trong mạng riêng và đặt `ONTO_TRUSTED_PROXY` theo địa chỉ đó, để
+   Studio thấy IP thật của người dùng. Đổi dải mạng thì đổi cả hai; nếu để trống, giới hạn đăng nhập sai theo IP sẽ tính
+   chung cho mọi người (vì ai cũng đến từ Caddy).
+
 4. **Khởi chạy Studio và Caddy HTTPS** (trỏ DNS của `ONTO_DOMAIN` về server và mở cổng 80, 443):
 
    ```bash

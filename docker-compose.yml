@@ -16,12 +16,17 @@ services:
       ONTO_DEEPSEEK_MODEL: ${ONTO_DEEPSEEK_MODEL:-}
       ONTO_INIT_ADMIN_USER: ${ONTO_INIT_ADMIN_USER:-}
       ONTO_INIT_ADMIN_PASSWORD_FILE: ${ONTO_INIT_ADMIN_USER:+/run/secrets/init_admin_password}
-      ONTO_TRUSTED_PROXY: ${ONTO_TRUSTED_PROXY:-}
+      # Mọi request đi qua Caddy (địa chỉ cố định bên dưới); thiếu dòng này thì giới hạn đăng nhập sai theo IP
+      # tính chung cho mọi người dùng.
+      ONTO_TRUSTED_PROXY: ${ONTO_TRUSTED_PROXY:-172.28.0.10}
       ONTO_COOKIE_INSECURE: ${ONTO_COOKIE_INSECURE:-}
     secrets:
       - init_admin_password
     volumes:
       - onto_data:/data
+    networks:
+      onto:
+        ipv4_address: 172.28.0.20
 
   caddy:
     image: caddy:2-alpine
@@ -37,6 +42,15 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      onto:
+        ipv4_address: 172.28.0.10
+
+networks:
+  onto:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
 
 secrets:
   init_admin_password:
