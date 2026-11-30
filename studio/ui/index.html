@@ -233,6 +233,23 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 .g-detail .rel b { font-weight:500; color:var(--text); padding:2px 8px; border-radius:var(--r-sm); background:var(--raised); }
 .g-extra { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
 
+/* ===== Người dùng & Tài khoản ===== */
+.user-bar { display:flex; align-items:center; gap:8px; }
+.user-who { display:flex; align-items:center; gap:8px; font-size:var(--fs-small); color:var(--text-dim); padding:0 4px; }
+.user-who .nm { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font-weight:500; }
+.acc-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 16px; margin-top:14px; }
+.acc-grid .lbl { margin:0 0 6px; }
+.acc-list { padding:0; margin-top:10px; }
+.acc-list > li { list-style:none; padding:14px 0; border-top:1px solid var(--separator); display:flex; flex-direction:column; gap:10px; }
+.acc-list > li:first-child { border-top:0; }
+.acc-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.acc-info { min-width:0; display:flex; flex-direction:column; gap:2px; }
+.acc-name { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:500; }
+.acc-acts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.acc-pw { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:var(--r); background:var(--canvas); border:1px solid var(--separator); }
+.acc-pw .field { flex:1; min-width:220px; }
+.notice { border:1px solid color-mix(in srgb, var(--success) 55%, transparent); background:color-mix(in srgb, var(--success) 8%, transparent); }
+
 .only-sm { display:none; }
 
 /* ===== Hẹp ===== */
@@ -245,6 +262,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   .brand { border-right:0; padding-right:0; }
   .tabs button { padding:10px 8px; }
   .tabs .lb { display:none; } .tabs button.on .lb { display:inline; }
+  .acc-grid { grid-template-columns:1fr; }
 }
 </style>
 </head>
@@ -255,6 +273,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     <div class="doc" id="doc"></div>
     <div class="right">
       <select class="field field-sm only-sm" id="dom-sm" aria-label="Chọn bộ ontology"></select>
+      <div class="user-bar" id="user-bar"></div>
       <button class="btn btn-secondary btn-icon" id="theme" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối"><i data-lucide="sun-moon"></i></button>
     </div>
   </header>
@@ -268,7 +287,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 (() => {
   "use strict";
   const root = document.getElementById("root"), side = document.getElementById("side"),
-        docEl = document.getElementById("doc"), domSm = document.getElementById("dom-sm");
+        docEl = document.getElementById("doc"), domSm = document.getElementById("dom-sm"),
+        userBar = document.getElementById("user-bar");
 
   const KIND = { thuc_the: ["Thực thể", "box"], thuoc_tinh: ["Thuộc tính", "tag"], quan_he: ["Quan hệ", "arrow-right-left"],
                  trang_thai: ["Trạng thái", "circle-dot"], luat: ["Luật nghiệp vụ", "list-checks"], quy_dinh: ["Quy định pháp luật", "landmark"] };
@@ -278,9 +298,13 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     mau_thuan: ["Các nguồn nói khác nhau", "var(--danger)", "Hai tài liệu nói khác nhau. Phải ghi căn cứ mới đồng ý được."],
   };
   const STATUS = { de_xuat: "Chờ duyệt", da_duyet: "Đã duyệt", da_bo: "Đã bỏ" };
+  const ROLE = { xem: "Xem", duyet: "Duyệt", quan_tri: "Quản trị" };
+  const ROLE_CAP = { xem: 1, duyet: 2, quan_tri: 3 };
 
+  let phien = null;
   let domains = [], domain = new URLSearchParams(location.search).get("bo") || "", data = null,
       view = "", tab = "de_xuat", kind = "", editing = null, flash = "", busy = "", diffOut = null, poll = null;
+  let accounts = [], accLoading = false, accPwUser = null, accNotice = "";
   let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
   let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
@@ -288,9 +312,21 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const icon = (n, cls) => `<i data-lucide="${n}"${cls ? ` class="${cls}"` : ""}></i>`;
   const D = () => "api/" + encodeURIComponent(domain);
+  const isServer = () => !!(phien && phien.che_do === "server");
+  const canDuyet = () => !isServer() || (ROLE_CAP[phien.vai_tro] || 0) >= 2;
+  const canQuanTri = () => !isServer() || (ROLE_CAP[phien.vai_tro] || 0) >= 3;
 
   async function api(path, opts) {
-    const r = await fetch(path, Object.assign({ credentials: "same-origin" }, opts || {}));
+    const o = Object.assign({ credentials: "same-origin" }, opts || {});
+    const method = (o.method || "GET").toUpperCase();
+    if ((method === "POST" || method === "DELETE" || method === "PUT" || method === "PATCH") && phien && phien.csrf) {
+      o.headers = Object.assign({}, o.headers || {}, { "X-Onto-CSRF": phien.csrf });
+    }
+    const r = await fetch(path, o);
+    if (r.status === 401) {
+      location.replace("/dang-nhap");
+      return new Promise(() => {});
+    }
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(body.detail || `Máy chủ trả lỗi ${r.status}`);
     return body;
@@ -302,18 +338,45 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     return a && root.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA");
   }
 
+  async function init() {
+    try {
+      const r = await fetch("/api/phien", { credentials: "same-origin" });
+      if (r.status === 401) { location.replace("/dang-nhap"); return; }
+      const p = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(p.detail || `Máy chủ trả lỗi ${r.status}`);
+      if (p.can_tao_quan_tri) { location.replace("/dang-nhap"); return; }
+      phien = p;
+    } catch (e) {
+      flash = e.message || "Không kiểm tra được phiên đăng nhập.";
+      render();
+      return;
+    }
+    await load();
+  }
+
   async function load(fromPoll) {
     try {
       domains = await api("api/domains");
       if (domain && !domains.some((d) => d.domain === domain)) domain = "";
-      if (!domain && domains.length && view !== "new") domain = domains[0].domain;
+      if (!domain && domains.length && view !== "new" && view !== "accounts") domain = domains[0].domain;
       const first = !data || data.domain !== domain;
       data = domain ? await api(D()) : null;
       if (data && first && !view) view = data.summary.de_xuat ? "review" : "docs";
       if (data && data.job.state === "dang_chay") { if (!poll) poll = setInterval(() => load(true), 4000); }
       else if (poll) { clearInterval(poll); poll = null; }
     } catch (e) { flash = e.message; }
-    if (fromPoll && typing()) { tick(); return; }   // đừng xóa chữ người đang gõ
+    if (fromPoll && (typing() || view === "accounts")) { tick(); return; }   // đừng xóa chữ người đang gõ
+    render();
+  }
+
+  async function loadAccounts() {
+    if (!isServer() || !canQuanTri()) return;
+    accLoading = true;
+    render();
+    try {
+      accounts = await api("api/tai-khoan");
+    } catch (e) { flash = e.message; }
+    accLoading = false;
     render();
   }
 
@@ -321,6 +384,12 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     busy = label; render();
     try { await fn(); flash = ""; } catch (e) { flash = e.message; }
     busy = ""; await load();
+  }
+
+  async function accAct(label, fn) {
+    busy = label; accNotice = ""; render();
+    try { await fn(); flash = ""; } catch (e) { flash = e.message; }
+    busy = ""; await loadAccounts();
   }
 
   /* ---------- thời gian ---------- */
@@ -334,13 +403,33 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   setInterval(tick, 1000);
 
   /* ---------- khung ---------- */
+  function userBarHtml() {
+    if (!isServer()) return "";
+    const label = phien.ten_hien_thi || phien.ten;
+    const role = ROLE[phien.vai_tro] || phien.vai_tro;
+    return `<div class="user-who hide-sm" title="${esc(phien.ten)}">${icon("user")}<span class="nm">${esc(label)}</span><span class="pill">${esc(role)}</span></div>
+      <button class="btn btn-secondary" data-logout aria-label="Đăng xuất" title="Đăng xuất">${icon("log-out")}<span class="hide-sm">Đăng xuất</span></button>`;
+  }
+
   function sideHtml() {
-    const items = domains.map((d) => `<button class="side-item ${d.domain === domain && view !== "new" ? "on" : ""}" data-dom="${esc(d.domain)}">
+    const items = domains.map((d) => `<button class="side-item ${d.domain === domain && view !== "new" && view !== "accounts" ? "on" : ""}" data-dom="${esc(d.domain)}">
         ${icon("folder")}<span class="nm">${esc(d.title)}</span></button>`).join("");
-    return `<button class="side-new" data-view="new">${icon("plus")}Bộ mới</button>
+    const newBtn = canQuanTri() ? `<button class="side-new" data-view="new">${icon("plus")}Bộ mới</button>` : "";
+    const adminNav = isServer() && canQuanTri()
+      ? `<div class="side-label" style="margin-top:20px">Quản trị</div>
+         <button class="side-item ${view === "accounts" ? "on" : ""}" data-view="accounts">${icon("users")}<span class="nm">Tài khoản</span></button>`
+      : "";
+    const guiToi = data && data.model && data.model.gui_toi;
+    const foot = isServer()
+      ? (guiToi
+          ? `Chạy trên server. Tài liệu được gửi tới ${esc(guiToi)} để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.`
+          : "Chạy trên server. Tài liệu được gửi tới nhà cung cấp model để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.")
+      : "Chạy trên máy này. Tài liệu được gửi tới nhà cung cấp model để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.";
+    return `${newBtn}
       <div class="side-label">Bộ ontology</div>
       ${items || `<p class="t-caption" style="padding:0 14px">Chưa có bộ nào.</p>`}
-      <div class="side-foot t-caption">Chạy trên máy này. Tài liệu được gửi tới nhà cung cấp model để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.</div>`;
+      ${adminNav}
+      <div class="side-foot t-caption">${foot}</div>`;
   }
 
   function flashHtml() {
@@ -411,32 +500,35 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   function docsHtml() {
     const running = data.job.state === "dang_chay";
+    const editable = canDuyet();
     const files = data.sources.length
-      ? `<ul class="list" style="margin-top:16px">${data.sources.map((s) => `<li>${icon("file-text")}<span class="grow mono" style="font-size:var(--fs-small)" title="${esc(s.name)}">${esc(s.name)}</span>
+      ? `<ul class="list" style="margin-top:${editable ? "16px" : "0"}">${data.sources.map((s) => `<li>${icon("file-text")}<span class="grow mono" style="font-size:var(--fs-small)" title="${esc(s.name)}">${esc(s.name)}</span>
           <span class="t-caption">${s.lines} dòng</span>
-          <button class="btn btn-ghost btn-icon" data-del="${esc(s.name)}" aria-label="Gỡ ${esc(s.name)}" title="Gỡ tệp này" ${busy || running ? "disabled" : ""}>${icon("trash-2")}</button></li>`).join("")}</ul>`
-      : `<div class="empty"><div class="ring">${icon("files")}</div><div class="e-title">Chưa có tài liệu</div><div class="t-caption">Tệp bạn tải lên sẽ hiện ở đây.</div></div>`;
-    return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
-      <p class="t-lead">Tải lên quy định, quy trình, spec, mẫu biểu, rồi bấm Đề xuất ontology. Mỗi mục máy đề xuất đều kèm câu trích nguyên văn để bạn đối chiếu.</p>
-      <div class="layout"><div class="stack">
-        ${flashHtml()}${jobHtml()}
-        <div class="card card-roomy">
-          <label class="drop" id="drop">
+          ${editable ? `<button class="btn btn-ghost btn-icon" data-del="${esc(s.name)}" aria-label="Gỡ ${esc(s.name)}" title="Gỡ tệp này" ${busy || running ? "disabled" : ""}>${icon("trash-2")}</button>` : ""}</li>`).join("")}</ul>`
+      : `<div class="empty"><div class="ring">${icon("files")}</div><div class="e-title">Chưa có tài liệu</div><div class="t-caption">${editable ? "Tệp bạn tải lên sẽ hiện ở đây." : "Bộ này chưa có tài liệu nào."}</div></div>`;
+    const dropHtml = editable ? `<label class="drop" id="drop">
             <span class="ic">${icon(busy === "upload" ? "loader" : "upload")}</span>
             <span><span class="t-card" style="font-weight:500; display:block">${busy === "upload" ? "Đang tải lên…" : "Kéo tệp vào đây hoặc bấm để chọn"}</span>
               <span class="t-faint">.md, .txt, .docx, .pdf <span class="term" title="PDF chụp ảnh (scan) không có chữ để máy đọc. Hãy dùng PDF xuất từ Word hoặc bản .docx.">có chữ</span>. Chọn được nhiều tệp một lúc.</span></span>
             <input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx" ${busy || running ? "disabled" : ""}>
-          </label>
+          </label>` : "";
+    const proposeHtml = editable ? `<div class="spread" style="margin-top:14px">
+            <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.</span>
+            <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
+          </div>` : "";
+    return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
+      <p class="t-lead">${editable ? "Tải lên quy định, quy trình, spec, mẫu biểu, rồi bấm Đề xuất ontology. Mỗi mục máy đề xuất đều kèm câu trích nguyên văn để bạn đối chiếu." : "Danh sách tài liệu nguồn của bộ ontology này. Mỗi mục đề xuất đều kèm câu trích nguyên văn để đối chiếu."}</p>
+      <div class="layout"><div class="stack">
+        ${flashHtml()}${jobHtml()}
+        <div class="card card-roomy">
+          ${dropHtml}
           ${files}
           ${(() => {
             const m = data.model || {};
             if (m.loi) return `<div class="agent-state warn" style="margin-top:20px">${icon("circle-alert")}<span>${esc(m.loi)}</span></div>`;
             return `<div class="agent-state muted" style="margin-top:20px">${icon("info")}<span>Máy đề xuất: <strong style="font-weight:500; color:var(--text)">${esc(m.model || "claude CLI")}</strong>. Tài liệu sẽ được gửi tới <strong style="font-weight:500; color:var(--text)">${esc(m.gui_toi)}</strong>.</span></div>`;
           })()}
-          <div class="spread" style="margin-top:14px">
-            <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.</span>
-            <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
-          </div>
+          ${proposeHtml}
         </div>
       </div>${panelHtml()}</div>`;
   }
@@ -444,34 +536,49 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   /* ---------- duyệt ---------- */
   const nameOf = (id) => { const x = data.items.find((i) => i.id === id); return x ? x.name : id; };
 
+  function lastDecider(i) {
+    const h = Array.isArray(i.history) ? i.history : [];
+    for (let k = h.length - 1; k >= 0; k--) {
+      if (h[k] && h[k].action && h[k].action !== "de_xuat" && h[k].by) return h[k];
+    }
+    return null;
+  }
+
   function itemHtml(i) {
     const c = CERT[i.certainty] || [i.certainty, "var(--unknown)", ""];
-    const k = KIND[i.kind] || [i.kind, "circle"];
     const id = esc(i.id), src = i.source || {}, dis = busy ? "disabled" : "";
+    const editable = canDuyet();
+    const dec = lastDecider(i);
     const head = `<div class="item-head"><h3 class="t-card">${esc(i.name)}</h3>
         <div class="row" style="gap:6px"><span class="conf" style="--c:${c[1]}" title="${esc(c[2])}">${esc(c[0])}</span></div></div>`;
     let body = "";
-    if (editing === i.id) {
+    if (editable && editing === i.id) {
       body = `<label class="lbl" for="e-name">Tên</label><input class="field" id="e-name" value="${esc(i.name)}">
         <label class="lbl" for="e-def">Định nghĩa</label><textarea class="field" id="e-def">${esc(i.definition)}</textarea>
         <label class="lbl" for="e-note">Ghi chú <span class="t-caption">(không bắt buộc)</span></label><input class="field" id="e-note">
         <div class="acts"><button class="btn btn-secondary" data-save="${id}" ${dis}>${icon("check")}Lưu và duyệt</button><button class="btn btn-ghost" data-cancel>Thôi</button></div>`;
     } else if (i.status === "de_xuat") {
-      const must = i.certainty === "mau_thuan", note = drafts[i.id] || "";
-      body = `<div class="acts">
-        <input class="field field-sm" id="n-${id}" data-note="${id}" value="${esc(note)}" aria-label="${must ? "Căn cứ" : "Ghi chú"}"
-          placeholder="${must ? "Căn cứ (bắt buộc): văn bản nào, ai xác nhận" : "Ghi chú (không bắt buộc)"}">
-        <button class="btn btn-secondary" data-act="dong_y" data-id="${id}" ${dis || (must && !note.trim() ? "disabled" : "")}>${icon("check")}Đồng ý</button>
-        <button class="btn btn-secondary" data-edit="${id}" ${dis}>${icon("pencil")}Sửa</button>
-        <button class="btn btn-ghost" data-act="bo" data-id="${id}" ${dis}>${icon("x")}Bỏ</button>
-        ${must ? `<span class="need">${icon("info")}Ghi căn cứ trước rồi mới đồng ý được.</span>` : ""}</div>`;
+      const reopened = dec ? `<div class="t-caption" style="margin-top:10px">Mở lại bởi <span class="mono">${esc(dec.by)}</span></div>` : "";
+      if (editable) {
+        const must = i.certainty === "mau_thuan", note = drafts[i.id] || "";
+        body = `${reopened}<div class="acts">
+          <input class="field field-sm" id="n-${id}" data-note="${id}" value="${esc(note)}" aria-label="${must ? "Căn cứ" : "Ghi chú"}"
+            placeholder="${must ? "Căn cứ (bắt buộc): văn bản nào, ai xác nhận" : "Ghi chú (không bắt buộc)"}">
+          <button class="btn btn-secondary" data-act="dong_y" data-id="${id}" ${dis || (must && !note.trim() ? "disabled" : "")}>${icon("check")}Đồng ý</button>
+          <button class="btn btn-secondary" data-edit="${id}" ${dis}>${icon("pencil")}Sửa</button>
+          <button class="btn btn-ghost" data-act="bo" data-id="${id}" ${dis}>${icon("x")}Bỏ</button>
+          ${must ? `<span class="need">${icon("info")}Ghi căn cứ trước rồi mới đồng ý được.</span>` : ""}</div>`;
+      } else {
+        body = reopened;
+      }
     } else {
       body = `<div class="decided"><span class="pill ${i.status === "da_duyet" ? "pill-ok" : "pill-off"}">${icon(i.status === "da_duyet" ? "check" : "x")}${esc(STATUS[i.status])}</span>
+        ${dec ? `<span class="t-caption">bởi <span class="mono">${esc(dec.by)}</span></span>` : ""}
         ${i.review_note ? `<span>Ghi chú: ${esc(i.review_note)}</span>` : ""}
-        <button class="link" style="margin-left:auto" data-act="mo_lai" data-id="${id}" ${dis}>Mở lại</button></div>`;
+        ${editable ? `<button class="link" style="margin-left:auto" data-act="mo_lai" data-id="${id}" ${dis}>Mở lại</button>` : ""}</div>`;
     }
     return `<article class="card item">${head}
-      ${i.definition && editing !== i.id ? `<p class="def">${esc(i.definition)}</p>` : ""}
+      ${i.definition && !(editable && editing === i.id) ? `<p class="def">${esc(i.definition)}</p>` : ""}
       ${i.kind === "quan_he" ? `<div class="rel"><b>${esc(nameOf(i.from))}</b>${icon("arrow-right")}<b>${esc(nameOf(i.to))}</b></div>` : ""}
       ${i.note ? `<p class="t-faint" style="margin-top:6px">${esc(i.note)}</p>` : ""}
       ${src.quote ? `<blockquote class="quote">“${esc(src.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(src.file)} · dòng ${esc(src.line)}</span></cite></blockquote>` : ""}
@@ -538,14 +645,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
            <span class="pill">${esc(m.so_lan)} lần</span>
            <span class="t-caption" title="${esc(new Date(m.lan_cuoi).toLocaleString("vi-VN"))}">${esc(new Date(m.lan_cuoi).toLocaleDateString("vi-VN"))}</span></li>`).join("")}</ul>`
       : `<div class="empty"><div class="ring">${icon("search")}</div><div class="e-title">Chưa có agent nào hỏi trượt.</div><div class="t-caption">Các từ khoá agent tìm không thấy trong 30 ngày qua sẽ hiện ở đây.</div></div>`;
-    return `<h1 class="t-title">Chốt bản cho agent dùng?</h1>
-      <p class="t-lead">Chốt phiên bản khi đã duyệt xong một đợt. Agent nên đọc bản đã chốt, không đọc bản đang sửa.</p>
-      ${agentStatusHtml}
-      <div class="layout"><div class="stack">
-        ${flashHtml()}
-        ${pending ? `<div class="card warnbox"><div class="t-card" style="font-weight:700">${icon("circle-alert")}Còn ${pending} mục chờ duyệt</div>
-          <p class="t-faint" style="margin-top:6px">Chốt bây giờ thì những mục đó chưa có trong bản. Bạn vẫn chốt được nếu muốn. <button class="link" data-view="review">Đi duyệt</button></p></div>` : ""}
-        <div class="card card-roomy">
+    const editable = canDuyet();
+    const freezeCard = editable ? `<div class="card card-roomy">
           <h2 class="t-section">Chốt bản mới</h2>
           <p class="t-faint" style="margin-top:4px">Bản mới gồm ${data.summary.da_duyet} mục đã duyệt.</p>
           <label class="lbl" for="fz-note">Ghi chú cho bản này <span class="t-caption">(không bắt buộc)</span></label>
@@ -554,12 +655,40 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
             <a class="link" href="${D_}/export.yaml" style="font-size:var(--fs-small)">Tải YAML đang có (chưa chốt)</a>
             <button class="btn btn-primary btn-lg" data-freeze ${busy || !data.summary.da_duyet ? "disabled" : ""}>${icon("lock")}${busy === "freeze" ? "Đang chốt…" : "Chốt phiên bản"}</button>
           </div>
-        </div>
+        </div>` : "";
+    const agentCard = canQuanTri() ? `<div class="card">
+          <details>
+            <summary>Nối agent vào ontology</summary>
+            ${isServer() ? `<p class="t-faint" style="margin-top:10px">Chế độ server: lệnh dưới đây phải chạy trên chính server (đường dẫn trong container hoặc máy có quyền đọc thư mục dữ liệu <span class="mono code-inline">ONTO_DATA</span>), không chạy trên máy cá nhân.</p>` : ""}
+            <ol class="guide-steps">
+              <li>
+                <div>Mở Terminal${isServer() ? " trên server" : ""}, dán lệnh sau:</div>
+                <div class="cmd-row">
+                  <pre class="code">${esc(data.mcp_cmd || "")}</pre>
+                  <button class="btn btn-secondary" type="button" data-copy-mcp>${icon("copy")}<span>Sao chép</span></button>
+                </div>
+              </li>
+              <li>Mở phiên Claude Code mới, hỏi ví dụ: <span class="mono code-inline">Tra trong bộ ${esc(data.domain)}: đại lý thuế là gì?</span></li>
+              <li>Agent chỉ đọc bản đã chốt; muốn agent thấy mục mới thì chốt bản mới.</li>
+            </ol>
+          </details>
+        </div>` : "";
+    return `<h1 class="t-title">Chốt bản cho agent dùng?</h1>
+      <p class="t-lead">Chốt phiên bản khi đã duyệt xong một đợt. Agent nên đọc bản đã chốt, không đọc bản đang sửa.</p>
+      ${agentStatusHtml}
+      <div class="layout"><div class="stack">
+        ${flashHtml()}
+        ${pending && editable ? `<div class="card warnbox"><div class="t-card" style="font-weight:700">${icon("circle-alert")}Còn ${pending} mục chờ duyệt</div>
+          <p class="t-faint" style="margin-top:6px">Chốt bây giờ thì những mục đó chưa có trong bản. Bạn vẫn chốt được nếu muốn. <button class="link" data-view="review">Đi duyệt</button></p></div>` : ""}
+        ${freezeCard}
         <div class="card">
-          <h2 class="t-section">Các bản đã chốt</h2>
+          <div class="spread">
+            <h2 class="t-section">Các bản đã chốt</h2>
+            ${!editable ? `<a class="link" href="${D_}/export.yaml" style="font-size:var(--fs-small)">Tải YAML đang có (chưa chốt)</a>` : ""}
+          </div>
           ${v.length ? `<ul class="list" style="margin-top:10px">${v.slice().reverse().map((x) => `<li>
               <span class="pill mono">v${x.version}</span>
-              <span class="grow">${esc(x.note || "Không ghi chú")}<span class="t-caption" style="display:block">${x.items} mục · ${esc(new Date(x.at).toLocaleString("vi-VN"))}</span></span>
+              <span class="grow">${esc(x.note || "Không ghi chú")}<span class="t-caption" style="display:block">${x.items} mục${x.by ? ` · chốt bởi <span class="mono">${esc(x.by)}</span>` : ""} · ${esc(new Date(x.at).toLocaleString("vi-VN"))}</span></span>
               <a class="btn btn-secondary" href="${D_}/export.yaml?version=${x.version}">${icon("download")}YAML</a></li>`).join("")}</ul>
             <div class="row" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--separator)">
               <span class="t-dim" style="font-size:var(--fs-small)">So</span>${sel("da", false)}<span class="t-dim" style="font-size:var(--fs-small)">với</span>${sel("db", true)}
@@ -570,22 +699,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
           <h2 class="t-section">Câu agent hỏi mà chưa có</h2>
           ${missesHtml}
         </div>
-        <div class="card">
-          <details>
-            <summary>Nối agent vào ontology</summary>
-            <ol class="guide-steps">
-              <li>
-                <div>Mở Terminal, dán lệnh sau:</div>
-                <div class="cmd-row">
-                  <pre class="code">${esc(data.mcp_cmd || "")}</pre>
-                  <button class="btn btn-secondary" type="button" data-copy-mcp>${icon("copy")}<span>Sao chép</span></button>
-                </div>
-              </li>
-              <li>Mở phiên Claude Code mới, hỏi ví dụ: <span class="mono code-inline">Tra trong bộ ${esc(data.domain)}: đại lý thuế là gì?</span></li>
-              <li>Agent chỉ đọc bản đã chốt; muốn agent thấy mục mới thì chốt bản mới.</li>
-            </ol>
-          </details>
-        </div>
+        ${agentCard}
         <div class="card"><details><summary>Xem YAML hiện tại (chỉ mục đã duyệt)</summary><pre class="code">${esc(data.approved_yaml)}</pre></details></div>
       </div>${panelHtml()}</div>`;
   }
@@ -914,19 +1028,117 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       </div>`;
   }
 
+  /* ---------- tài khoản ---------- */
+  function accountsHtml() {
+    const dis = busy ? "disabled" : "";
+    const noticeHtml = accNotice
+      ? `<div class="card notice" role="status"><div class="okline">${icon("circle-check")}<span>${esc(accNotice)}</span></div></div>`
+      : "";
+    const listHtml = accLoading && !accounts.length
+      ? `<div class="working" style="margin-top:14px"><span class="spinner" aria-hidden="true"></span><span class="t-faint">Đang tải danh sách tài khoản…</span></div>`
+      : accounts.length
+        ? `<ul class="acc-list">${accounts.map((u) => {
+            const isSelf = phien && u.ten === phien.ten;
+            const roleSel = isSelf
+              ? `<span class="pill">${esc(ROLE[u.vai_tro] || u.vai_tro)}</span>`
+              : `<select class="field field-sm" data-acc-role="${esc(u.ten)}" aria-label="Vai trò của ${esc(u.ten)}" ${dis}>
+                  ${Object.entries(ROLE).map(([k, lb]) => `<option value="${k}" ${u.vai_tro === k ? "selected" : ""}>${esc(lb)}</option>`).join("")}
+                </select>`;
+            const lockBtn = isSelf
+              ? ""
+              : `<button class="btn btn-secondary" data-acc-lock="${esc(u.ten)}" data-lock-val="${u.khoa ? "0" : "1"}" ${dis}>${icon(u.khoa ? "unlock" : "lock")}${u.khoa ? "Mở khoá" : "Khoá"}</button>`;
+            const pwRow = accPwUser === u.ten
+              ? `<div class="acc-pw">
+                  <input class="field field-sm" type="password" id="acc-pw-new" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 12 ký tự)">
+                  <button class="btn btn-primary" data-acc-pw-save="${esc(u.ten)}" ${dis}>${busy === "acc-pw" ? "Đang lưu…" : "Lưu mật khẩu"}</button>
+                  <button class="btn btn-ghost" data-acc-pw-cancel ${dis}>Thôi</button>
+                </div>`
+              : "";
+            return `<li>
+              <div class="acc-row">
+                <div class="acc-info">
+                  <div class="acc-name">
+                    <span>${esc(u.ten_hien_thi || u.ten)}</span>
+                    ${u.ten_hien_thi ? `<span class="t-caption mono">${esc(u.ten)}</span>` : ""}
+                    ${isSelf ? `<span class="pill">Bạn</span>` : ""}
+                    <span class="pill ${u.khoa ? "pill-off" : "pill-ok"}">${u.khoa ? "Đã khoá" : "Đang hoạt động"}</span>
+                  </div>
+                  <div class="t-caption">Tạo lúc ${esc(u.tao_luc ? new Date(u.tao_luc).toLocaleString("vi-VN") : "—")}</div>
+                </div>
+                <div class="acc-acts">
+                  ${roleSel}
+                  <button class="btn btn-secondary" data-acc-pw-open="${esc(u.ten)}" ${dis}>${icon("key-round")}Đổi mật khẩu</button>
+                  ${lockBtn}
+                </div>
+              </div>
+              ${pwRow}
+            </li>`;
+          }).join("")}</ul>`
+        : `<div class="empty"><div class="ring">${icon("users")}</div><div class="e-title">Chưa có tài khoản nào</div></div>`;
+
+    return `<h1 class="t-title">Tài khoản</h1>
+      <p class="t-lead">Quản lý người dùng và phân quyền trên máy chủ. <strong>Xem</strong> đọc mọi màn và tải YAML; <strong>Duyệt</strong> thêm tải tài liệu, đề xuất, duyệt và chốt bản; <strong>Quản trị</strong> thêm tạo bộ, quản lý tài khoản và nối agent.</p>
+      <div class="stack" style="margin-top:28px; max-width:920px">
+        ${flashHtml()}${noticeHtml}
+        <div class="card card-roomy">
+          <h2 class="t-section">Thêm tài khoản mới</h2>
+          <div class="acc-grid">
+            <div>
+              <label class="lbl" for="acc-ten">Tên đăng nhập</label>
+              <input class="field" id="acc-ten" autocomplete="off" placeholder="Ví dụ: minh.tran" value="${esc(drafts.accTen || "")}">
+              <div class="hint">Chữ thường không dấu, số, dấu chấm, gạch ngang, gạch dưới (2–41 ký tự).</div>
+            </div>
+            <div>
+              <label class="lbl" for="acc-name">Tên hiển thị <span class="t-caption">(không bắt buộc)</span></label>
+              <input class="field" id="acc-name" autocomplete="off" placeholder="Ví dụ: Trần Minh" value="${esc(drafts.accName || "")}">
+            </div>
+            <div>
+              <label class="lbl" for="acc-role">Vai trò</label>
+              <select class="field" id="acc-role" style="width:100%">
+                <option value="xem" ${drafts.accRole === "xem" ? "selected" : ""}>Xem</option>
+                <option value="duyet" ${!drafts.accRole || drafts.accRole === "duyet" ? "selected" : ""}>Duyệt</option>
+                <option value="quan_tri" ${drafts.accRole === "quan_tri" ? "selected" : ""}>Quản trị</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="acc-pw">Mật khẩu</label>
+              <input class="field" id="acc-pw" type="password" autocomplete="new-password" placeholder="Ít nhất 12 ký tự">
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end; margin-top:18px">
+            <button class="btn btn-primary" data-acc-add ${dis}>${icon("user-plus")}${busy === "acc-add" ? "Đang thêm…" : "Thêm tài khoản"}</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="t-section">Danh sách tài khoản <span class="t-faint" style="font-weight:400">(${accounts.length})</span></h2>
+          ${listHtml}
+        </div>
+      </div>`;
+  }
+
   /* ---------- vẽ ---------- */
   function render() {
     destroyCy(view === "graph");
+    userBar.innerHTML = userBarHtml();
     side.innerHTML = sideHtml();
     domSm.innerHTML = domains.map((d) => `<option value="${esc(d.domain)}" ${d.domain === domain ? "selected" : ""}>${esc(d.title)}</option>`).join("")
-      + `<option value="__new">+ Bộ mới</option>`;
-    if (view === "new") domSm.value = "__new";
-    docEl.innerHTML = data && view !== "new" ? `${icon("folder-open")}<span class="mono">${esc(data.domain)}</span>` : "";
-    if (!domains.length || view === "new" || !data) root.innerHTML = newHtml();
-    else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : view === "graph" ? graphHtml() : docsHtml());
+      + (canQuanTri() ? `<option value="__new">+ Bộ mới</option>` : "")
+      + (isServer() && canQuanTri() ? `<option value="__accounts">Tài khoản</option>` : "");
+    if (view === "new" && canQuanTri()) domSm.value = "__new";
+    else if (view === "accounts" && isServer() && canQuanTri()) domSm.value = "__accounts";
+    docEl.innerHTML = view === "accounts"
+      ? `${icon("users")}<span>Tài khoản</span>`
+      : (data && view !== "new" ? `${icon("folder-open")}<span class="mono">${esc(data.domain)}</span>` : "");
+    if (view === "accounts" && isServer() && canQuanTri()) root.innerHTML = accountsHtml();
+    else if (view === "new" && canQuanTri()) root.innerHTML = newHtml();
+    else if (!domains.length || !data) {
+      root.innerHTML = canQuanTri()
+        ? newHtml()
+        : `${flashHtml()}<div class="card"><div class="empty"><div class="ring">${icon("folder")}</div><div class="e-title">Chưa có bộ ontology nào</div><div class="t-caption">Nhờ quản trị tạo bộ đầu tiên.</div></div></div>`;
+    } else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : view === "graph" ? graphHtml() : docsHtml());
     if (window.lucide) lucide.createIcons();
     if (view === "graph" && data && graph.data && graph.data.nut.length && window.cytoscape) mountGraph(false);
-    if (view === "new" || !domains.length) { const f = document.getElementById("nd-title"); if (f && !busy) f.focus(); }
+    if ((view === "new" || !domains.length) && canQuanTri() && view !== "accounts") { const f = document.getElementById("nd-title"); if (f && !busy) f.focus(); }
   }
 
   /* ---------- tạo bộ ---------- */
@@ -954,11 +1166,23 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     try { localStorage.setItem("theme", h.dataset.theme); } catch (e) {}
     if (view === "graph" && cy) cy.style(cyStyle());
   });
-  domSm.addEventListener("change", () => { if (domSm.value === "__new") { view = "new"; flash = ""; render(); } else selectDomain(domSm.value); });
+  userBar.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-logout]");
+    if (!b) return;
+    b.disabled = true;
+    try { await post("/api/dang-xuat", {}); } catch (_) {}
+    location.replace("/dang-nhap");
+  });
+  domSm.addEventListener("change", () => {
+    if (domSm.value === "__new" && canQuanTri()) { view = "new"; flash = ""; accNotice = ""; render(); }
+    else if (domSm.value === "__accounts" && isServer() && canQuanTri()) { view = "accounts"; flash = ""; accNotice = ""; accPwUser = null; loadAccounts(); }
+    else selectDomain(domSm.value);
+  });
   side.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
     if (b.dataset.dom) selectDomain(b.dataset.dom);
-    else if (b.dataset.view === "new") { view = "new"; flash = ""; render(); }
+    else if (b.dataset.view === "new" && canQuanTri()) { view = "new"; flash = ""; accNotice = ""; render(); }
+    else if (b.dataset.view === "accounts" && isServer() && canQuanTri()) { view = "accounts"; flash = ""; accNotice = ""; accPwUser = null; loadAccounts(); }
   });
 
   document.addEventListener("click", (ev) => {
@@ -1004,6 +1228,41 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
           b._copyTimer = setTimeout(() => { lb.textContent = "Sao chép"; }, 2000);
         }).catch(() => {});
       }
+    } else if (b.dataset.accAdd !== undefined) {
+      const ten = (document.getElementById("acc-ten").value || "").trim();
+      const ten_hien_thi = (document.getElementById("acc-name").value || "").trim();
+      const vai_tro = document.getElementById("acc-role").value;
+      const mat_khau = document.getElementById("acc-pw").value;
+      if (!ten) { flash = "Nhập tên đăng nhập."; render(); return; }
+      if (!mat_khau) { flash = "Nhập mật khẩu (ít nhất 12 ký tự)."; render(); return; }
+      accAct("acc-add", async () => {
+        await post("api/tai-khoan", { ten, ten_hien_thi, vai_tro, mat_khau });
+        drafts.accTen = ""; drafts.accName = ""; drafts.accRole = "duyet";
+        accNotice = `Đã thêm tài khoản ${ten}.`;
+      });
+    } else if (b.dataset.accLock) {
+      const ten = b.dataset.accLock, khoa = b.dataset.lockVal === "1";
+      accAct("acc-lock", async () => {
+        await post("api/tai-khoan/" + encodeURIComponent(ten) + "/khoa", { khoa });
+        accNotice = khoa ? `Đã khoá tài khoản ${ten}.` : `Đã mở khoá tài khoản ${ten}.`;
+      });
+    } else if (b.dataset.accPwOpen) {
+      accPwUser = accPwUser === b.dataset.accPwOpen ? null : b.dataset.accPwOpen;
+      flash = ""; accNotice = "";
+      render();
+      const f = document.getElementById("acc-pw-new"); if (f) f.focus();
+    } else if (b.dataset.accPwCancel !== undefined) {
+      accPwUser = null; render();
+    } else if (b.dataset.accPwSave) {
+      const ten = b.dataset.accPwSave;
+      const mat_khau = (document.getElementById("acc-pw-new") || {}).value || "";
+      if (!mat_khau) { flash = "Nhập mật khẩu mới (ít nhất 12 ký tự)."; render(); return; }
+      accAct("acc-pw", async () => {
+        const res = await post("api/tai-khoan/" + encodeURIComponent(ten) + "/mat-khau", { mat_khau });
+        if (res && res.csrf && phien) phien.csrf = res.csrf;
+        accPwUser = null;
+        accNotice = `Đã đổi mật khẩu cho ${ten}.`;
+      });
     }
   });
 
@@ -1018,6 +1277,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       }
     } else if (t.id === "nd-title") drafts.newTitle = t.value;
     else if (t.id === "fz-note") drafts.freeze = t.value;
+    else if (t.id === "acc-ten") drafts.accTen = t.value;
+    else if (t.id === "acc-name") drafts.accName = t.value;
   });
   root.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter" && ev.target.id === "nd-title") { ev.preventDefault(); createDomain(); }
@@ -1026,6 +1287,14 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     if (ev.target.id === "files") upload(ev.target.files);
     else if (ev.target.id === "g-ver") { graph.ver = ev.target.value; graph.sel = null; graph.pos = null; graph.vp = null; loadGraph(); }
     else if (ev.target.id === "g-pending") { graph.chuaDuyet = ev.target.checked; graph.sel = null; loadGraph(); }
+    else if (ev.target.id === "acc-role") drafts.accRole = ev.target.value;
+    else if (ev.target.dataset.accRole) {
+      const ten = ev.target.dataset.accRole, vai_tro = ev.target.value;
+      accAct("acc-role", async () => {
+        await post("api/tai-khoan/" + encodeURIComponent(ten) + "/vai-tro", { vai_tro });
+        accNotice = `Đã đổi vai trò của ${ten} thành ${ROLE[vai_tro] || vai_tro}.`;
+      });
+    }
   });
   ["dragenter", "dragover"].forEach((n) => root.addEventListener(n, (ev) => {
     const d = ev.target.closest && ev.target.closest("#drop"); if (!d) return; ev.preventDefault(); d.classList.add("over");
@@ -1033,10 +1302,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   root.addEventListener("dragleave", (ev) => { const d = ev.target.closest && ev.target.closest("#drop"); if (d) d.classList.remove("over"); });
   root.addEventListener("drop", (ev) => {
     const d = ev.target.closest && ev.target.closest("#drop"); if (!d) return; ev.preventDefault(); d.classList.remove("over");
-    if (!busy && data && data.job.state !== "dang_chay") upload(ev.dataTransfer.files);
+    if (!busy && canDuyet() && data && data.job.state !== "dang_chay") upload(ev.dataTransfer.files);
   });
 
-  load();
+  init();
 })();
 </script>
 </body>
