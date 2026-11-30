@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
 from . import config, graph, jobs, mcp_log, models, query, sources, store
@@ -14,6 +14,7 @@ from . import config, graph, jobs, mcp_log, models, query, sources, store
 app = FastAPI(title="Ontology Studio")
 _LOCAL = ("127.0.0.1", "localhost", "[::1]")
 UI = Path(__file__).parent / "ui" / "index.html"
+VENDOR = Path(__file__).parent / "ui" / "vendor"
 
 
 def _local(request: Request) -> None:
@@ -44,6 +45,15 @@ def _guard(fn, *a, **kw):
 def page(request: Request) -> HTMLResponse:
     _local(request)
     return HTMLResponse(UI.read_text(encoding="utf-8"), headers={"cache-control": "no-store"})
+
+
+@app.get("/vendor/{path:path}", include_in_schema=False)
+def vendor_file(request: Request, path: str) -> FileResponse:
+    _local(request)
+    target = (VENDOR / path).resolve()
+    if not target.is_relative_to(VENDOR.resolve()) or not target.is_file():
+        raise HTTPException(404)
+    return FileResponse(target, headers={"cache-control": "public, max-age=31536000"})
 
 
 @app.get("/api/domains")
