@@ -171,9 +171,14 @@ SNAPSHOT_FIELDS = ("kind", "name", "definition", "certainty", "note", "from", "t
 
 
 def bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
-    """Bỏ quan hệ có đầu (from/to) không nằm trong ảnh chụp. Bản chốt cũ có thể còn quan hệ treo như vậy."""
-    return {k: v for k, v in snap.items()
-            if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
+    """Bỏ quan hệ có đầu (from/to) không nằm trong ảnh chụp. Bản chốt cũ có thể còn quan hệ treo như vậy.
+    Lặp tới khi không bỏ thêm được gì: quan hệ trỏ tới một quan hệ vừa bị bỏ cũng thành treo."""
+    while True:
+        kept = {k: v for k, v in snap.items()
+                if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
+        if len(kept) == len(snap):
+            return kept
+        snap = kept
 
 
 def snapshot_of(doc: dict) -> dict[str, dict]:
