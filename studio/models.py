@@ -39,7 +39,8 @@ _FALLBACKS_LA_THAM_SO = "fallbacks" in inspect.signature(anthropic.resources.bet
 # ---------- cấu hình ----------
 
 def _ten_nha_cung_cap(ten: str | None = None) -> str:
-    ten = (ten if ten is not None else os.environ.get("ONTO_MODEL_PROVIDER", "")).strip() or "claude_cli"
+    """Tên truyền vào phải đúng (chuỗi rỗng cũng sai); bỏ trống (None) thì đọc ONTO_MODEL_PROVIDER, mặc định claude_cli."""
+    ten = ten.strip() if ten is not None else (os.environ.get("ONTO_MODEL_PROVIDER", "").strip() or "claude_cli")
     if ten not in NHA_CUNG_CAP:
         raise RuntimeError(f"ONTO_MODEL_PROVIDER={ten!r} không hợp lệ; chọn claude_cli, anthropic hoặc deepseek.")
     return ten
@@ -64,26 +65,50 @@ def _deepseek_model() -> str:
     return os.environ.get("ONTO_DEEPSEEK_MODEL", "").strip() or DEEPSEEK_MODEL_MAC_DINH
 
 
-def _host(url: str) -> str:
-    """`host[:port]` của URL; bỏ user, mật khẩu, đường dẫn, query. URL hỏng thì trả ""."""
+def _tach_url(url: str) -> tuple[str, int | None] | None:
+    """(hostname, port) nếu URL là http/https, có hostname và cổng đọc được; ngược lại None."""
     try:
         p = urlsplit(url)
-        host = p.hostname or ""
-        if ":" in host:  # IPv6
-            host = f"[{host}]"
-        return f"{host}:{p.port}" if host and p.port else host
+        if p.scheme not in ("http", "https") or not p.hostname:
+            return None
+        return p.hostname, p.port
     except ValueError:
+        return None
+
+
+def _host(url: str) -> str:
+    """`host[:port]` của URL; bỏ user, mật khẩu, đường dẫn, query. URL không hợp lệ thì trả ""."""
+    t = _tach_url(url)
+    if not t:
         return ""
+    host, port = t
+    if ":" in host:  # IPv6
+        host = f"[{host}]"
+    return f"{host}:{port}" if port else host
 
 
-def _deepseek_khoa() -> str:
-    """Khoá DeepSeek; máy tự host thường không kiểm khoá nên dùng khoá giả."""
+def _deepseek_cau_hinh() -> tuple[str, str, str]:
+    """(base URL, gui_toi, khoá) của DeepSeek; cấu hình sai thì RuntimeError. Máy tự host dùng khoá giả."""
+    url = _deepseek_url()
+    t = _tach_url(url)
+    if not t:
+        raise RuntimeError("ONTO_DEEPSEEK_BASE_URL không phải URL hợp lệ.")
     khoa = os.environ.get("DEEPSEEK_API_KEY", "").strip()
-    if khoa:
-        return khoa
-    if _host(_deepseek_url()).split(":")[0] == DEEPSEEK_HOST:
-        raise RuntimeError("Thiếu khoá DEEPSEEK_API_KEY cho DeepSeek API.")
-    return "khong-can"
+    if not khoa:
+        if t[0].lower() == DEEPSEEK_HOST:
+            raise RuntimeError("Thiếu khoá DEEPSEEK_API_KEY cho DeepSeek API.")
+        khoa = "khong-can"
+    return url, _host(url), khoa
+
+
+def _anthropic_gui_toi() -> str:
+    """Nơi SDK anthropic gửi tới (SDK tự đọc ANTHROPIC_BASE_URL); URL sai thì RuntimeError."""
+    base = os.environ.get("ANTHROPIC_BASE_URL", "").strip()
+    if not base:
+        return "api.anthropic.com"
+    if not _tach_url(base):
+        raise RuntimeError("ANTHROPIC_BASE_URL không phải URL hợp lệ.")
+    return _host(base)
 
 
 # ---------- claude CLI ----------
@@ -91,8 +116,9 @@ def _deepseek_khoa() -> str:
 def chay_claude_cli(prompt: str) -> str:
     """Gọi claude CLI không công cụ, không MCP, trả chữ kết quả."""
     cmd = ["claude", "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"]
-    if os.environ.get("ONTO_CLAUDE_MODEL"):
-        cmd += ["--model", os.environ["ONTO_CLAUDE_MODEL"]]
+    model = os.environ.get("ONTO_CLAUDE_MODEL", "").strip()
+    if model:
+        cmd += ["--model", model]
     proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900, cwd=os.path.expanduser("~"))
     if proc.returncode != 0:
         raise RuntimeError(f"claude lỗi (mã {proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
@@ -107,6 +133,7 @@ def chay_claude_cli(prompt: str) -> str:
 def chay_anthropic(prompt: str, *, client=None) -> str:
     """Gọi Claude API dạng stream (prompt tới ~60.000 ký tự), bật dự phòng phía máy chủ khi bị từ chối."""
     effort = _effort()
+    _anthropic_gui_toi()  # kiểm ANTHROPIC_BASE_URL trước khi SDK tạo client
     kw = dict(model=_claude_model(), max_tokens=64000, thinking={"type": "adaptive"},
               output_config={"effort": effort}, betas=[_FALLBACK_BETA],
               messages=[{"role": "user", "content": prompt}])
@@ -130,25 +157,31 @@ def chay_anthropic(prompt: str, *, client=None) -> str:
         raise RuntimeError("Không nối được tới Claude API.") from None
     except anthropic.AnthropicError as e:  # vd. không tìm thấy khoá nào (CredentialsError)
         raise RuntimeError(f"Không gọi được Claude API ({type(e).__name__}); kiểm tra ANTHROPIC_API_KEY.") from None
+    except Exception as e:  # noqa: BLE001 - chốt chặn cuối: vd. không có khoá nào (TypeError), URL hỏng
+        raise RuntimeError(f"Không gọi được Claude API ({type(e).__name__}); kiểm tra ANTHROPIC_API_KEY "
+                           "và cấu hình.") from None
 
     if msg.stop_reason == "refusal":
         loai = getattr(msg.stop_details, "category", None) or "không rõ"
         raise RuntimeError(f"Claude từ chối xử lý tài liệu này (loại: {loai}).")
     if msg.stop_reason == "max_tokens":
         raise RuntimeError("Kết quả của Claude bị cắt vì quá dài; hãy chia tài liệu nhỏ hơn rồi đề xuất lại.")
+    if msg.stop_reason == "model_context_window_exceeded":
+        raise RuntimeError("Tài liệu vượt quá cửa sổ ngữ cảnh của Claude; hãy chia tài liệu nhỏ hơn rồi đề xuất lại.")
     # Chỉ lấy chữ sau khối `fallback` cuối: chữ trước đó là của model đã từ chối giữa chừng.
     blocks = list(msg.content)
     cuoi = max((i for i, b in enumerate(blocks) if b.type == "fallback"), default=-1)
-    return "".join(b.text for b in blocks[cuoi + 1:] if b.type == "text")
+    text = "".join(b.text for b in blocks[cuoi + 1:] if b.type == "text")
+    if not text.strip():
+        raise RuntimeError("Claude API trả về kết quả rỗng.")
+    return text
 
 
 # ---------- DeepSeek (API kiểu OpenAI) ----------
 
 def chay_deepseek(prompt: str, *, client=None) -> str:
     """Gọi DeepSeek hoặc máy chủ tự host kiểu OpenAI ở chế độ JSON."""
-    url = _deepseek_url()
-    gui_toi = _host(url) or "máy chủ model"
-    khoa = _deepseek_khoa()
+    url, gui_toi, khoa = _deepseek_cau_hinh()
     try:
         client = client or openai.OpenAI(base_url=url, api_key=khoa)
         res = client.chat.completions.create(model=_deepseek_model(), messages=[{"role": "user", "content": prompt}],
@@ -161,7 +194,7 @@ def chay_deepseek(prompt: str, *, client=None) -> str:
         raise RuntimeError(f"Không nối được tới {gui_toi}.") from None
     except openai.APIStatusError as e:
         raise RuntimeError(f"DeepSeek báo lỗi {e.status_code}.") from None
-    except openai.OpenAIError as e:
+    except Exception as e:  # noqa: BLE001 - gồm OpenAIError và lỗi ngoài SDK (vd. URL hỏng); chỉ nêu tên loại lỗi
         raise RuntimeError(f"Không gọi được {gui_toi} ({type(e).__name__}).") from None
     choice = res.choices[0] if res.choices else None
     text = (choice.message.content if choice else None) or ""
@@ -206,19 +239,16 @@ def thong_tin() -> dict:
         return dict(rong, nha_cung_cap=ten, model=os.environ.get("ONTO_CLAUDE_MODEL", "").strip(),
                     gui_toi="Claude qua claude CLI trên máy này")
     if ten == "anthropic":
-        base = os.environ.get("ANTHROPIC_BASE_URL", "").strip()
-        out = dict(rong, nha_cung_cap=ten, model=_claude_model(),
-                   gui_toi=(_host(base) if base else "") or "api.anthropic.com")
+        out = dict(rong, nha_cung_cap=ten, model=_claude_model())
         try:
+            out["gui_toi"] = _anthropic_gui_toi()
             _effort()
         except RuntimeError as e:
             out["loi"] = str(e)
         return out
     out = dict(rong, nha_cung_cap=ten, model=_deepseek_model(), gui_toi=_host(_deepseek_url()))
     try:
-        _deepseek_khoa()
+        _deepseek_cau_hinh()
     except RuntimeError as e:
         out["loi"] = str(e)
-    if not out["gui_toi"] and not out["loi"]:
-        out["loi"] = "ONTO_DEEPSEEK_BASE_URL không phải URL hợp lệ."
     return out

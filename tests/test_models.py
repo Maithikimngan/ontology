@@ -1,6 +1,7 @@
 """Nhà cung cấp model: không gọi mạng thật, client nào cũng là đồ giả."""
 import inspect
 import json
+import socket
 from types import SimpleNamespace as NS
 
 import anthropic
@@ -85,6 +86,9 @@ def test_chon_sai_ten(monkeypatch):
     assert callable(models.chon())
     monkeypatch.setenv("ONTO_MODEL_PROVIDER", "anthropic")
     assert callable(models.chon())
+    with pytest.raises(RuntimeError) as e:  # tên rỗng truyền vào: không lặng lẽ về mặc định
+        models.chon("")
+    assert all(t in str(e.value) for t in models.NHA_CUNG_CAP)
 
 
 # ---------- Claude API ----------
@@ -98,7 +102,7 @@ def test_anthropic_goi_dung_tham_so(monkeypatch):
     assert kw["thinking"] == {"type": "adaptive"}
     assert kw["output_config"]["effort"] == "high"
     assert kw["max_tokens"] == 64000
-    assert "fallbacks" in kw or kw.get("extra_body", {}).get("fallbacks") == "default"
+    assert (kw["fallbacks"] if models._FALLBACKS_LA_THAM_SO else kw["extra_body"]["fallbacks"]) == "default"
     assert "server-side-fallback-2026-07-01" in kw["betas"]
     assert kw["messages"][0] == {"role": "user", "content": "TÀI LIỆU X"}
 
@@ -128,6 +132,7 @@ def test_anthropic_loi_khoa(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", KHOA_CLAUDE)
     cases = [
         (anthropic.AuthenticationError(f"invalid x-api-key {KHOA_CLAUDE}", response=_resp(401), body=None), "Khoá"),
+        (anthropic.PermissionDeniedError(f"no {KHOA_CLAUDE}", response=_resp(403), body=None), "quyền"),
         (anthropic.RateLimitError(f"rate {KHOA_CLAUDE}", response=_resp(429), body=None), "giới hạn"),
         (anthropic.InternalServerError(f"boom {KHOA_CLAUDE}", response=_resp(500), body=None), "500"),
         (anthropic.APIConnectionError(message=f"conn {KHOA_CLAUDE}", request=httpx2.Request("POST", "https://x")),
@@ -138,6 +143,43 @@ def test_anthropic_loi_khoa(monkeypatch):
             models.chay_anthropic("p", client=FakeAnthropic(loi=loi))
         assert chu in str(e.value) and KHOA_CLAUDE not in str(e.value)
         assert e.value.__cause__ is None and e.value.__suppress_context__
+
+
+def test_anthropic_rong_va_vuot_ngu_canh():
+    with pytest.raises(RuntimeError, match="rỗng"):
+        models.chay_anthropic("p", client=FakeAnthropic(content=[NS(type="thinking", thinking="")]))
+    with pytest.raises(RuntimeError, match="chia tài liệu"):
+        models.chay_anthropic("p", client=FakeAnthropic(stop_reason="model_context_window_exceeded"))
+
+
+def test_anthropic_url_hong(monkeypatch):
+    """ANTHROPIC_BASE_URL hỏng: lỗi cấu hình tiếng Việt, không để httpx2.InvalidURL lọt ra."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", KHOA_CLAUDE)
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://u:mat-khau@10.0.0.5:abc/v1")
+    with pytest.raises(RuntimeError) as e:
+        models.chay_anthropic("p")
+    assert "ANTHROPIC_BASE_URL" in str(e.value) and "mat-khau" not in str(e.value)
+
+
+@pytest.mark.parametrize("dat_config_dir", [True, False])
+def test_anthropic_that_khong_co_khoa(tmp_path, monkeypatch, dat_config_dir):
+    """Đường tạo `anthropic.Anthropic()` thật khi không có khoá nào: RuntimeError tiếng Việt, không mạng.
+
+    Có ANTHROPIC_CONFIG_DIR rỗng thì SDK ném CredentialsError; không có thì ném TypeError (ngoài cây lỗi SDK)."""
+    for k in ("ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_CONFIG_DIR", "ANTHROPIC_FEDERATION_RULE_ID", "ANTHROPIC_ORGANIZATION_ID",
+              "ANTHROPIC_IDENTITY_TOKEN", "ANTHROPIC_IDENTITY_TOKEN_FILE", "ANTHROPIC_SERVICE_ACCOUNT_ID"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    if dat_config_dir:
+        monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path / "anthropic"))
+
+    def cam_mang(*a, **k):
+        raise AssertionError("không được gọi mạng")
+    monkeypatch.setattr(socket, "create_connection", cam_mang)
+    monkeypatch.setattr(socket.socket, "connect", cam_mang)
+    with pytest.raises(RuntimeError) as e:
+        models.chay_anthropic("p")
+    assert "Claude API" in str(e.value) and e.value.__cause__ is None
 
 
 def test_effort_sai(monkeypatch):
@@ -179,6 +221,9 @@ def test_deepseek_goi_dung_tham_so(monkeypatch):
     tao.clear()
     models.chay_deepseek("p")
     assert tao["base_url"] == "http://127.0.0.1:8000/v1" and tao["api_key"] == "khong-can"
+    fake = FakeOpenAI(text="{}")
+    models.chay_deepseek("p", client=fake)
+    assert fake.kw["model"] == "qwen" and fake.kw["timeout"] == 900
 
 
 def test_deepseek_rong(monkeypatch):
@@ -199,20 +244,31 @@ def test_deepseek_loi_khoa_va_mang(monkeypatch):
     assert fake.kw is None
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", KHOA_DS)
-    loi = openai.AuthenticationError(f"Incorrect API key {KHOA_DS}", response=_resp(401), body=None)
-    with pytest.raises(RuntimeError) as e:
-        models.chay_deepseek("p", client=FakeOpenAI(loi=loi))
-    assert "Khoá DeepSeek" in str(e.value) and KHOA_DS not in str(e.value)
+    cases = [
+        (openai.AuthenticationError(f"Incorrect API key {KHOA_DS}", response=_resp(401), body=None), "Khoá DeepSeek"),
+        (openai.RateLimitError(KHOA_DS, response=_resp(429), body=None), "giới hạn"),
+        (openai.APIConnectionError(message=KHOA_DS, request=httpx2.Request("POST", "https://api.deepseek.com")),
+         "api.deepseek.com"),
+        (openai.InternalServerError(KHOA_DS, response=_resp(503), body=None), "503"),
+        (ValueError(KHOA_DS), "ValueError"),
+    ]
+    for loi, chu in cases:
+        with pytest.raises(RuntimeError) as e:
+            models.chay_deepseek("p", client=FakeOpenAI(loi=loi))
+        assert chu in str(e.value) and KHOA_DS not in str(e.value)
+        assert e.value.__cause__ is None and e.value.__suppress_context__
 
-    loi = openai.APIConnectionError(message=KHOA_DS, request=httpx2.Request("POST", "https://api.deepseek.com"))
-    with pytest.raises(RuntimeError) as e:
-        models.chay_deepseek("p", client=FakeOpenAI(loi=loi))
-    assert "api.deepseek.com" in str(e.value) and KHOA_DS not in str(e.value)
 
-    loi = openai.InternalServerError(KHOA_DS, response=_resp(503), body=None)
-    with pytest.raises(RuntimeError) as e:
-        models.chay_deepseek("p", client=FakeOpenAI(loi=loi))
-    assert "503" in str(e.value) and KHOA_DS not in str(e.value)
+def test_deepseek_url_hong(monkeypatch):
+    """URL hỏng là lỗi cấu hình trước khi tạo client; cổng hỏng không được bỏ qua kiểm khoá."""
+    for hong in ("https://api.deepseek.com:abc", "http://u:mat-khau@10.0.0.5:abc/v1", "ftp://10.0.0.5/v1"):
+        monkeypatch.setenv("ONTO_DEEPSEEK_BASE_URL", hong)
+        with pytest.raises(RuntimeError) as e:
+            models.chay_deepseek("p")  # không đồ giả: đi đường tạo openai.OpenAI thật
+        assert "ONTO_DEEPSEEK_BASE_URL" in str(e.value) and "mat-khau" not in str(e.value)
+    monkeypatch.setenv("ONTO_DEEPSEEK_BASE_URL", "https://API.deepseek.com:443/v1")
+    with pytest.raises(RuntimeError, match="DEEPSEEK_API_KEY"):
+        models.chay_deepseek("p", client=FakeOpenAI())
 
 
 # ---------- thông tin cho giao diện ----------
@@ -229,8 +285,15 @@ def test_thong_tin_khong_nem_loi(monkeypatch):
     t = models.thong_tin()
     assert t["gui_toi"] == "10.0.0.5:8000" and t["loi"] == ""
     assert "mat-khau" not in json.dumps(t) and "xyz" not in json.dumps(t)
-    monkeypatch.setenv("ONTO_DEEPSEEK_BASE_URL", "http://10.0.0.5:abc/v1")  # cổng hỏng: không ném
-    assert isinstance(models.thong_tin(), dict)
+    for hong in ("http://10.0.0.5:abc/v1", "ftp://10.0.0.5/v1", "10.0.0.5:8000"):  # cổng hỏng, sai scheme
+        monkeypatch.setenv("ONTO_DEEPSEEK_BASE_URL", hong)
+        t = models.thong_tin()
+        assert t["loi"] != "" and t["gui_toi"] == "" and t["nha_cung_cap"] == "deepseek"
+    monkeypatch.setenv("ONTO_MODEL_PROVIDER", "anthropic")
+    monkeypatch.delenv("ONTO_EFFORT")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com:abc")
+    t = models.thong_tin()
+    assert "ANTHROPIC_BASE_URL" in t["loi"] and t["gui_toi"] == "" and t["model"] == "claude-opus-5-5"
 
 
 def test_thong_tin_khong_lo_khoa(monkeypatch):
@@ -289,3 +352,17 @@ def test_propose_qua_deepseek(bo, monkeypatch):
     store.create("thu2", "Thử 2")
     sources.add("thu2", "Quy trình.md", DOC.encode())
     assert extract.propose("thu2")["added"] == 1
+
+
+def test_claude_cli_model_chi_khoang_trang(monkeypatch):
+    goi = {}
+
+    def run(cmd, **kw):
+        goi["cmd"] = cmd
+        return NS(returncode=0, stdout=json.dumps({"result": "{}"}), stderr="")
+    monkeypatch.setattr(models.subprocess, "run", run)
+    monkeypatch.setenv("ONTO_CLAUDE_MODEL", "   ")
+    assert models.chay_claude_cli("p") == "{}" and "--model" not in goi["cmd"]
+    monkeypatch.setenv("ONTO_CLAUDE_MODEL", " claude-opus-5-5 ")
+    models.chay_claude_cli("p")
+    assert goi["cmd"][-2:] == ["--model", "claude-opus-5-5"]
