@@ -192,6 +192,33 @@ Worktree tạo từ `HEAD`. Hiện `README.md`, `scripts/run.sh`, `scripts/servi
 - [ ] **Step 5:** `uv run pytest -q` → toàn bộ PASS; mở `http://127.0.0.1:8030`, sang "Chốt và xuất", chụp màn hình thẻ ở cả trạng thái rỗng và có dòng, ở giao diện sáng và tối.
 - [ ] **Step 6:** Commit `feat(ui): thẻ câu agent hỏi mà chưa có`.
 
+### Task 5b: Cho người duyệt biết agent đang đọc gì và cách nối agent (PO thêm ngày 30/11, ngoài spec)
+
+PO chọn thêm hai thứ trên màn "Chốt và xuất". Việc thứ ba PO chọn, nút "Thêm mục" từ một câu trượt, thuộc giai đoạn 2
+(người thêm mục) nên để sang plan giai đoạn 2.
+
+Agent: `agy / neon`, cùng worktree `the-cau-truot`. Lý do: sửa 3 file theo kiểu có sẵn, cần tự xem trên trình duyệt.
+
+**Files:**
+- Modify: `studio/app.py` (`board`), `studio/ui/index.html` (`versionsHtml`)
+- Test: `tests/test_api.py`
+
+**Interfaces:**
+- Produces: `GET /api/{domain}` thêm khoá `mcp_cmd: str` = `f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"`.
+
+- [ ] **Step 1: Viết test thất bại** `test_mcp_cmd`: `GET /api/{domain}` có `mcp_cmd` bắt đầu bằng `"claude mcp add ontology-studio -- uv --directory "`, chứa `str(config.ROOT)` và kết thúc bằng `" run onto-mcp"`.
+- [ ] **Step 2:** `uv run pytest -q tests/test_api.py` → FAIL.
+- [ ] **Step 3:** Thêm `mcp_cmd` vào `board`.
+- [ ] **Step 4: Dòng "agent đang đọc"** ngay dưới đoạn `t-lead` của `versionsHtml`, tính từ `data.versions` (bản lớn nhất), không thêm API:
+  - Có bản: `Agent đang đọc bản v{N}` kèm ghi chú bản đó nếu có; nếu `data.summary.da_duyet` lớn hơn số mục của bản đó hoặc còn mục chờ duyệt, thêm câu "Mục duyệt sau bản này agent chưa thấy cho tới khi chốt bản mới."
+  - Chưa có bản: `Agent chưa đọc được gì: bộ này chưa chốt bản nào.`
+- [ ] **Step 5: Thẻ "Nối agent vào ontology"** đặt sau thẻ "Câu agent hỏi mà chưa có", trước khung "Xem YAML". Dạng `<details>` đóng sẵn như khung YAML. Bên trong, đánh số từng bước bằng lời thường:
+  1. Mở Terminal, dán lệnh (khối `pre.code` chứa `data.mcp_cmd`, kèm nút "Sao chép" dùng `navigator.clipboard.writeText`, đổi chữ thành "Đã chép" trong 2 giây).
+  2. Mở phiên Claude Code mới, hỏi ví dụ: `Tra trong bộ {mã bộ}: đại lý thuế là gì?`
+  3. Agent chỉ đọc bản đã chốt; muốn agent thấy mục mới thì chốt bản mới.
+- [ ] **Step 6:** `uv run pytest -q` → toàn bộ PASS; chạy app ở cổng 8031 với `ONTO_DATA` tạm (không dùng 8030, không dùng `workspaces/` thật); chụp: bộ chưa chốt (sáng), bộ đã chốt có mục duyệt sau bản (tối), thẻ nối agent mở ra (sáng); lưu vào `.anh-chup/`.
+- [ ] **Step 7:** Commit `feat(ui): cho biết agent đang đọc bản nào, hướng dẫn nối agent`.
+
 ### Task 6: Chạy thật với bộ `khai-ho`
 
 - [ ] **Step 1:** PO duyệt ít nhất "Đại lý thuế" trong `khai-ho` rồi chốt bản 1 trên giao diện.
