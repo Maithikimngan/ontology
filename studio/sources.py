@@ -53,6 +53,7 @@ def add(domain: str, name: str, data: bytes) -> dict:
     d.mkdir(parents=True, exist_ok=True)
     (d / fname).write_bytes(data)
     atomic_write(d / f"{fname}.txt", text)
+    (d / f"{fname}.meta.json").unlink(missing_ok=True)  # meta cũ của tài liệu cấu trúc cùng tên
     return {"name": fname, "chars": len(text), "lines": text.count("\n") + 1}
 
 
@@ -65,6 +66,7 @@ def remove(domain: str, name: str) -> None:
 def muc(domain: str, name: str) -> dict:
     """Một mục của `listing`. Tài liệu cấu trúc (có `<name>.meta.json`) thêm các khoá meta và `cau_truc: true`."""
     d = _dir(domain)
+    name = safe_name(name)
     text = (d / f"{name}.txt").read_text(encoding="utf-8")
     out = {"name": name, "chars": len(text), "lines": text.count("\n") + 1}
     meta = d / f"{name}.meta.json"

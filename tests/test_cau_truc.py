@@ -86,32 +86,52 @@ def test_van_ban_cat_chu_thich_150_va_moi_dong_du_8_ky_tu():
 # ---------- CSV ----------
 
 class LuongDem:
-    """Luồng 100 MB giả: chỉ có readline; đếm số byte đã trả ra. Gọi gì khác là lỗi."""
+    """Luồng 100 MB giả, sinh dần (không giữ trong RAM): dòng đầu rồi các dòng dữ liệu chứa SDT tới đủ `tong` byte.
 
-    def __init__(self, dau: bytes, tong: int = 100 * 1024 * 1024):
-        self.du_lieu = dau + (f"1,Nguyen Van A,{SDT}\n".encode() * 10)
+    Có `read` và `readline` (đúng như luồng thật: readline chỉ dừng ở \\n). Đếm số byte đã trả ra."""
+
+    def __init__(self, dau: bytes, tong: int = 100 * 1024 * 1024, het_dong: bytes = b"\n"):
+        self.dau = dau
+        self.dong = f"1,Nguyen Van A,{SDT}".encode() + het_dong
         self.tong = tong
         self.da_doc = 0
-        self.so_lan = 0
+
+    def _byte(self, p: int) -> bytes:
+        if p < len(self.dau):
+            return self.dau[p:p + 1]
+        q = (p - len(self.dau)) % len(self.dong)
+        return self.dong[q:q + 1]
+
+    def read(self, size: int = -1) -> bytes:
+        assert 0 < size <= 65536, "phải giới hạn số byte mỗi lần đọc"
+        het = min(self.da_doc + size, self.tong)
+        ra = b"".join(self._byte(p) for p in range(self.da_doc, het))
+        self.da_doc = het
+        return ra
 
     def readline(self, size: int = -1) -> bytes:
         assert 0 < size <= 65536, "phải giới hạn readline"
-        self.so_lan += 1
-        dong = self.du_lieu[self.da_doc:]
-        cat = dong.find(b"\n")
-        dong = dong[: (cat + 1 if cat >= 0 else len(dong))][:size]
-        self.da_doc += len(dong)
-        return dong
+        ra = bytearray()
+        while len(ra) < size and self.da_doc < self.tong:
+            b = self.read(1)
+            ra += b
+            if b == b"\n":
+                break
+        return bytes(ra)
 
     def __getattr__(self, ten):
         raise AssertionError(f"không được gọi luong.{ten}")
 
 
-def test_doc_csv_chi_doc_dong_dau_cua_luong_100mb(data):
-    luong = LuongDem("ma_kh,ho_ten,so_dien_thoai\n".encode())
+DAU = "ma_kh,ho_ten,so_dien_thoai"
+
+
+@pytest.mark.parametrize("het_dong", [b"\n", b"\r\n", b"\r"])
+def test_doc_csv_chi_doc_dong_dau_cua_luong_100mb(data, het_dong):
+    # \r: tệp CSV kiểu Excel/Mac cũ; readline sẽ đọc tới 64 KB dòng dữ liệu.
+    luong = LuongDem(DAU.encode() + het_dong, het_dong=het_dong)
     ct = cau_truc.doc_csv("khach_hang.csv", luong)
-    assert luong.so_lan == 1 and luong.da_doc <= 65536
-    assert luong.da_doc == len("ma_kh,ho_ten,so_dien_thoai\n")
+    assert luong.da_doc <= len(DAU) + 1
     assert ct.loai_nguon == "csv"
     assert [b.ten for b in ct.bang] == ["khach_hang"]
     assert [c.ten for c in ct.bang[0].cot] == ["ma_kh", "ho_ten", "so_dien_thoai"]
@@ -119,11 +139,27 @@ def test_doc_csv_chi_doc_dong_dau_cua_luong_100mb(data):
     _khong_lo(ct, data)
 
 
-def test_doc_csv_dong_dau_khong_xuong_dong_bi_cat_o_65536():
+def test_doc_csv_dong_dau_qua_dai_bao_loi(data):
     luong = io.BytesIO(b"a" * 200_000)
-    ct = cau_truc.doc_csv("t.csv", luong)
-    assert luong.tell() == 65536
-    assert len(ct.bang[0].cot) == 1
+    with pytest.raises(ValueError):
+        cau_truc.doc_csv("t.csv", luong)
+    assert luong.tell() <= 65536
+
+
+def test_doc_csv_lech_ngoac_kep_bao_loi_khong_lo(data):
+    luong = LuongDem(b'ma,"ten\n')
+    with pytest.raises(ValueError) as e:
+        cau_truc.doc_csv("kh.csv", luong)
+    assert SDT not in str(e.value)
+    assert luong.da_doc <= 65536
+    assert _quet(data) == 0
+
+
+def test_doc_csv_ngoac_kep_hop_le_co_xuong_dong():
+    luong = LuongDem(b'ma,"ten\nkhach",dia_chi\r\n')
+    ct = cau_truc.doc_csv("kh.csv", luong)
+    assert [c.ten for c in ct.bang[0].cot] == ["ma", "ten khach", "dia_chi"]
+    assert luong.da_doc <= len(b'ma,"ten\nkhach",dia_chi\r')
 
 
 def test_doc_csv_ma_hoa_va_dau_phan_cach():
@@ -141,6 +177,10 @@ def test_doc_csv_dong_dau_giong_du_lieu_bi_tu_choi(data):
     assert SDT not in str(e.value)
     with pytest.raises(ValueError):
         cau_truc.doc_csv("kh.csv", io.BytesIO(b"a@b.vn,ten\n"))
+    with pytest.raises(ValueError):
+        cau_truc.doc_csv("kh.csv", io.BytesIO(b"1,2,ten\n"))
+    with pytest.raises(ValueError):
+        cau_truc.doc_csv("kh.csv", io.BytesIO(b"ten,dia_chi,ma,0912 345 678\n"))
     with pytest.raises(ValueError):
         cau_truc.doc_csv("kh.csv", io.BytesIO(b""))
     assert _quet(data) == 0
@@ -401,3 +441,143 @@ def test_remove_xoa_ca_meta(data):
 
 def test_onto_db_sources_nam_trong_tmp(tmp_path):
     assert os.environ["ONTO_DB_SOURCES"].startswith(str(tmp_path))
+
+
+# ---------- sửa theo review ----------
+
+def test_doc_csv_vai_tieu_de_dang_so_van_nhan():
+    ct = cau_truc.doc_csv("dt.csv", io.BytesIO(b"ma,ten,2024,01/2026,ghi_chu\n"))
+    assert [c.ten for c in ct.bang[0].cot] == ["ma", "ten", "2024", "01/2026", "ghi_chu"]
+
+
+def test_doc_json_khoa_long_dang_so_van_nhan_khoa_goc_thi_kiem():
+    ct = cau_truc.doc_json("dt.json", b'{"ma": 1, "ten": "A", "doanh_thu": {"2024": 100, "2025": 200}}')
+    assert [c.ten for c in ct.bang[0].cot] == ["ma", "ten", "doanh_thu.2024", "doanh_thu.2025"]
+    ct = cau_truc.doc_json("dt.json", b'{"ma": 1, "ten": "A", "2024": 5}')
+    assert len(ct.bang[0].cot) == 3
+    with pytest.raises(ValueError) as e:
+        cau_truc.doc_json("dt.json", json.dumps({"ten": "A", SDT: 1}).encode())
+    assert SDT not in str(e.value)
+
+
+def test_doc_json_bo_cot_trung_ten():
+    ct = cau_truc.doc_json("x.json", b'{"ma kh": 1, "ma  kh": 2, "ma\\nkh": 3}')
+    assert [c.ten for c in ct.bang[0].cot] == ["ma kh"]
+
+
+SQL_GACH_CHEO = f"""CREATE TABLE kh (id int PRIMARY KEY, ten varchar(50), ghi_chu varchar(50), sdt varchar(20));
+INSERT INTO kh VALUES (1, 'O\\'Brien; CREATE TABLE gia (x int)', "Anh \\"A\\"; '", '{SDT}');
+INSERT INTO kh VALUES (2, 'D\\'Arcy', 'a', '{SDT}');
+CREATE TABLE don (id int, kh_id int REFERENCES kh(id));
+"""
+
+
+def test_doc_sql_chuoi_co_gach_cheo_khong_backtick(data):
+    ct = cau_truc.doc_sql("my.sql", SQL_GACH_CHEO.encode())
+    assert [b.ten for b in ct.bang] == ["kh", "don"]
+    assert ct.khoa_ngoai == [KhoaNgoai("don", "kh_id", "kh", "id")]
+    assert ct.cau_bo_qua == {"INSERT": 2}
+    _khong_lo(ct, data)
+
+
+def test_doc_sql_kieu_sql_server_gach_cheo_cuoi_chuoi():
+    sql = f"""CREATE TABLE a (id int);
+INSERT INTO a VALUES ('O''Brien', 'C:\\', N'D:\\tam\\', '{SDT}')
+GO
+CREATE TABLE b (id int)
+GO
+"""
+    ct = cau_truc.doc_sql("ss.sql", sql.encode())
+    assert [x.ten for x in ct.bang] == ["a", "b"]
+    assert ct.cau_bo_qua == {"INSERT": 1}
+    assert SDT not in repr(ct)
+
+
+def test_doc_sql_khoa_chinh_khong_phan_biet_hoa_thuong():
+    ct = cau_truc.doc_sql("x.sql", b"CREATE TABLE t (MaKH int, Ten nvarchar(10), CONSTRAINT pk PRIMARY KEY (makh));")
+    assert [(c.ten, c.khoa_chinh) for c in ct.bang[0].cot] == [("MaKH", True), ("Ten", False)]
+
+
+def test_doc_sql_cot_trung_tu_khoa_rang_buoc():
+    sql = b"""CREATE TABLE t (
+  period int NOT NULL,
+  key varchar(10),
+  index int,
+  check bit,
+  KEY idx_a (period),
+  UNIQUE (key),
+  UNIQUE KEY uq_b (index),
+  CHECK (period > 0),
+  INDEX ix (index),
+  CONSTRAINT ck CHECK (index > 0)
+);"""
+    ct = cau_truc.doc_sql("x.sql", sql)
+    assert [(c.ten, c.kieu) for c in ct.bang[0].cot] == [
+        ("period", "int"), ("key", "varchar(10)"), ("index", "int"), ("check", "bit")]
+
+
+def test_doc_sql_references_khong_ghi_cot_tro_khoa_chinh():
+    sql = b"""CREATE TABLE don (id int, kh_id int REFERENCES kh, x int, y int);
+CREATE TABLE kh (ID int PRIMARY KEY);
+CREATE TABLE khong_khoa (a int);
+ALTER TABLE don ADD FOREIGN KEY (x) REFERENCES kh;
+ALTER TABLE don ADD CONSTRAINT f FOREIGN KEY (y) REFERENCES khong_khoa;
+"""
+    ct = cau_truc.doc_sql("x.sql", sql)
+    assert ct.khoa_ngoai == [KhoaNgoai("don", "kh_id", "kh", "ID"), KhoaNgoai("don", "x", "kh", "ID")]
+    assert ct.cau_bo_qua == {}
+
+
+def test_doc_sql_foreign_key_co_ten_chi_muc_va_primary_key_ten_trong_ngoac():
+    sql = b"""CREATE TABLE kh (`id` int, PRIMARY KEY `pk_kh` (`id`));
+CREATE TABLE d (`id` int, `kh` int, PRIMARY KEY ("id"),
+  CONSTRAINT `f` FOREIGN KEY `idx_kh` (`kh`) REFERENCES `kh` (`id`));
+CREATE TABLE e ([id] int, [kh] int, CONSTRAINT [PK_e] PRIMARY KEY CLUSTERED ([id] ASC));
+ALTER TABLE e ADD CONSTRAINT [FK_e] FOREIGN KEY [ix] ([kh]) REFERENCES kh ([id]);
+"""
+    ct = cau_truc.doc_sql("x.sql", sql)
+    assert [[c.ten for c in b.cot if c.khoa_chinh] for b in ct.bang] == [["id"], ["id"], ["id"]]
+    assert ct.khoa_ngoai == [KhoaNgoai("d", "kh", "kh", "id"), KhoaNgoai("e", "kh", "kh", "id")]
+    assert ct.cau_bo_qua == {}
+
+
+def test_doc_sql_kieu_co_schema_va_mang():
+    sql = b"CREATE TABLE t (a public.trang_thai NOT NULL, b [dbo].[TienTe], c text[], d int[3], e varchar(5));"
+    ct = cau_truc.doc_sql("x.sql", sql)
+    assert [(c.ten, c.kieu, c.cho_rong) for c in ct.bang[0].cot] == [
+        ("a", "public.trang_thai", False), ("b", "dbo.TienTe", True), ("c", "text[]", True),
+        ("d", "int[3]", True), ("e", "varchar(5)", True)]
+
+
+def test_doc_sql_trung_ten_bang_khac_schema():
+    sql = b"""CREATE TABLE ban.kh (id int PRIMARY KEY);
+CREATE TABLE mua.kh (id int PRIMARY KEY, ten int);
+CREATE TABLE mua.don (id int, kh_id int REFERENCES kh(id));
+CREATE TABLE ban.don2 (kh_id int REFERENCES ban.kh(id));
+COMMENT ON TABLE mua.kh IS 'Khach mua';
+ALTER TABLE ONLY ban.kh ADD CONSTRAINT f FOREIGN KEY (id) REFERENCES mua.kh (id);
+"""
+    ct = cau_truc.doc_sql("x.sql", sql)
+    assert [b.ten for b in ct.bang] == ["ban.kh", "mua.kh", "don", "don2"]
+    assert [b.chu_thich for b in ct.bang] == ["", "Khach mua", "", ""]
+    assert len(ct.bang[1].cot) == 2
+    assert ct.khoa_ngoai == [
+        KhoaNgoai("don", "kh_id", "mua.kh", "id"), KhoaNgoai("don2", "kh_id", "ban.kh", "id"),
+        KhoaNgoai("ban.kh", "id", "mua.kh", "id")]
+    assert "CỘT mua.kh.ten: int" in cau_truc.van_ban(ct)
+
+
+def test_sources_muc_di_qua_safe_name(data):
+    (data / "bo" / "sources").mkdir(parents=True)
+    (data / "bo" / "bi-mat.txt").write_text("không được đọc", encoding="utf-8")
+    with pytest.raises(FileNotFoundError):
+        sources.muc("bo", "../bi-mat")
+
+
+def test_sources_add_xoa_meta_cu(data):
+    d = data / "bo" / "sources"
+    d.mkdir(parents=True)
+    (d / "a.md.meta.json").write_text('{"so_bang": 3}', encoding="utf-8")
+    sources.add("bo", "a.md", "Tài liệu thường.".encode())
+    assert not (d / "a.md.meta.json").exists()
+    assert "cau_truc" not in sources.listing("bo")[0]

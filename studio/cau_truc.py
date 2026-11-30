@@ -100,11 +100,25 @@ def van_ban(ct: CauTruc) -> str:
 # ---------- chống dòng dữ liệu đội lốt tên ----------
 
 _GIONG_SO = re.compile(r"^[\d\s+\-./,:()]+$")
+_DAY_SO_DAI = re.compile(r"\d{8,}")
 
 
-def _giong_du_lieu(ten: str) -> bool:
-    """Tên trông như một giá trị (số, số điện thoại, ngày, email) thì nhiều khả năng là dòng dữ liệu, không phải tiêu đề."""
-    return bool(_GIONG_SO.match(ten) and any(ch.isdigit() for ch in ten)) or "@" in ten
+def _giong_gia_tri(ten: str) -> bool:
+    """Ô trông như một giá trị số (năm, ngày, mã số)."""
+    return bool(_GIONG_SO.match(ten) and any(ch.isdigit() for ch in ten))
+
+
+def _tieu_de_giong_du_lieu(cac_ten: list[str]) -> bool:
+    """Dòng tiêu đề (hay các khoá gốc của bản ghi JSON) trông như một dòng dữ liệu.
+
+    Có ô chứa `@` (email), có ô là dãy từ 8 chữ số trở lên (điện thoại, CMND, mã khách, bỏ qua dấu cách/chấm/gạch),
+    hoặc từ một nửa số ô trở lên trông như giá trị số. Vài cột kiểu `2024`, `01/2026` vẫn được nhận."""
+    cac_ten = [t for t in cac_ten if t]
+    if not cac_ten:
+        return False
+    if any("@" in t or _DAY_SO_DAI.search(re.sub(r"[\s.\-+()/]", "", t)) for t in cac_ten):
+        return True
+    return 2 * sum(_giong_gia_tri(t) for t in cac_ten) >= len(cac_ten)
 
 
 def _ten_bang_tu_file(ten_file: str) -> str:
@@ -122,19 +136,43 @@ def _giai_ma(du_lieu: bytes, cac_ma: tuple[str, ...]) -> str:
 
 # ---------- CSV ----------
 
+def _dong_dau(luong: BinaryIO) -> bytes:
+    """Đọc từng byte tới `\\r` hoặc `\\n` đầu tiên nằm ngoài ngoặc kép (không đọc quá nó), tối đa 65536 byte.
+
+    Không dùng `readline`: tệp chỉ dùng `\\r` (Excel/Mac cũ) sẽ khiến readline đọc cả các dòng dữ liệu."""
+    buf = bytearray()
+    trong_ngoac = False
+    while len(buf) < DONG_CSV:
+        b = luong.read(1)
+        if not b:
+            break
+        if b == b'"':
+            trong_ngoac = not trong_ngoac
+        elif b in (b"\r", b"\n") and not trong_ngoac:
+            return bytes(buf)
+        buf += b
+    else:
+        raise ValueError("Dòng tiêu đề của tệp CSV dài quá 64 KB hoặc lệch ngoặc kép.")
+    if trong_ngoac:
+        raise ValueError("Dòng tiêu đề của tệp CSV lệch ngoặc kép.")
+    return bytes(buf)
+
+
 def doc_csv(ten_file: str, luong: BinaryIO) -> CauTruc:
-    """Chỉ đọc dòng tiêu đề: đúng một lần `luong.readline(65536)`, phần còn lại của luồng không bao giờ được đọc."""
-    dau = luong.readline(DONG_CSV)
-    dong = _giai_ma(dau, ("utf-8-sig", "cp1258", "latin-1")).rstrip("\r\n")
+    """Chỉ đọc dòng tiêu đề (tối đa 65536 byte, dừng ngay ở dấu xuống dòng); phần còn lại không bao giờ được đọc."""
+    dong = _giai_ma(_dong_dau(luong), ("utf-8-sig", "cp1258", "latin-1"))
     if not dong.strip():
         raise ValueError("Tệp CSV không có dòng tiêu đề.")
     try:
         phan_cach = csv.Sniffer().sniff(dong, delimiters=",;\t|").delimiter
     except csv.Error:
         phan_cach = ","
-    o = next(csv.reader([dong], delimiter=phan_cach), [])
+    try:
+        o = next(csv.reader([dong], delimiter=phan_cach, strict=True), [])
+    except csv.Error:
+        raise ValueError("Dòng tiêu đề của tệp CSV không đọc được (ngoặc kép lạ).") from None
     ten_cot = [_ten(x) for x in o]
-    if any(_giong_du_lieu(t) for t in ten_cot if t):
+    if _tieu_de_giong_du_lieu(ten_cot):
         raise ValueError("Dòng đầu của tệp CSV trông như dữ liệu, không phải tiêu đề cột. Cần tệp có dòng tiêu đề.")
     cot, da_co = [], set()
     for t in ten_cot:
@@ -162,18 +200,16 @@ def _kieu_json(v) -> str:
     return "danh sách"
 
 
-def _cot_json(obj: dict, tien_to: str, tang: int, ra: list[Cot]) -> None:
+def _cot_json(obj: dict, tien_to: str, tang: int, ra: dict[str, Cot]) -> None:
     for k, v in obj.items():
         k = _ten(k)
         if not k:
             continue
-        if _giong_du_lieu(k):
-            raise ValueError("Bản ghi mẫu có khoá trông như dữ liệu (số, email), không phải tên trường.")
         ten = f"{tien_to}{k}"
         if isinstance(v, dict) and v and tang < 3:
             _cot_json(v, f"{ten}.", tang + 1, ra)
-        else:
-            ra.append(Cot(ten, _kieu_json(v), True, False))
+        elif ten not in ra:
+            ra[ten] = Cot(ten, _kieu_json(v), True, False)
 
 
 def doc_json(ten_file: str, du_lieu: bytes) -> CauTruc:
@@ -188,17 +224,61 @@ def doc_json(ten_file: str, du_lieu: bytes) -> CauTruc:
     del goc
     if not isinstance(mau, dict):
         raise ValueError("Tệp JSON cần là một bản ghi (object) hoặc danh sách bản ghi.")
-    cot: list[Cot] = []
+    # Chỉ kiểm khoá gốc: khoá lồng kiểu {"doanh_thu": {"2024": ...}} là bình thường (giá trị vẫn bị bỏ).
+    if _tieu_de_giong_du_lieu([_ten(k) for k in mau]):
+        raise ValueError("Bản ghi mẫu có khoá trông như dữ liệu (số, email), không phải tên trường.")
+    cot: dict[str, Cot] = {}
     _cot_json(mau, "", 1, cot)
     del mau
     if not cot:
         raise ValueError("Bản ghi mẫu không có trường nào.")
-    return CauTruc([Bang(_ten_bang_tu_file(ten_file), cot)], [], "json")
+    return CauTruc([Bang(_ten_bang_tu_file(ten_file), list(cot.values()))], [], "json")
 
 
 # ---------- SQL ----------
 # Bộ tách theo từ khoá, không chạy SQL. Mỗi token là (loại, giá trị):
-# "w" từ trần, "q" tên trong ngoặc ([x], `x`, "x"), "s" chuỗi '...', "n" số, "p" dấu.
+# "w" từ trần, "q" tên trong ngoặc `x` hoặc "x", "b" tên trong ngoặc vuông [x] (cũng là mảng Postgres `text[]`),
+# "s" chuỗi '...', "n" số, "p" dấu.
+
+# Ký tự có thể đứng ngay sau dấu nháy đóng chuỗi.
+_SAU_DONG_CHUOI = set(" \t\r\n,);(.=+|]*/-<>!")
+
+
+def _la_thoat(text: str, j: int, nhay: str, gach_cheo: bool) -> bool:
+    """text[j] là `\\`. Có phải ký tự thoát không?
+
+    Kiểu MySQL (`gach_cheo`): luôn là thoát. Kiểu khác (SQL Server, Postgres): chỉ `\\'` (hay `\\"`) mà sau dấu nháy
+    không phải chỗ kết thúc chuỗi mới là thoát, nên `'O\\'Brien'` vẫn đúng, còn `'C:\\'` vẫn kết thúc chuỗi."""
+    if j + 1 >= len(text):
+        return False
+    if gach_cheo:
+        return True
+    if text[j + 1] != nhay:
+        return False
+    sau = text[j + 2:j + 3]
+    return sau != "" and sau not in _SAU_DONG_CHUOI
+
+
+def _doc_chuoi(text: str, i: int, nhay: str, gach_cheo: bool, dong: str | None = None) -> tuple[str, int]:
+    """text[i] là dấu mở. Trả nội dung và vị trí sau dấu đóng. Dấu đóng lặp đôi là một ký tự."""
+    dong = dong or nhay
+    n, j, buf = len(text), i + 1, []
+    while j < n:
+        c = text[j]
+        if c == "\\" and dong != "]" and _la_thoat(text, j, dong, gach_cheo):
+            buf.append(text[j + 1])
+            j += 2
+            continue
+        if c == dong:
+            if text.startswith(dong, j + 1):
+                buf.append(dong)
+                j += 2
+                continue
+            break
+        buf.append(c)
+        j += 1
+    return "".join(buf), j + 1
+
 
 def _tach_token(text: str, gach_cheo: bool):
     """Sinh ra từng câu lệnh (danh sách token). Tách ở `;` và dòng `GO`; bỏ chú thích; bỏ dữ liệu COPY ... FROM stdin."""
@@ -236,39 +316,12 @@ def _tach_token(text: str, gach_cheo: bool):
             thoat = gach_cheo or ch in "Ee"
             if ch != "'":
                 i += 1
-            j, buf = i + 1, []
-            while j < n:
-                c = text[j]
-                if thoat and c == "\\" and j + 1 < n:
-                    buf.append(text[j + 1])
-                    j += 2
-                    continue
-                if c == "'":
-                    if text.startswith("'", j + 1):
-                        buf.append("'")
-                        j += 2
-                        continue
-                    break
-                buf.append(c)
-                j += 1
-            cau.append(("s", "".join(buf)))
-            i = j + 1
+            gia_tri, i = _doc_chuoi(text, i, "'", thoat)
+            cau.append(("s", gia_tri))
             continue
         if ch in "[`\"":
-            dong_ngoac = {"[": "]", "`": "`", '"': '"'}[ch]
-            j = i + 1
-            buf = []
-            while j < n:
-                if text[j] == dong_ngoac:
-                    if text.startswith(dong_ngoac, j + 1):
-                        buf.append(dong_ngoac)
-                        j += 2
-                        continue
-                    break
-                buf.append(text[j])
-                j += 1
-            cau.append(("q", "".join(buf)))
-            i = j + 1
+            gia_tri, i = _doc_chuoi(text, i, ch, gach_cheo, "]" if ch == "[" else ch)
+            cau.append(("b" if ch == "[" else "q", gia_tri))
             continue
         if ch == "$":
             m = re.match(r"\$([A-Za-z_]\w*)?\$", text[i:i + 70])
@@ -310,8 +363,12 @@ def _bo_copy_stdin(text: str, i: int, cau: list) -> int:
     tu = [v.upper() for k, v in cau if k == "w"]
     if not (tu and tu[0] == "COPY" and "STDIN" in tu):
         return i
-    m = re.compile(r"^\\\.[ \t]*\r?$", re.M).search(text, i)
+    m = re.compile(r"^\\\.[ \t]*\r?$", re.MULTILINE).search(text, i)
     return len(text) if not m else m.end()
+
+
+MO = ("p", "(")
+DONG = ("p", ")")
 
 
 def _la(t, *tu: str) -> bool:
@@ -319,29 +376,33 @@ def _la(t, *tu: str) -> bool:
 
 
 def _ten_token(t) -> bool:
-    return t is not None and t[0] in ("w", "q")
+    return t is not None and t[0] in ("w", "q", "b")
 
 
-def _doc_ten(tk: list, i: int) -> tuple[str, int]:
-    """Tên có thể kèm schema (`dbo.x`, `[dbo].[x]`, `public.x`): lấy phần cuối."""
-    ten = ""
+def _o(tk: list, i: int):
+    return tk[i] if 0 <= i < len(tk) else None
+
+
+def _doc_ten(tk: list, i: int) -> tuple[list[str], int]:
+    """Tên có thể kèm schema (`dbo.x`, `[dbo].[x]`, `public.x`): trả các phần, phần cuối là tên."""
+    phan: list[str] = []
     while i < len(tk) and _ten_token(tk[i]):
-        ten = tk[i][1]
-        if i + 2 < len(tk) and tk[i + 1] == ("p", ".") and _ten_token(tk[i + 2]):
+        phan.append(_ten(tk[i][1]))
+        if _o(tk, i + 1) == ("p", ".") and _ten_token(_o(tk, i + 2)):
             i += 2
             continue
         i += 1
         break
-    return _ten(ten), i
+    return [p for p in phan if p], i
 
 
 def _ngoac(tk: list, i: int) -> tuple[list, int]:
     """tk[i] là '(': trả các token bên trong (cân ngoặc) và vị trí sau ')'."""
     sau, j = 0, i
     while j < len(tk):
-        if tk[j] == ("p", "("):
+        if tk[j] == MO:
             sau += 1
-        elif tk[j] == ("p", ")"):
+        elif tk[j] == DONG:
             sau -= 1
             if sau == 0:
                 return tk[i + 1:j], j + 1
@@ -352,9 +413,9 @@ def _ngoac(tk: list, i: int) -> tuple[list, int]:
 def _tach_phay(tk: list) -> list[list]:
     phan, cur, sau = [], [], 0
     for t in tk:
-        if t == ("p", "("):
+        if t == MO:
             sau += 1
-        elif t == ("p", ")"):
+        elif t == DONG:
             sau -= 1
         if t == ("p", ",") and sau == 0:
             phan.append(cur)
@@ -366,31 +427,49 @@ def _tach_phay(tk: list) -> list[list]:
     return phan
 
 
+def _toi_ngoac(tk: list, m: int) -> int:
+    """Bỏ qua tối đa 3 tên/từ (tên ràng buộc, CLUSTERED, ...) nếu ngay sau đó là '('; không thì giữ nguyên m."""
+    k = m
+    while k < len(tk) and k - m < 3 and _ten_token(tk[k]):
+        k += 1
+    return k if _o(tk, k) == MO else m
+
+
 def _danh_sach_cot(tk: list, i: int) -> tuple[list[str], int]:
     """`(a [ASC], b)` -> ["a", "b"]."""
-    if i >= len(tk) or tk[i] != ("p", "("):
+    if _o(tk, i) != MO:
         return [], i
     trong, j = _ngoac(tk, i)
     return [_ten(p[0][1]) for p in _tach_phay(trong) if p and _ten_token(p[0])], j
 
 
-def _khoa_ngoai(tk: list, i: int, bang: str) -> tuple[list[KhoaNgoai], int]:
-    """tk[i] là FOREIGN: `FOREIGN KEY (a) REFERENCES t (b)`."""
-    if not _la(tk[i + 1] if i + 1 < len(tk) else None, "KEY"):
-        return [], i + 1
-    cot, j = _danh_sach_cot(tk, i + 2)
-    if not _la(tk[j] if j < len(tk) else None, "REFERENCES"):
-        return [], j
-    return _tham_chieu(tk, j, bang, cot)
+# Khoá ngoại chờ giải: (phần tên bảng nguồn, các cột, phần tên bảng đích, các cột đích hoặc None = khoá chính đích).
+KhoaNgoaiCho = tuple[list[str], list[str], list[str], list[str] | None]
 
 
-def _tham_chieu(tk: list, j: int, bang: str, cot: list[str]) -> tuple[list[KhoaNgoai], int]:
-    """tk[j] là REFERENCES: `REFERENCES t (b)`."""
-    toi_bang, j = _doc_ten(tk, j + 1)
+def _tham_chieu(tk: list, j: int, nguon: list[str], cot: list[str]) -> tuple[list[KhoaNgoaiCho], int]:
+    """tk[j] là REFERENCES: `REFERENCES t [(b)]`. Không ghi cột thì trỏ khoá chính của t (giải sau)."""
+    dich, j = _doc_ten(tk, j + 1)
     toi_cot, j = _danh_sach_cot(tk, j)
-    if not toi_bang or not cot or len(cot) != len(toi_cot):
+    if not dich or not cot or (toi_cot and len(toi_cot) != len(cot)):
         return [], j
-    return [KhoaNgoai(bang, a, toi_bang, b) for a, b in zip(cot, toi_cot)], j
+    return [(nguon, cot, dich, toi_cot or None)], j
+
+
+def _khoa_ngoai(tk: list, i: int, nguon: list[str]) -> tuple[list[KhoaNgoaiCho], int]:
+    """tk[i] là FOREIGN: `FOREIGN KEY [tên_chỉ_mục] (a) REFERENCES t [(b)]`."""
+    if not _la(_o(tk, i + 1), "KEY"):
+        return [], i + 1
+    cot, j = _danh_sach_cot(tk, _toi_ngoac(tk, i + 2))
+    if not cot or not _la(_o(tk, j), "REFERENCES"):
+        return [], max(j, i + 2)
+    return _tham_chieu(tk, j, nguon, cot)
+
+
+def _khoa_chinh(tk: list, i: int) -> tuple[list[str], int]:
+    """tk[i] là PRIMARY (tk[i+1] là KEY): `PRIMARY KEY [CLUSTERED|tên] (a, b)`."""
+    ds, j = _danh_sach_cot(tk, _toi_ngoac(tk, i + 2))
+    return ds, (j if ds else i + 2)
 
 
 _DUNG_KIEU = {
@@ -400,23 +479,62 @@ _DUNG_KIEU = {
 }
 _DUNG_DAU = {"NOT", "NULL", "PRIMARY", "DEFAULT", "CONSTRAINT", "REFERENCES", "UNIQUE", "CHECK", "AS", "GENERATED",
              "COLLATE", "COMMENT", "IDENTITY", "AUTO_INCREMENT", "AUTOINCREMENT"}
-_RANG_BUOC_BANG = {"CONSTRAINT", "PRIMARY", "FOREIGN", "UNIQUE", "CHECK", "KEY", "INDEX", "FULLTEXT", "SPATIAL",
-                   "EXCLUDE", "PERIOD"}
+# Kiểu hay gặp: `key varchar(10)` là cột, không phải chỉ mục MySQL `KEY tên (cột)`.
+_KIEU_PHO_BIEN = {
+    "CHAR", "VARCHAR", "NCHAR", "NVARCHAR", "VARCHAR2", "NVARCHAR2", "BINARY", "VARBINARY", "DECIMAL", "NUMERIC",
+    "NUMBER", "FLOAT", "DOUBLE", "REAL", "INT", "INTEGER", "BIGINT", "SMALLINT", "TINYINT", "MEDIUMINT", "BIT", "TIME",
+    "TIMESTAMP", "DATETIME", "DATETIME2", "DATETIMEOFFSET", "CHARACTER", "ENUM", "SET", "TEXT", "BLOB", "RAW", "MONEY",
+    "DATE", "BOOLEAN", "BOOL", "SERIAL", "UUID", "JSON", "XML", "INTERVAL", "YEAR",
+}
 
 
-def _doc_cot(tk: list, bang: str, khoa_ngoai: list) -> Cot | None:
+def _la_rang_buoc(phan: list) -> bool:
+    """Một mục trong CREATE TABLE là ràng buộc bảng (không phải cột) khi khớp ngữ pháp ràng buộc.
+
+    Cột tên trần trùng từ khoá (`period int`, `key varchar(10)`, `check bit`, `index int`) vẫn là cột."""
+    if not phan or phan[0][0] != "w":
+        return False
+    d, t1, t2 = phan[0][1].upper(), _o(phan, 1), _o(phan, 2)
+    if d == "CONSTRAINT":
+        return _ten_token(t1) and _la(t2, "PRIMARY", "FOREIGN", "UNIQUE", "CHECK", "EXCLUDE", "DEFAULT")
+    if d in ("PRIMARY", "FOREIGN"):
+        return _la(t1, "KEY")
+    if d == "UNIQUE":
+        return t1 == MO or _la(t1, "KEY", "INDEX", "CLUSTERED", "NONCLUSTERED", "NULLS")
+    if d == "CHECK":
+        return t1 == MO
+    if d in ("FULLTEXT", "SPATIAL"):
+        return t1 == MO or _la(t1, "KEY", "INDEX") or (_ten_token(t1) and t2 == MO)
+    if d in ("KEY", "INDEX"):
+        return t1 == MO or (_ten_token(t1) and t2 == MO and not (t1[0] == "w" and t1[1].upper() in _KIEU_PHO_BIEN))
+    if d == "EXCLUDE":
+        return t1 == MO or _la(t1, "USING")
+    if d == "PERIOD":
+        return _la(t1, "FOR")
+    return False
+
+
+def _doc_cot(tk: list, nguon: list[str], khoa_ngoai: list) -> Cot | None:
     ten = _ten(tk[0][1])
     i, kieu = 1, ""
     while i < len(tk):
         t = tk[i]
-        if t == ("p", "("):
+        if t == MO:
             trong, i = _ngoac(tk, i)
             # Chỉ giữ số và từ (varchar(50), decimal(18, 2), nvarchar(max)); enum('a','b') bỏ phần trong ngoặc.
             if trong and all(x[0] in ("n", "w") or x == ("p", ",") for x in trong):
                 kieu += "(" + ",".join(x[1] for x in trong if x[0] != "p") + ")"
             continue
+        if kieu and t == ("p", ".") and _ten_token(_o(tk, i + 1)):
+            kieu += "." + tk[i + 1][1]  # kiểu có schema: public.trang_thai, [dbo].[TienTe]
+            i += 2
+            continue
+        if kieu and t[0] == "b" and (t[1] == "" or t[1].isdigit()):
+            kieu += f"[{t[1]}]"  # mảng Postgres: text[], int[3]
+            i += 1
+            continue
         dung = _DUNG_DAU if not kieu else _DUNG_KIEU  # từ đầu tiên luôn là kiểu, trừ khi cột không khai kiểu
-        if t[0] == "q" or (t[0] == "w" and t[1].upper() not in dung):
+        if t[0] in ("q", "b") or (t[0] == "w" and t[1].upper() not in dung):
             kieu = f"{kieu} {t[1]}" if kieu else t[1]
             i += 1
             continue
@@ -424,19 +542,19 @@ def _doc_cot(tk: list, bang: str, khoa_ngoai: list) -> Cot | None:
     cho_rong, khoa_chinh, chu_thich = True, False, ""
     while i < len(tk):
         t = tk[i]
-        if _la(t, "NOT") and i + 1 < len(tk) and _la(tk[i + 1], "NULL"):
+        if _la(t, "NOT") and _la(_o(tk, i + 1), "NULL"):
             cho_rong = False
             i += 2
-        elif _la(t, "PRIMARY") and i + 1 < len(tk) and _la(tk[i + 1], "KEY"):
+        elif _la(t, "PRIMARY") and _la(_o(tk, i + 1), "KEY"):
             khoa_chinh, cho_rong = True, False
             i += 2
         elif _la(t, "REFERENCES"):
-            kn, i = _tham_chieu(tk, i, bang, [ten])
+            kn, i = _tham_chieu(tk, i, nguon, [ten])
             khoa_ngoai.extend(kn)
-        elif _la(t, "COMMENT") and i + 1 < len(tk) and tk[i + 1][0] == "s":
+        elif _la(t, "COMMENT") and _o(tk, i + 1) is not None and tk[i + 1][0] == "s":
             chu_thich = _chu_thich(tk[i + 1][1])
             i += 2
-        elif t == ("p", "("):
+        elif t == MO:
             _, i = _ngoac(tk, i)
         else:
             i += 1
@@ -445,60 +563,57 @@ def _doc_cot(tk: list, bang: str, khoa_ngoai: list) -> Cot | None:
     return Cot(ten, _ten(kieu) or "chưa rõ", cho_rong, khoa_chinh, chu_thich)
 
 
+def _khoa_bang(phan: list[str]) -> tuple[str, str]:
+    return ((phan[-2] if len(phan) >= 2 else "").lower(), phan[-1].lower())
+
+
 def _create_table(tk: list, i: int, kq: dict) -> bool:
     """tk[i] là TABLE. Ghi bảng (và khoá ngoại khai trong bảng) vào kq. Trả False nếu không hiểu."""
     i += 1
-    if _la(tk[i] if i < len(tk) else None, "IF"):
+    if _la(_o(tk, i), "IF"):
         i += 3  # IF NOT EXISTS
     ten, i = _doc_ten(tk, i)
-    if not ten or i >= len(tk) or tk[i] != ("p", "("):
+    if not ten or _o(tk, i) != MO:
         return False
     trong, j = _ngoac(tk, i)
     cot: list[Cot] = []
-    khoa_ngoai: list[KhoaNgoai] = []
-    khoa: list[str] = []
+    khoa_ngoai: list[KhoaNgoaiCho] = []
+    khoa: set[str] = set()
     for phan in _tach_phay(trong):
         if not phan:
             continue
-        dau = phan[0]
-        if dau[0] == "w" and dau[1].upper() in _RANG_BUOC_BANG:
-            k = 0
-            if _la(phan[0], "CONSTRAINT"):
-                k = 2
+        if _la_rang_buoc(phan):
+            k = 2 if _la(phan[0], "CONSTRAINT") else 0
             while k < len(phan):
-                if _la(phan[k], "PRIMARY") and k + 1 < len(phan) and _la(phan[k + 1], "KEY"):
-                    m = k + 2
-                    while m < len(phan) and phan[m][0] == "w":
-                        m += 1  # CLUSTERED, NONCLUSTERED
-                    ds, k = _danh_sach_cot(phan, m)
-                    khoa.extend(ds)
+                if _la(phan[k], "PRIMARY") and _la(_o(phan, k + 1), "KEY"):
+                    ds, k = _khoa_chinh(phan, k)
+                    khoa.update(x.lower() for x in ds)
                 elif _la(phan[k], "FOREIGN"):
-                    ds, m = _danh_sach_cot(phan, k + 2) if k + 1 < len(phan) and _la(phan[k + 1], "KEY") else ([], k + 1)
-                    if ds and m < len(phan) and _la(phan[m], "REFERENCES"):
-                        kn, k = _tham_chieu(phan, m, ten, ds)
-                        khoa_ngoai.extend(kn)
-                    else:
-                        k = m
+                    kn, k = _khoa_ngoai(phan, k, ten)
+                    khoa_ngoai.extend(kn)
                 else:
                     k += 1
             continue
-        if _ten_token(dau):
+        if _ten_token(phan[0]):
             c = _doc_cot(phan, ten, khoa_ngoai)
-            if c and all(c.ten != x.ten for x in cot):
+            if c and all(c.ten.lower() != x.ten.lower() for x in cot):
                 cot.append(c)
     for c in cot:
-        if c.ten in khoa:
+        if c.ten.lower() in khoa:
             c.khoa_chinh, c.cho_rong = True, False
     chu_thich = ""
     sau = tk[j:]
     for m, t in enumerate(sau):
         if _la(t, "COMMENT"):
-            k = m + 1 + (1 if m + 1 < len(sau) and sau[m + 1] == ("p", "=") else 0)
+            k = m + 1 + (1 if _o(sau, m + 1) == ("p", "=") else 0)
             if k < len(sau) and sau[k][0] == "s":
                 chu_thich = _chu_thich(sau[k][1])
     if not cot:
         return False
-    kq["bang"][ten.lower()] = Bang(ten, cot, chu_thich)
+    khoa_bang = _khoa_bang(ten)
+    kq["bang"].pop(khoa_bang, None)  # tạo lại cùng tên: bản sau thay bản trước
+    kq["bang"][khoa_bang] = Bang(ten[-1], cot, chu_thich)
+    kq["schema"][khoa_bang] = ten[-2] if len(ten) >= 2 else ""
     kq["khoa_ngoai"].extend(khoa_ngoai)
     return True
 
@@ -506,7 +621,7 @@ def _create_table(tk: list, i: int, kq: dict) -> bool:
 def _alter_table(tk: list, i: int, kq: dict) -> bool:
     """tk[i] là TABLE. Hiểu `ADD [CONSTRAINT x] FOREIGN KEY ...` và `ADD [CONSTRAINT x] PRIMARY KEY (...)`."""
     i += 1
-    while _la(tk[i] if i < len(tk) else None, "ONLY", "IF", "EXISTS"):
+    while _la(_o(tk, i), "ONLY", "IF", "EXISTS"):
         i += 1
     ten, i = _doc_ten(tk, i)
     if not ten:
@@ -518,11 +633,8 @@ def _alter_table(tk: list, i: int, kq: dict) -> bool:
             if kn:
                 kq["khoa_ngoai"].extend(kn)
                 hieu = True
-        elif _la(tk[i], "PRIMARY") and i + 1 < len(tk) and _la(tk[i + 1], "KEY"):
-            m = i + 2
-            while m < len(tk) and tk[m][0] == "w":
-                m += 1
-            ds, i = _danh_sach_cot(tk, m)
+        elif _la(tk[i], "PRIMARY") and _la(_o(tk, i + 1), "KEY"):
+            ds, i = _khoa_chinh(tk, i)
             if ds:
                 kq["khoa_chinh"].append((ten, ds))
                 hieu = True
@@ -532,23 +644,16 @@ def _alter_table(tk: list, i: int, kq: dict) -> bool:
 
 
 def _comment_on(tk: list, kq: dict) -> bool:
-    """`COMMENT ON TABLE t IS '...'` hoặc `COMMENT ON COLUMN [s.]t.c IS '...'`."""
+    """`COMMENT ON TABLE [s.]t IS '...'` hoặc `COMMENT ON COLUMN [s.]t.c IS '...'`."""
     if len(tk) < 5 or not _la(tk[2], "TABLE", "COLUMN"):
         return False
-    phan, i = [], 3
-    while i < len(tk) and _ten_token(tk[i]):
-        phan.append(_ten(tk[i][1]))
-        if i + 1 < len(tk) and tk[i + 1] == ("p", "."):
-            i += 2
-            continue
-        i += 1
-        break
-    if not (i + 1 < len(tk) and _la(tk[i], "IS") and tk[i + 1][0] == "s" and phan):
+    phan, i = _doc_ten(tk, 3)
+    if not (phan and _la(_o(tk, i), "IS") and _o(tk, i + 1) is not None and tk[i + 1][0] == "s"):
         return False
     if _la(tk[2], "TABLE"):
-        kq["chu_thich"].append((phan[-1], None, tk[i + 1][1]))
+        kq["chu_thich"].append((phan, None, tk[i + 1][1]))
     elif len(phan) >= 2:
-        kq["chu_thich"].append((phan[-2], phan[-1], tk[i + 1][1]))
+        kq["chu_thich"].append((phan[:-1], phan[-1], tk[i + 1][1]))
     else:
         return False
     return True
@@ -568,7 +673,8 @@ def _mo_ta_sql_server(tk: list, kq: dict) -> bool:
     i = 0
     while i < len(tk):
         t = tk[i]
-        if t[0] == "w" and t[1].startswith("@") and i + 2 < len(tk) and tk[i + 1] == ("p", "=") and tk[i + 2][0] == "s":
+        if t[0] == "w" and t[1].startswith("@") and _o(tk, i + 1) == ("p", "=") and _o(tk, i + 2) is not None \
+                and tk[i + 2][0] == "s":
             ts[t[1].lower()] = tk[i + 2][1]
             i += 3
             continue
@@ -582,7 +688,8 @@ def _mo_ta_sql_server(tk: list, kq: dict) -> bool:
     cot = _ten(ts["@level2name"]) if ts.get("@level2type", "").upper() == "COLUMN" and ts.get("@level2name") else None
     if not bang:
         return False
-    kq["chu_thich"].append((bang, cot, ts.get("@value", "")))
+    schema = _ten(ts.get("@level0name", "")) if ts.get("@level0type", "").upper() == "SCHEMA" else ""
+    kq["chu_thich"].append(([schema, bang] if schema else [bang], cot, ts.get("@value", "")))
     return True
 
 
@@ -648,52 +755,84 @@ def doc_sql(ten_file: str, du_lieu: bytes) -> CauTruc:
     if len(du_lieu) > MAX_SQL:
         raise ValueError("Tệp SQL lớn hơn 5 MB. Chỉ cần phần cấu trúc (CREATE TABLE), không cần dữ liệu.")
     text = _giai_ma_sql(du_lieu)
-    gach_cheo = "`" in text or bool(re.search(r"\bENGINE\s*=", text, re.I))
-    kq: dict = {"bang": {}, "khoa_ngoai": [], "khoa_chinh": [], "chu_thich": []}
+    # Kiểu thoát bằng gạch chéo (MySQL): có backtick, ENGINE=, hoặc có `\'`/`\"` dính liền chữ/số (O\'Brien) mà
+    # kiểu SQL Server/Postgres không bao giờ viết. Không thì chỉ thoát `\'` khi sau nó không phải chỗ kết thúc chuỗi.
+    gach_cheo = ("`" in text or bool(re.search(r"\bENGINE\s*=", text, re.IGNORECASE))
+                 or bool(re.search(r"\\['\"][^\W_]", text)))
+    kq: dict = {"bang": {}, "schema": {}, "khoa_ngoai": [], "khoa_chinh": [], "chu_thich": []}
     bo_qua: dict[str, int] = {}
     for tk in _tach_token(text, gach_cheo):
         hieu = False
         if _la(tk[0], "CREATE"):
             i = _tim_table(tk)
             hieu = i is not None and _create_table(tk, i, kq)
-        elif _la(tk[0], "ALTER") and len(tk) > 1 and _la(tk[1], "TABLE"):
+        elif _la(tk[0], "ALTER") and _la(_o(tk, 1), "TABLE"):
             hieu = _alter_table(tk, 1, kq)
-        elif _la(tk[0], "COMMENT") and len(tk) > 1 and _la(tk[1], "ON"):
+        elif _la(tk[0], "COMMENT") and _la(_o(tk, 1), "ON"):
             hieu = _comment_on(tk, kq)
         elif _la(tk[0], "EXEC", "EXECUTE"):
             hieu = _mo_ta_sql_server(tk, kq)
         if not hieu:
             loai = _loai_cau(tk)
             bo_qua[loai] = bo_qua.get(loai, 0) + 1
-    bang: dict[str, Bang] = kq["bang"]
+    bang: dict[tuple[str, str], Bang] = kq["bang"]
     if not bang:
         raise ValueError("Không thấy câu CREATE TABLE nào trong tệp SQL.")
+
+    def _tim(phan: list[str], schema_nguon: str | None = None) -> tuple[str, str] | None:
+        """Tìm bảng theo tên (có thể kèm schema). Tên trần trùng ở nhiều schema: ưu tiên schema của bảng nguồn."""
+        if not phan:
+            return None
+        khoa = _khoa_bang(phan)
+        if khoa in bang:
+            return khoa
+        ung = [k for k in bang if k[1] == khoa[1]]
+        if len(ung) == 1:
+            return ung[0]
+        if len(phan) == 1 and schema_nguon is not None and (schema_nguon, khoa[1]) in bang:
+            return (schema_nguon, khoa[1])
+        return None
 
     def _cot(b: Bang, ten: str) -> Cot | None:
         return next((c for c in b.cot if c.ten.lower() == ten.lower()), None)
 
-    for ten_bang, ds in kq["khoa_chinh"]:
-        b = bang.get(ten_bang.lower())
-        for ten in ds:
-            c = b and _cot(b, ten)
-            if c:
-                c.khoa_chinh, c.cho_rong = True, False
-    for ten_bang, ten_cot, noi_dung in kq["chu_thich"]:
-        b = bang.get(ten_bang.lower())
-        if b and ten_cot is None:
-            b.chu_thich = _chu_thich(noi_dung)
-        elif b and (c := _cot(b, ten_cot)):
+    for phan, ds in kq["khoa_chinh"]:
+        if (k := _tim(phan)) is not None:
+            for ten in ds:
+                if c := _cot(bang[k], ten):
+                    c.khoa_chinh, c.cho_rong = True, False
+    for phan, ten_cot, noi_dung in kq["chu_thich"]:
+        if (k := _tim(phan)) is None:
+            continue
+        if ten_cot is None:
+            bang[k].chu_thich = _chu_thich(noi_dung)
+        elif c := _cot(bang[k], ten_cot):
             c.chu_thich = _chu_thich(noi_dung)
+    # Hai bảng cùng tên ở hai schema: giữ tên kèm schema để không đè nhau.
+    dem: dict[str, int] = {}
+    for k in bang:
+        dem[k[1]] = dem.get(k[1], 0) + 1
+    for k, b in bang.items():
+        if dem[k[1]] > 1 and kq["schema"][k]:
+            b.ten = _ten(f"{kq['schema'][k]}.{b.ten}")
     # Chỉ giữ khoá ngoại giữa bảng, cột có thật trong tệp (không bịa phần tử cấu trúc).
     khoa_ngoai, da_co = [], set()
-    for k in kq["khoa_ngoai"]:
-        b, d = bang.get(k.bang.lower()), bang.get(k.toi_bang.lower())
-        c1, c2 = b and _cot(b, k.cot), d and _cot(d, k.toi_cot)
-        if c1 and c2:
-            kn = KhoaNgoai(b.ten, c1.ten, d.ten, c2.ten)
-            if (kn.bang, kn.cot, kn.toi_bang, kn.toi_cot) not in da_co:
-                da_co.add((kn.bang, kn.cot, kn.toi_bang, kn.toi_cot))
-                khoa_ngoai.append(kn)
+    for nguon, cot, dich, toi_cot in kq["khoa_ngoai"]:
+        kn, kd = _tim(nguon), None
+        if kn is not None:
+            kd = _tim(dich, kn[0])
+        if kn is None or kd is None:
+            continue
+        b, d = bang[kn], bang[kd]
+        if toi_cot is None:
+            toi_cot = [c.ten for c in d.cot if c.khoa_chinh]  # REFERENCES t: trỏ khoá chính của t
+            if len(toi_cot) != len(cot):
+                continue
+        for a, z in zip(cot, toi_cot):
+            c1, c2 = _cot(b, a), _cot(d, z)
+            if c1 and c2 and (b.ten, c1.ten, d.ten, c2.ten) not in da_co:
+                da_co.add((b.ten, c1.ten, d.ten, c2.ten))
+                khoa_ngoai.append(KhoaNgoai(b.ten, c1.ten, d.ten, c2.ten))
     return CauTruc(list(bang.values()), khoa_ngoai, "sql", bo_qua)
 
 
