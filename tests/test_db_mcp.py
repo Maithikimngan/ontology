@@ -99,6 +99,20 @@ def test_sql_co_dinh_chi_doc_bang_he_thong():
     assert "sqlite_master" in db_mcp.SQL["sqlite"][1] and "pragma_foreign_key_list" in db_mcp.SQL["sqlite"][1]
 
 
+def test_sql_postgres_khong_dung_information_schema():
+    """information_schema của Postgres ẩn bảng mà tài khoản không có quyền SELECT; pg_catalog thì hiện với mọi tài
+    khoản, nên tài khoản chỉ đọc metadata (không đọc được dữ liệu) vẫn dùng được. Đã thử trên Postgres 16."""
+    for cau in db_mcp.SQL["postgres"]:
+        assert "information_schema." not in cau.lower().replace("'information_schema'", "")
+    assert "att.atttypid <> 0" in db_mcp.SQL["postgres"][0]  # bỏ cột đã xoá
+    # Hai câu cùng bỏ bảng con của partition, để khoá ngoại khớp với danh sách bảng.
+    assert "NOT cls.relispartition" in db_mcp.SQL["postgres"][0]
+    assert "NOT c1.relispartition" in db_mcp.SQL["postgres"][1] and "NOT c2.relispartition" in db_mcp.SQL["postgres"][1]
+    for loai, (sql_cot, sql_kn) in db_mcp.SQL.items():
+        bi_danh_cot = re.findall(r"\bAS (\w+)", sql_cot)
+        assert [b for b in bi_danh_cot if b in db_mcp.BI_DANH_COT] == list(db_mcp.BI_DANH_COT), loai
+
+
 def test_sql_postgres_doc_khoa_tu_pg_catalog_va_classoid_pg_description():
     sql_cot, sql_kn = db_mcp.SQL["postgres"]
     for cau in (sql_cot, sql_kn):
@@ -221,7 +235,7 @@ def test_tu_choi_bien_moi_truong_bi_mat_hoac_nguy_hiem(ten_bien_cam):
 
 # ---------- (b) Các dạng kết quả hợp lệ & từ chối kết quả sai ----------
 
-@pytest.mark.parametrize("dang", ["json", "rows", "rows_dict", "structured", "csv", "markdown"])
+@pytest.mark.parametrize("dang", ["json", "rows", "rows_dict", "structured", "csv", "markdown", "dbhub"])
 def test_doc_cac_dang_ket_qua_hop_le(data, monkeypatch, dang):
     monkeypatch.setenv("GIA_DANG", dang)
     _mot_ket_noi("kho-ban-le", loai="sqlserver", bien=["GIA_DANG"])
@@ -346,6 +360,61 @@ def test_tu_choi_ten_dinh_danh_chua_splitlines_va_unicode_c(ky_tu_xau):
     }]
     with pytest.raises(ValueError):
         db_mcp._dung_cau_truc("postgres", dong_cot, [])
+
+
+def _kq_chu(obj) -> types.CallToolResult:
+    return types.CallToolResult(content=[types.TextContent(type="text", text=json.dumps(obj, ensure_ascii=False))])
+
+
+def _dong_mau() -> dict:
+    return {"bang": "kh", "cot": "ma", "kieu": "int", "cho_rong": 0, "khoa_chinh": 1,
+            "chu_thich_bang": "", "chu_thich_cot": ""}
+
+
+def test_dang_dbhub_ca_hai_bien_the():
+    st = {"success": True, "data": {"statements": [{"sql": "x", "rows": [_dong_mau()], "count": 1}], "source_id": "a"}}
+    assert db_mcp._doc_ket_qua(_kq_chu(st), db_mcp.BI_DANH_COT) == [_dong_mau()]
+    cu = {"success": True, "data": {"rows": [_dong_mau()], "count": 1}}
+    assert db_mcp._doc_ket_qua(_kq_chu(cu), db_mcp.BI_DANH_COT) == [_dong_mau()]
+    rong = {"success": True, "data": {"statements": [{"sql": "x", "rows": [], "count": 0}]}}
+    assert db_mcp._doc_ket_qua(_kq_chu(rong), db_mcp.BI_DANH_KN) == []
+
+
+@pytest.mark.parametrize("vo", [
+    {"success": False, "error": f"permission denied: {SDT}"},
+    {"success": True, "data": {"statements": [{"rows": [_dong_mau()]}, {"rows": [_dong_mau()]}]}},
+    {"success": True, "data": {"statements": [{"rows": [{**_dong_mau(), "du_lieu": SDT}]}]}},
+    {"success": True, "data": {"rows": "khong-phai-mang"}},
+    {"success": "true", "data": {"rows": [_dong_mau()]}},
+    {"success": True, "data": {"rows": [_dong_mau()]}, "thua": SDT},
+    {"success": True, "data": {"rows": [_dong_mau()]}, "error": SDT},
+    {"success": True, "data": {"rows": [_dong_mau()], "count": 5}},
+    {"success": True, "data": {"rows": [_dong_mau()], "count": "1"}},
+    {"success": True, "data": {"statements": []}},
+    {"success": True, "data": {}},
+    {"success": True, "data": {"statements": [{"rows": [_dong_mau()]}], "rows": [_dong_mau()]}},
+    {"success": True, "data": {"statements": [{"rows": [_dong_mau()], "truncated": True}]}},
+    {"success": True, "data": {"statements": [{"rows": [_dong_mau()], "error": SDT}]}},
+])
+def test_dang_dbhub_sai_bi_tu_choi_khong_lo(vo):
+    with pytest.raises(ValueError) as exc_info:
+        db_mcp._doc_ket_qua(_kq_chu(vo), db_mcp.BI_DANH_COT)
+    assert SDT not in str(exc_info.value)
+
+
+def test_dbhub_bao_loi_thi_noi_loi_may_chu_khong_phai_sai_dang():
+    loi = {"success": False, "error": f"permission denied {SDT}"}
+    with pytest.raises(ValueError, match="báo lỗi") as e1:
+        db_mcp._doc_ket_qua(_kq_chu(loi), db_mcp.BI_DANH_COT)
+    # Lỗi nằm ở structured_content: dừng ngay, không đọc tiếp phần chữ dù phần chữ là bảng hợp lệ.
+    hop_le = json.dumps([_dong_mau()])
+    kq_sc = types.CallToolResult(content=[types.TextContent(type="text", text=hop_le)], structured_content=loi)
+    with pytest.raises(ValueError, match="báo lỗi") as e2:
+        db_mcp._doc_ket_qua(kq_sc, db_mcp.BI_DANH_COT)
+    # Gói lỗi kèm trường phụ vẫn là lỗi máy chủ, không phải "dạng chưa hỗ trợ".
+    with pytest.raises(ValueError, match="báo lỗi") as e3:
+        db_mcp._doc_ket_qua(_kq_chu({**loi, "code": "EPERM", "source_id": "a"}), db_mcp.BI_DANH_COT)
+    assert SDT not in str(e1.value) + str(e2.value) + str(e3.value)
 
 
 def test_tu_choi_dang_la(monkeypatch):

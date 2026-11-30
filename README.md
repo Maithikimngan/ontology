@@ -77,17 +77,29 @@ cùng tên thì thay văn bản cấu trúc cũ; mục đã duyệt không bị 
 Kết nối chỉ khai trên server, trong tệp `ONTO_DB_SOURCES` (mặc định `<ONTO_DATA>/nguon-du-lieu.json`). Giao diện web
 không nhận lệnh, đường dẫn chương trình hay câu SQL; nó chỉ liệt kê tên kết nối.
 
+Ví dụ dùng [DBHub](https://github.com/bytebase/dbhub) (`@bytebase/dbhub`, cần Node.js ≥ 22.5), một máy chủ MCP đọc
+được SQL Server, PostgreSQL, MySQL, MariaDB, SQLite:
+
 ```json
 {
   "kho-ban-le": {
     "loai": "sqlserver",
-    "lenh": ["npx", "-y", "<gói máy chủ MCP database>"],
-    "bien_moi_truong": ["DB_URL"],
+    "lenh": ["npx", "-y", "@bytebase/dbhub@2.1.0", "--transport", "stdio"],
+    "bien_moi_truong": ["DSN"],
     "cong_cu": "execute_sql",
     "tham_so_sql": "sql"
   }
 }
 ```
+
+Chuỗi kết nối đặt trong biến môi trường `DSN` của server (không ghi vào tệp này), ví dụ:
+
+- SQL Server: `sqlserver://<tài khoản>:<mật khẩu>@<máy>:1433/<database>?sslmode=disable`
+- PostgreSQL: `postgres://<tài khoản>:<mật khẩu>@<máy>:5432/<database>?sslmode=require`
+- MySQL: `mysql://<tài khoản>:<mật khẩu>@<máy>:3306/<database>`
+
+`sslmode=disable` chỉ dùng khi thử trên máy; database thật hãy bật TLS. Ký tự đặc biệt trong mật khẩu phải mã hoá URL (`#` → `%23`, `@` → `%40`). Ghim phiên bản gói (`@2.1.0`), không dùng
+`@latest`.
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -98,18 +110,25 @@ không nhận lệnh, đường dẫn chương trình hay câu SQL; nó chỉ li
 | `bien_moi_truong` | **tên** các biến môi trường của server chuyển cho máy chủ MCP (chuỗi kết nối, mật khẩu); giá trị không bao giờ nằm trong tệp này |
 
 - Studio chỉ gửi hai câu `SELECT` cố định trong mã nguồn, đọc bảng hệ thống (`INFORMATION_SCHEMA`, `sys.extended_properties`,
-  `pg_description`, `sqlite_master`/`pragma_*`): một câu lấy cột, một câu lấy khoá ngoại. Không câu nào đọc bảng dữ liệu.
+  `pg_catalog`, `sqlite_master`/`pragma_*`): một câu lấy cột, một câu lấy khoá ngoại. Không câu nào đọc bảng dữ liệu.
 - Máy chủ MCP con chỉ nhận các biến môi trường trong danh sách trắng `PATH`, `HOME`, `USER`, `LANG`, `TMPDIR`,
   `NODE_EXTRA_CA_CERTS`, cộng các biến trong `bien_moi_truong` của chính kết nối đó. Khoá model (`ANTHROPIC_*`,
   `DEEPSEEK_*`), biến `ONTO_*` và biến của kết nối khác không bao giờ được chuyển (khai chúng trong `bien_moi_truong`
   thì kết nối bị từ chối).
-- **Dùng tài khoản database chỉ có quyền đọc metadata**, ví dụ SQL Server `VIEW DEFINITION` không kèm `SELECT` trên
-  bảng dữ liệu; PostgreSQL một role không có quyền `SELECT` trên bảng nghiệp vụ. Bật chế độ chỉ đọc của máy chủ MCP
-  nếu có.
-- Máy chủ MCP phải trả kết quả dạng JSON (mảng đối tượng, `{"rows": ...}` hay `{"columns", "rows"}`), CSV hoặc bảng
-  Markdown có dòng tiêu đề; dạng khác bị từ chối cả, không dùng một phần. Quá 60 giây thì dừng và báo lỗi.
-- Máy chủ MCP đã thử: máy chủ giả trong `tests/may_chu_db_gia.py` trên một database SQLite mẫu. Chưa thử với máy
-  chủ MCP database bên ngoài; thử xong hãy ghi thêm vào đây.
+- **Dùng tài khoản database chỉ đọc được metadata, không đọc được dữ liệu.** Các quyền dưới đây đã thử với DBHub 2.1.0:
+  tài khoản đọc đủ bảng, cột, khoá, chú thích, còn `SELECT` vào bảng dữ liệu thì bị từ chối.
+
+  | Database | Quyền cấp cho tài khoản |
+  |---|---|
+  | SQL Server 2022 | `CREATE USER ... FOR LOGIN ...; GRANT VIEW DEFINITION TO <user>;` (không thêm `db_datareader`) |
+  | PostgreSQL 16 | role đăng nhập được, không cấp quyền gì thêm (Studio đọc `pg_catalog`, mọi role đều thấy) |
+  | MySQL 8.4 | `GRANT REFERENCES ON <database>.* TO <user>;` (không cấp `SELECT`) |
+
+- Máy chủ MCP phải trả kết quả dạng JSON (mảng đối tượng, `{"rows": ...}`, `{"columns", "rows"}`, hay dạng của DBHub
+  `{"success": true, "data": ...}`), CSV hoặc bảng Markdown có dòng tiêu đề; dạng khác bị từ chối cả, không dùng một
+  phần. Quá 60 giây thì dừng và báo lỗi.
+- Máy chủ MCP đã thử: DBHub 2.1.0 với SQL Server 2022, PostgreSQL 16, MySQL 8.4 (ngày 2026-11-30); máy chủ giả trong
+  `tests/may_chu_db_gia.py` với SQLite.
 
 ## Cho agent đọc ontology
 
