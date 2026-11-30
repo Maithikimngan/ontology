@@ -9,7 +9,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from . import config, graph, jobs, mcp_log, query, sources, store
+from . import config, graph, jobs, mcp_log, models, query, sources, store
 
 app = FastAPI(title="Ontology Studio")
 _LOCAL = ("127.0.0.1", "localhost", "[::1]")
@@ -77,7 +77,7 @@ def board(request: Request, domain: str) -> dict[str, Any]:
         chua_chot = len(d["added"]) + len(d["removed"]) + len(d["changed"])
     return {"domain": domain, "title": doc.get("title", domain), "items": doc["items"],
             "summary": store.summary(domain, doc), "sources": sources.listing(domain),
-            "versions": versions, "job": jobs.status(domain),
+            "versions": versions, "job": jobs.status(domain), "model": models.thong_tin(),
             "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses, "chua_chot": chua_chot,
             "mcp_cmd": f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"}
 

@@ -104,3 +104,25 @@ def test_chua_chot_dem_thay_doi_agent_chua_thay(c):
     assert c.get("/api/dem").json()["chua_chot"] == 1
     store.freeze("dem", "", by="t")
     assert c.get("/api/dem").json()["chua_chot"] == 0
+
+
+def test_board_co_model(c, monkeypatch):
+    store.create("m", "Model")
+    monkeypatch.setenv("ONTO_MODEL_PROVIDER", "deepseek")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-bi-mat")
+    r = c.get("/api/m")
+    assert r.status_code == 200
+    assert "sk-bi-mat" not in r.text
+    m = r.json()["model"]
+    assert set(m) >= {"nha_cung_cap", "model", "gui_toi", "loi"}
+    assert m["nha_cung_cap"] == "deepseek"
+    assert m["gui_toi"] == "api.deepseek.com"
+    assert m["loi"] == ""
+
+
+def test_board_khi_provider_sai(c, monkeypatch):
+    store.create("ms", "Model sai")
+    monkeypatch.setenv("ONTO_MODEL_PROVIDER", "openai")
+    r = c.get("/api/ms")
+    assert r.status_code == 200
+    assert r.json()["model"]["loi"] != ""

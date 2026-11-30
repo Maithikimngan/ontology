@@ -341,7 +341,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     return `<button class="side-new" data-view="new">${icon("plus")}Bộ mới</button>
       <div class="side-label">Bộ ontology</div>
       ${items || `<p class="t-caption" style="padding:0 14px">Chưa có bộ nào.</p>`}
-      <div class="side-foot t-caption">Chạy trên máy này. Tài liệu được gửi tới Claude để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.</div>`;
+      <div class="side-foot t-caption">Chạy trên máy này. Tài liệu được gửi tới nhà cung cấp model để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.</div>`;
   }
 
   function flashHtml() {
@@ -392,9 +392,13 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         <div class="t-faint" style="margin-top:4px">Đã <span data-since="${esc(job.started_at || "")}">${job.started_at ? since(job.started_at) : ""}</span> · Bước này thường mất vài phút, không phải bị treo. Bạn có thể duyệt mục cũ trong lúc chờ.</div></div></div>`;
     }
     if (job.state === "loi") {
+      const m = data.model || {};
+      const hint = m.gui_toi
+        ? `Kiểm tra cấu hình model và mạng tới ${esc(m.gui_toi)}, rồi bấm Đề xuất lại.`
+        : "Kiểm tra cấu hình model, rồi bấm Đề xuất lại.";
       return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}Lần đề xuất vừa rồi bị lỗi</div>
         <p class="t-dim" style="margin-top:6px">${esc(job.message || "")}</p>
-        <p class="t-faint" style="margin-top:6px">Thường là do Claude trên máy chưa đăng nhập hoặc mạng chập chờn. Kiểm tra rồi bấm Đề xuất lại.</p></div>`;
+        <p class="t-faint" style="margin-top:6px">${hint}</p></div>`;
     }
     if (job.state === "xong") {
       const rej = (job.result && job.result.rejected) || [];
@@ -425,7 +429,12 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
             <input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx" ${busy || running ? "disabled" : ""}>
           </label>
           ${files}
-          <div class="spread" style="margin-top:24px">
+          ${(() => {
+            const m = data.model || {};
+            if (m.loi) return `<div class="agent-state warn" style="margin-top:20px">${icon("circle-alert")}<span>${esc(m.loi)}</span></div>`;
+            return `<div class="agent-state muted" style="margin-top:20px">${icon("info")}<span>Máy đề xuất: <strong style="font-weight:500; color:var(--text)">${esc(m.model || "claude CLI")}</strong>. Tài liệu sẽ được gửi tới <strong style="font-weight:500; color:var(--text)">${esc(m.gui_toi)}</strong>.</span></div>`;
+          })()}
+          <div class="spread" style="margin-top:14px">
             <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.</span>
             <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
           </div>
