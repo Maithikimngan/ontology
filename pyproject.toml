@@ -14,6 +14,7 @@ dependencies = [
   "anthropic>=2.14.0",
   "openai>=3.60.0",
   "argon2-cffi>=25.1.0",
+  "itsdangerous>=2.2.0",
 ]
 
 [project.scripts]

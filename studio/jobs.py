@@ -24,11 +24,12 @@ def status(domain: str) -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"state": "chua_chay"}
 
 
-def start(domain: str, names: list[str] | None = None, runner=None) -> dict:
+def start(domain: str, names: list[str] | None = None, runner=None, by: str = "nguoi-duyet") -> dict:
+    """Bắt đầu đề xuất ở nền; `by` là tên người bấm Đề xuất, lưu vào trạng thái và last_job.json."""
     with _LOCK:
         if _STATE.get(domain, {}).get("state") == "dang_chay":
             raise ValueError("Đang đề xuất cho bộ này, chờ xong đã.")
-        _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu"}
+        _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu", "by": by}
 
     def progress(msg: str) -> None:
         with _LOCK:
@@ -45,6 +46,7 @@ def start(domain: str, names: list[str] | None = None, runner=None) -> dict:
             final = {"state": "loi", "message": str(exc)[:500]}
         with _LOCK:
             final["started_at"] = _STATE[domain]["started_at"]
+            final["by"] = by
             final["finished_at"] = _now()
             _STATE.pop(domain, None)
         atomic_write(domain_dir(domain) / "last_job.json", json.dumps(final, ensure_ascii=False, indent=2))
