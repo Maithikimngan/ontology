@@ -1,0 +1,13 @@
+# Thay ONTO_DOMAIN bằng tên miền thật (ví dụ: studio.cong-ty.vn).
+# Caddy tự cấp và gia hạn chứng chỉ HTTPS qua Let's Encrypt khi mở cổng 80 và 443.
+{$ONTO_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+	}
+
+	reverse_proxy studio:8030
+}

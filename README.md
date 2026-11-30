@@ -70,6 +70,80 @@ Máy chủ chỉ đọc các bản đã chốt (`versions/vN.json`), không bao 
 Công cụ: `danh_sach_bo`, `tim`, `xem_muc`, `lien_quan`. Mỗi lời gọi `tim`, `xem_muc`, `lien_quan` được ghi vào
 `workspaces/<bộ>/mcp_log.jsonl`.
 
+## Triển khai server
+
+Chạy Ontology Studio trên server Linux cho nhiều người dùng (`ONTO_MODE=server`), đặt sau Caddy HTTPS. Ứng dụng không
+cần truy cập mạng ngoài ngoại trừ API của nhà cung cấp model đã chọn.
+
+> **Lưu ý:** chỉ chạy một worker (`--workers 1`) vì khoá ghi dữ liệu nằm trong một tiến trình. Không nhân bản nhiều
+> container `studio` cùng gắn một thư mục `/data`.
+
+Các bước cho FDE:
+
+1. **Tạo khoá phiên `ONTO_SECRET_KEY`** (ít nhất 32 byte, giữ bí mật, không commit):
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+2. **Chọn nhà cung cấp model và cấu hình `.env`** ở thư mục chứa `docker-compose.yml` (chế độ server không dùng được
+   `claude_cli`; chọn `anthropic` hoặc `deepseek`):
+
+   ```dotenv
+   ONTO_DOMAIN=studio.cong-ty.vn
+   ONTO_PUBLIC_URL=https://studio.cong-ty.vn
+   ONTO_SECRET_KEY=<chuỗi vừa tạo ở bước 1>
+
+   # Chọn một trong hai nhà cung cấp:
+   ONTO_MODEL_PROVIDER=anthropic
+   ANTHROPIC_API_KEY=<khoá Claude API>
+   # Hoặc DeepSeek / máy chủ kiểu OpenAI tự host:
+   # ONTO_MODEL_PROVIDER=deepseek
+   # DEEPSEEK_API_KEY=<khoá DeepSeek>
+   # ONTO_DEEPSEEK_BASE_URL=https://api.deepseek.com
+   ```
+
+3. **Tạo tài khoản quản trị đầu tiên** (không có tài khoản hay mật khẩu mặc định; mật khẩu tối thiểu 12 ký tự). Chọn
+   một trong hai cách:
+   - **Cách (a) — tự tạo lúc khởi động (một lệnh `up`):** thêm `ONTO_INIT_ADMIN_USER=admin` vào `.env`, tạo file
+     `init_admin_password.txt` (không commit) chứa đúng mật khẩu quản trị đầu tiên rồi giới hạn quyền đọc. Studio chỉ
+     tạo tài khoản này khi `/data/nguoi-dung.json` chưa có tài khoản nào; sau khi đã tạo và đăng nhập được, xoá
+     `init_admin_password.txt` và bỏ `ONTO_INIT_ADMIN_USER` khỏi `.env`.
+   - **Cách (b) — tạo tay bằng CLI trước khi `up`:** tạo một file `init_admin_password.txt` trống (hoặc bỏ khối
+     `secrets` trong `docker-compose.yml`), rồi chạy:
+
+     ```bash
+     docker compose run --rm studio uv run onto-user add <tên> --vai-tro quan_tri
+     ```
+
+   Compose gán Caddy địa chỉ cố định `172.28.0.10` trong mạng riêng và đặt `ONTO_TRUSTED_PROXY` theo địa chỉ đó, để
+   Studio thấy IP thật của người dùng. Đổi dải mạng thì đổi cả hai; nếu để trống, giới hạn đăng nhập sai theo IP sẽ tính
+   chung cho mọi người (vì ai cũng đến từ Caddy).
+
+4. **Khởi chạy Studio và Caddy HTTPS** (trỏ DNS của `ONTO_DOMAIN` về server và mở cổng 80, 443):
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+   Mở `ONTO_PUBLIC_URL` trên trình duyệt và đăng nhập bằng tài khoản quản trị vừa tạo.
+
+5. **Tạo tài khoản cho từng người** với vai trò `xem`, `duyet` hoặc `quan_tri`:
+   - Trên giao diện web: vào màn **Tài khoản** (chỉ hiện với `quan_tri`).
+   - Hoặc qua dòng lệnh trên server:
+
+     ```bash
+     docker compose exec studio uv run onto-user add <tên> --vai-tro duyet --ten-hien-thi "Nguyễn Văn A"
+     docker compose exec studio uv run onto-user list
+     ```
+
+6. **Sao lưu dữ liệu `/data`** (volume `onto_data`, chứa mọi bộ ontology và file `nguoi-dung.json`):
+
+   ```bash
+   docker run --rm -v "$(basename "$PWD")_onto_data:/data:ro" -v "$PWD:/backup" \
+     alpine tar czf "/backup/onto-data-$(date +%Y%m%d).tar.gz" -C /data .
+   ```
+
 ## Test
 
 ```bash

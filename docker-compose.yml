@@ -1,0 +1,62 @@
+services:
+  studio:
+    build: .
+    restart: unless-stopped
+    environment:
+      ONTO_MODE: server
+      ONTO_DATA: /data
+      ONTO_SECRET_KEY: ${ONTO_SECRET_KEY:?Đặt ONTO_SECRET_KEY (ít nhất 32 byte, ví dụ openssl rand -hex 32)}
+      ONTO_PUBLIC_URL: ${ONTO_PUBLIC_URL:?Đặt ONTO_PUBLIC_URL, ví dụ https://studio.cong-ty.vn}
+      ONTO_MODEL_PROVIDER: ${ONTO_MODEL_PROVIDER:?Đặt ONTO_MODEL_PROVIDER là anthropic hoặc deepseek}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ONTO_CLAUDE_MODEL: ${ONTO_CLAUDE_MODEL:-}
+      ONTO_EFFORT: ${ONTO_EFFORT:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      ONTO_DEEPSEEK_BASE_URL: ${ONTO_DEEPSEEK_BASE_URL:-}
+      ONTO_DEEPSEEK_MODEL: ${ONTO_DEEPSEEK_MODEL:-}
+      ONTO_INIT_ADMIN_USER: ${ONTO_INIT_ADMIN_USER:-}
+      ONTO_INIT_ADMIN_PASSWORD_FILE: ${ONTO_INIT_ADMIN_USER:+/run/secrets/init_admin_password}
+      # Mọi request đi qua Caddy (địa chỉ cố định bên dưới); thiếu dòng này thì giới hạn đăng nhập sai theo IP
+      # tính chung cho mọi người dùng.
+      ONTO_TRUSTED_PROXY: ${ONTO_TRUSTED_PROXY:-172.28.0.10}
+      ONTO_COOKIE_INSECURE: ${ONTO_COOKIE_INSECURE:-}
+    secrets:
+      - init_admin_password
+    volumes:
+      - onto_data:/data
+    networks:
+      onto:
+        ipv4_address: 172.28.0.20
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - studio
+    ports:
+      - "${ONTO_HTTP_PORT:-80}:80"
+      - "${ONTO_HTTPS_PORT:-443}:443"
+    environment:
+      ONTO_DOMAIN: ${ONTO_DOMAIN:?Đặt ONTO_DOMAIN, ví dụ studio.cong-ty.vn}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      onto:
+        ipv4_address: 172.28.0.10
+
+networks:
+  onto:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+secrets:
+  init_admin_password:
+    file: ${ONTO_INIT_ADMIN_PASSWORD_FILE_HOST:-./init_admin_password.txt}
+
+volumes:
+  onto_data:
+  caddy_data:
+  caddy_config:

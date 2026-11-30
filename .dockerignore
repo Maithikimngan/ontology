@@ -1,0 +1,16 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+workspaces/
+.ai/
+.env
+.env.*
+*.secret
+init_admin_password.txt
+docs/
+tests/
+scripts/
+.ket-qua-worker.json
