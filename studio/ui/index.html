@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap&subset=vietnamese" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
 <script>try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 /* ===== Theme sáng — mặc định ===== */
@@ -214,10 +215,29 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 .diff h4 { font-size:var(--fs-small); font-weight:500; display:flex; gap:8px; align-items:center; margin-bottom:6px; }
 .diff ul { padding:0; } .diff li { list-style:none; font-size:var(--fs-small); padding:4px 0; border-top:1px solid var(--separator); word-break:break-word; }
 
+/* ===== Sơ đồ ===== */
+.g-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:24px; }
+.g-check { display:inline-flex; align-items:center; gap:8px; font-size:var(--fs-small); color:var(--text-dim); cursor:pointer; user-select:none; }
+.g-check input { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+.g-check.off { color:var(--text-faint); cursor:default; }
+.g-check.off input { cursor:default; }
+.g-grid { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
+.g-grid > aside { position:sticky; top:24px; }
+.cy-wrap { padding:0; overflow:hidden; }
+.cy-box { width:100%; height:560px; background:var(--canvas); }
+.g-legend { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 16px; border-top:1px solid var(--separator); font-size:var(--fs-caption); color:var(--text-faint); }
+.g-swatch { display:inline-block; width:18px; height:10px; border-radius:3px; background:var(--card); border:1.5px solid var(--field-border); vertical-align:-1px; margin-right:6px; }
+.g-swatch.dash { border-style:dashed; border-color:var(--text-faint); opacity:.72; }
+.g-detail h3 { overflow-wrap:anywhere; }
+.g-detail .def { margin-top:8px; font-size:var(--fs-small); color:var(--text-dim); overflow-wrap:anywhere; }
+.g-detail .rel { display:flex; align-items:center; gap:8px; margin-top:10px; color:var(--text-dim); font-size:var(--fs-small); flex-wrap:wrap; }
+.g-detail .rel b { font-weight:500; color:var(--text); padding:2px 8px; border-radius:var(--r-sm); background:var(--raised); }
+.g-extra { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+
 .only-sm { display:none; }
 
 /* ===== Hẹp ===== */
-@media (max-width: 1100px) { .layout { grid-template-columns:1fr; } .layout > aside { position:static; } .diff { grid-template-columns:1fr; } }
+@media (max-width: 1100px) { .layout, .g-grid { grid-template-columns:1fr; } .layout > aside, .g-grid > aside { position:static; } .diff { grid-template-columns:1fr; } }
 @media (max-width: 760px) {
   .body { grid-template-columns:1fr; } .sidebar { display:none; }
   .wrap { padding:24px 16px 48px; } .card-roomy { padding:18px; } .card { padding:16px; }
@@ -262,6 +282,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   let domains = [], domain = new URLSearchParams(location.search).get("bo") || "", data = null,
       view = "", tab = "de_xuat", kind = "", editing = null, flash = "", busy = "", diffOut = null, poll = null;
+  let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
+  let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -354,10 +376,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       ["docs", 1, "Tài liệu", `${data.sources.length} tệp`, data.sources.length > 0],
       ["review", 2, "Duyệt", s.de_xuat ? `${s.de_xuat} chờ` : (total ? "xong" : ""), total > 0 && !s.de_xuat],
       ["versions", 3, "Chốt và xuất", data.versions.length ? `bản ${data.versions.length}` : "", data.versions.length > 0 && !s.de_xuat],
+      ["graph", null, "Sơ đồ", "", false],
     ];
     return `<div class="tabs" role="tablist">${t.map(([v, n, lb, cnt, ok]) =>
       `<button role="tab" aria-selected="${view === v}" class="${view === v ? "on" : ""}" data-view="${v}">
-        <span class="n ${ok && view !== v ? "ok" : ""}">${ok && view !== v ? icon("check") : n}</span><span class="lb">${lb}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</div>`;
+        ${n != null ? `<span class="n ${ok && view !== v ? "ok" : ""}">${ok && view !== v ? icon("check") : n}</span>` : icon("share-2")}<span class="lb">${lb}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</div>`;
   }
 
   function jobHtml() {
@@ -584,16 +607,317 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     </aside>`;
   }
 
+  /* ---------- sơ đồ ---------- */
+  function graphKey(d) {
+    return d ? JSON.stringify({
+      n: d.nut.map((x) => [x.ma, x.ten, x.trang_thai, x.thuoc_tinh.map((a) => [a.ma, a.ten, a.trang_thai])]),
+      c: d.canh.map((x) => [x.ma, x.ten, x.tu, x.den, x.trang_thai]),
+    }) : "";
+  }
+  function destroyCy(savePos) {
+    if (!cy) return;
+    if (savePos && graph.data) {
+      const pos = {};
+      cy.nodes().forEach((n) => { pos[n.id()] = { x: n.position("x"), y: n.position("y") }; });
+      graph.pos = pos;
+      const p = cy.pan();
+      graph.vp = { zoom: cy.zoom(), pan: { x: p.x, y: p.y } };
+    }
+    try { cy.destroy(); } catch (e) {}
+    cy = null;
+  }
+  function resetGraph() {
+    destroyCy(false);
+    graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
+  }
+  function invalidateGraph() {
+    destroyCy(false);
+    graph.data = null; graph.sel = null; graph.key = ""; graph.pos = null; graph.vp = null;
+  }
+  async function loadGraph() {
+    if (!domain) return;
+    const reqDom = domain;
+    const qs = [];
+    if (graph.ver) qs.push("version=" + encodeURIComponent(graph.ver));
+    else if (graph.chuaDuyet) qs.push("chua_duyet=1");
+    graph.loading = true;
+    render();
+    try {
+      const res = await api(D() + "/graph" + (qs.length ? "?" + qs.join("&") : ""));
+      if (domain !== reqDom) return;
+      const k = graphKey(res);
+      if (k !== graph.key) { graph.pos = null; graph.vp = null; graph.key = k; }
+      graph.data = res;
+      if (graph.sel) {
+        const ok = graph.sel.type === "nut"
+          ? res.nut.some((n) => n.ma === graph.sel.id)
+          : res.canh.some((c) => c.ma === graph.sel.id);
+        if (!ok) graph.sel = null;
+      }
+      flash = "";
+    } catch (e) {
+      if (domain !== reqDom) return;
+      flash = e.message;
+    }
+    graph.loading = false;
+    render();
+  }
+  function nodeLabel(n) {
+    const lines = [n.ten || n.ma];
+    if (n.thuoc_tinh && n.thuoc_tinh.length) {
+      lines.push("──────────");
+      for (const a of n.thuoc_tinh) {
+        lines.push("• " + (a.ten || a.ma) + (a.trang_thai === "de_xuat" ? " (chờ)" : ""));
+      }
+    }
+    return lines.join("\n");
+  }
+  function cyStyle() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (k) => cs.getPropertyValue(k).trim();
+    const card = v("--card"), canvas = v("--canvas"), fb = v("--field-border"),
+          text = v("--text"), dim = v("--text-dim"), faint = v("--text-faint"),
+          accent = v("--accent"), ink = v("--accent-ink");
+    return [
+      {
+        selector: "node",
+        style: {
+          "shape": "round-rectangle",
+          "width": "label",
+          "height": "label",
+          "padding": "14px",
+          "background-color": card,
+          "border-width": 1.5,
+          "border-color": fb,
+          "label": "data(label)",
+          "color": text,
+          "font-family": "'Be Vietnam Pro', system-ui, sans-serif",
+          "font-size": "13px",
+          "line-height": 1.45,
+          "text-wrap": "wrap",
+          "text-max-width": "220px",
+          "text-valign": "center",
+          "text-halign": "center",
+          "text-justification": "left",
+        },
+      },
+      {
+        selector: 'node[trang_thai = "de_xuat"]',
+        style: { "border-style": "dashed", "border-color": faint, "opacity": 0.72 },
+      },
+      {
+        selector: "node:selected",
+        style: { "border-color": accent, "border-width": 2.5 },
+      },
+      {
+        selector: "edge",
+        style: {
+          "curve-style": "bezier",
+          "width": 1.5,
+          "line-color": fb,
+          "target-arrow-shape": "triangle",
+          "target-arrow-color": fb,
+          "arrow-scale": 1.1,
+          "label": "data(label)",
+          "font-family": "'Be Vietnam Pro', system-ui, sans-serif",
+          "font-size": "12px",
+          "color": dim,
+          "text-background-color": canvas,
+          "text-background-opacity": 0.92,
+          "text-background-padding": "3px",
+          "text-background-shape": "roundrectangle",
+          "text-wrap": "wrap",
+          "text-max-width": "140px",
+          "text-rotation": "none",
+        },
+      },
+      {
+        selector: 'edge[trang_thai = "de_xuat"]',
+        style: { "line-style": "dashed", "line-color": faint, "target-arrow-color": faint, "opacity": 0.65 },
+      },
+      {
+        selector: "edge:selected",
+        style: { "line-color": accent, "target-arrow-color": accent, "color": ink, "width": 2.5 },
+      },
+    ];
+  }
+  function graphDetailHtml() {
+    const d = graph.data;
+    if (!d || !graph.sel) {
+      return `<div class="empty" style="padding:20px 6px"><div class="ring">${icon("mouse-pointer-click")}</div>
+        <div class="e-title">Chi tiết mục</div>
+        <div class="t-caption">Bấm vào một thực thể hoặc mũi tên trên sơ đồ để xem chi tiết.</div></div>`;
+    }
+    if (graph.sel.type === "nut") {
+      const n = d.nut.find((x) => x.ma === graph.sel.id);
+      if (!n) return "";
+      const st = n.trang_thai === "da_duyet"
+        ? `<span class="pill pill-ok">${icon("check")}Đã duyệt</span>`
+        : `<span class="pill">${icon("clock")}Chờ duyệt</span>`;
+      const attrs = n.thuoc_tinh && n.thuoc_tinh.length
+        ? `<div class="t-faint" style="margin-top:16px">Thuộc tính (${n.thuoc_tinh.length})</div>
+           <ul class="list" style="margin-top:6px">${n.thuoc_tinh.map((a) => `<li>
+             ${icon("tag")}<span class="grow" title="${esc(a.ten)}">${esc(a.ten)}</span>
+             ${a.trang_thai === "de_xuat" ? `<span class="pill">Chờ duyệt</span>` : ""}</li>`).join("")}</ul>`
+        : `<p class="t-caption" style="margin-top:14px">Chưa có thuộc tính nào gắn với thực thể này.</p>`;
+      return `<div class="row" style="justify-content:space-between; align-items:flex-start">
+          <span class="t-caption">Thực thể</span>${st}</div>
+        <h3 class="t-card" style="margin-top:6px">${esc(n.ten)}</h3>
+        <div class="t-caption mono" style="margin-top:2px">${esc(n.ma)}</div>
+        <p class="def">${n.dinh_nghia ? esc(n.dinh_nghia) : `<span class="t-faint">Chưa có định nghĩa.</span>`}</p>
+        ${attrs}`;
+    }
+    const c = d.canh.find((x) => x.ma === graph.sel.id);
+    if (!c) return "";
+    const tenNut = (ma) => { const n = d.nut.find((x) => x.ma === ma); return n ? n.ten : ma; };
+    const st = c.trang_thai === "da_duyet"
+      ? `<span class="pill pill-ok">${icon("check")}Đã duyệt</span>`
+      : `<span class="pill">${icon("clock")}Chờ duyệt</span>`;
+    return `<div class="row" style="justify-content:space-between; align-items:flex-start">
+        <span class="t-caption">Quan hệ</span>${st}</div>
+      <h3 class="t-card" style="margin-top:6px">${esc(c.ten)}</h3>
+      <div class="t-caption mono" style="margin-top:2px">${esc(c.ma)}</div>
+      <div class="rel"><b>${esc(tenNut(c.tu))}</b>${icon("arrow-right")}<b>${esc(tenNut(c.den))}</b></div>`;
+  }
+  function updateGraphDetail() {
+    const el = document.getElementById("g-detail");
+    if (!el) return;
+    el.innerHTML = graphDetailHtml();
+    if (window.lucide) lucide.createIcons();
+  }
+  function mountGraph(forceLayout) {
+    const container = document.getElementById("cy");
+    const d = graph.data;
+    if (!container || !window.cytoscape || !d || !d.nut.length) return;
+    destroyCy(false);
+    const hasPos = !forceLayout && graph.pos && d.nut.every((n) => graph.pos["n:" + n.ma]);
+    const elements = [
+      ...d.nut.map((n) => {
+        const el = { data: { id: "n:" + n.ma, ma: n.ma, label: nodeLabel(n), trang_thai: n.trang_thai } };
+        if (hasPos) el.position = { x: graph.pos["n:" + n.ma].x, y: graph.pos["n:" + n.ma].y };
+        return el;
+      }),
+      ...d.canh.map((c) => ({
+        data: { id: "e:" + c.ma, ma: c.ma, source: "n:" + c.tu, target: "n:" + c.den, label: c.ten || "", trang_thai: c.trang_thai },
+      })),
+    ];
+    cy = cytoscape({
+      container,
+      elements,
+      style: cyStyle(),
+      layout: hasPos
+        ? { name: "preset", fit: false }
+        : { name: "cose", animate: false, padding: 36, nodeRepulsion: () => 12000, idealEdgeLength: () => 140, nodeOverlap: 24, componentSpacing: 80 },
+      wheelSensitivity: 0.25,
+    });
+    if (hasPos && graph.vp) {
+      cy.zoom(graph.vp.zoom);
+      cy.pan(graph.vp.pan);
+    } else {
+      cy.fit(undefined, 36);
+    }
+    if (graph.sel) {
+      const targetId = (graph.sel.type === "nut" ? "n:" : "e:") + graph.sel.id;
+      const el = cy.getElementById(targetId);
+      if (el && el.length) el.select();
+    }
+    cy.on("tap", "node", (ev) => { graph.sel = { type: "nut", id: ev.target.data("ma") }; updateGraphDetail(); });
+    cy.on("tap", "edge", (ev) => { graph.sel = { type: "canh", id: ev.target.data("ma") }; updateGraphDetail(); });
+    cy.on("tap", (ev) => { if (ev.target === cy) { graph.sel = null; updateGraphDetail(); } });
+  }
+  function exportGraphPng() {
+    if (!cy) return;
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim() || "#ffffff";
+    const uri = cy.png({ full: true, scale: 2, bg });
+    const a = document.createElement("a");
+    a.href = uri;
+    a.download = `${domain || "so-do"}${graph.ver ? "-v" + graph.ver : ""}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function graphHtml() {
+    const d = graph.data, v = data.versions || [];
+    const hasLib = !!window.cytoscape;
+    const canDraw = hasLib && d && d.nut.length > 0 && !graph.loading;
+    const verOpts = `<option value="" ${!graph.ver ? "selected" : ""}>Hiện tại</option>`
+      + v.slice().reverse().map((x) => `<option value="${x.version}" ${String(x.version) === String(graph.ver) ? "selected" : ""}>Bản ${x.version}</option>`).join("");
+    let stage = "";
+    if (!hasLib) {
+      stage = `<div class="card"><div class="empty"><div class="ring">${icon("wifi-off")}</div>
+        <div class="e-title">Không tải được thư viện vẽ sơ đồ. Kiểm tra mạng rồi tải lại trang.</div></div></div>`;
+    } else if (graph.loading && !d) {
+      stage = `<div class="card working" aria-live="polite"><span class="spinner" aria-hidden="true"></span>
+        <div><div class="t-card" style="font-weight:500">Đang dựng sơ đồ…</div></div></div>`;
+    } else if (d && !d.nut.length) {
+      stage = `<div class="card"><div class="empty"><div class="ring">${icon("network")}</div>
+        <div class="e-title">Chưa có thực thể nào để vẽ.</div>
+        <div class="t-caption">${!graph.ver && !graph.chuaDuyet ? "Bật “Hiện cả mục chờ duyệt” nếu bạn chưa duyệt thực thể nào." : "Thực thể sẽ hiện thành khung trên sơ đồ."}</div></div></div>`;
+    } else if (d) {
+      stage = `<div class="g-grid">
+        <div class="card cy-wrap">
+          <div class="cy-box" id="cy"></div>
+          <div class="g-legend">
+            <span><i class="g-swatch"></i>Đã duyệt</span>
+            <span><i class="g-swatch dash"></i>Chờ duyệt</span>
+            <span style="margin-left:auto">${d.nut.length} thực thể · ${d.canh.length} quan hệ</span>
+          </div>
+        </div>
+        <aside class="card g-detail" id="g-detail">${graphDetailHtml()}</aside>
+      </div>`;
+    }
+    let extra = "";
+    if (d) {
+      const cards = [];
+      if (d.thuoc_tinh_le && d.thuoc_tinh_le.length) {
+        cards.push(`<div class="card"><h2 class="t-card">Thuộc tính chưa rõ thuộc thực thể nào</h2>
+          <ul class="list" style="margin-top:8px">${d.thuoc_tinh_le.map((a) => `<li>
+            ${icon("tag")}<span class="grow" title="${esc(a.ten)}">${esc(a.ten)}</span>
+            ${a.note ? `<span class="t-caption">${esc(a.note)}</span>` : ""}</li>`).join("")}</ul></div>`);
+      }
+      if (d.quan_he_le && d.quan_he_le.length) {
+        cards.push(`<div class="card"><h2 class="t-card">Quan hệ chưa vẽ được</h2>
+          <ul class="list" style="margin-top:8px">${d.quan_he_le.map((q) => `<li>
+            ${icon("arrow-right-left")}<span class="grow" title="${esc(q.ten)}">${esc(q.ten)}</span></li>`).join("")}</ul></div>`);
+      }
+      const kh = d.khac || {};
+      extra = `${cards.length ? `<div class="g-extra">${cards.join("")}</div>` : ""}
+        <p class="t-faint">Chưa vẽ: ${kh.luat || 0} luật, ${kh.quy_dinh || 0} quy định, ${kh.trang_thai || 0} trạng thái.</p>`;
+    }
+    return `<h1 class="t-title">Sơ đồ ontology</h1>
+      <p class="t-lead">Thực thể là khung kèm thuộc tính, quan hệ là mũi tên. Bấm vào một khung hoặc mũi tên để xem chi tiết.</p>
+      <div class="stack" style="margin-top:24px">
+        ${flashHtml()}
+        <div class="g-bar" style="margin-top:0">
+          <div class="row">
+            <select class="field field-sm" id="g-ver" aria-label="Chọn phiên bản">${verOpts}</select>
+            <label class="g-check${graph.ver ? " off" : ""}">
+              <input type="checkbox" id="g-pending"${graph.chuaDuyet && !graph.ver ? " checked" : ""}${graph.ver ? " disabled" : ""}>
+              <span>Hiện cả mục chờ duyệt</span>
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary" data-g-layout${!canDraw ? " disabled" : ""}>${icon("refresh-cw")}Xếp lại</button>
+            <button class="btn btn-secondary" data-g-png${!canDraw ? " disabled" : ""}>${icon("download")}Tải ảnh PNG</button>
+          </div>
+        </div>
+        ${stage}
+        ${extra}
+      </div>`;
+  }
+
   /* ---------- vẽ ---------- */
   function render() {
+    destroyCy(view === "graph");
     side.innerHTML = sideHtml();
     domSm.innerHTML = domains.map((d) => `<option value="${esc(d.domain)}" ${d.domain === domain ? "selected" : ""}>${esc(d.title)}</option>`).join("")
       + `<option value="__new">+ Bộ mới</option>`;
     if (view === "new") domSm.value = "__new";
     docEl.innerHTML = data && view !== "new" ? `${icon("folder-open")}<span class="mono">${esc(data.domain)}</span>` : "";
     if (!domains.length || view === "new" || !data) root.innerHTML = newHtml();
-    else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : docsHtml());
+    else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : view === "graph" ? graphHtml() : docsHtml());
     if (window.lucide) lucide.createIcons();
+    if (view === "graph" && data && graph.data && graph.data.nut.length && window.cytoscape) mountGraph(false);
     if (view === "new" || !domains.length) { const f = document.getElementById("nd-title"); if (f && !busy) f.focus(); }
   }
 
@@ -604,10 +928,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const t = (document.getElementById("nd-title").value || "").trim();
     if (!t) { flash = "Nhập tên bộ trước rồi bấm Tạo bộ."; render(); return; }
     if (!slug(t)) { flash = "Tên cần có ít nhất một chữ cái hoặc chữ số."; render(); return; }
-    act("new", async () => { const r = await post("api/domains", { domain: slug(t), title: t }); domain = r.domain; view = "docs"; drafts.newTitle = ""; data = null; });
+    act("new", async () => { const r = await post("api/domains", { domain: slug(t), title: t }); domain = r.domain; view = "docs"; drafts.newTitle = ""; data = null; resetGraph(); });
   }
   function selectDomain(d) {
-    domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null;
+    domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null; resetGraph();
     history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
   }
   function upload(fileList) {
@@ -620,6 +944,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   document.getElementById("theme").addEventListener("click", () => {
     const h = document.documentElement; h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("theme", h.dataset.theme); } catch (e) {}
+    if (view === "graph" && cy) cy.style(cyStyle());
   });
   domSm.addEventListener("change", () => { if (domSm.value === "__new") { view = "new"; flash = ""; render(); } else selectDomain(domSm.value); });
   side.addEventListener("click", (ev) => {
@@ -630,7 +955,13 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b || !root.contains(b)) return;
-    if (b.dataset.view) { view = b.dataset.view === "back" ? (data ? "docs" : "") : b.dataset.view; flash = ""; if (view === "review") tab = "de_xuat"; render(); }
+    if (b.dataset.view) {
+      view = b.dataset.view === "back" ? (data ? "docs" : "") : b.dataset.view;
+      flash = "";
+      if (view === "review") tab = "de_xuat";
+      if (view === "graph" && !graph.data && !graph.loading) { loadGraph(); return; }
+      render();
+    }
     else if (b.dataset.dismiss !== undefined) { flash = ""; render(); }
     else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; render(); }
     else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; render(); }
@@ -642,15 +973,19 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.save) {
       const changes = { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
             note = document.getElementById("e-note").value;
-      act("save", async () => { await post(D() + "/decide", { item_id: b.dataset.save, action: "sua", changes, note }); editing = null; });
+      act("save", async () => { await post(D() + "/decide", { item_id: b.dataset.save, action: "sua", changes, note }); editing = null; invalidateGraph(); });
     } else if (b.dataset.act) {
       const id = b.dataset.id, note = drafts[id] || "";
-      act("decide", async () => { await post(D() + "/decide", { item_id: id, action: b.dataset.act, note }); delete drafts[id]; });
+      act("decide", async () => { await post(D() + "/decide", { item_id: id, action: b.dataset.act, note }); delete drafts[id]; invalidateGraph(); });
     } else if (b.dataset.freeze !== undefined) {
-      act("freeze", async () => { await post(D() + "/versions", { note: drafts.freeze || "" }); drafts.freeze = ""; });
+      act("freeze", async () => { await post(D() + "/versions", { note: drafts.freeze || "" }); drafts.freeze = ""; invalidateGraph(); });
     } else if (b.dataset.diff !== undefined) {
       const a = document.getElementById("da").value, c = document.getElementById("db").value;
       act("diff", async () => { diffOut = await api(D() + "/diff?a=" + a + (c ? "&b=" + c : "")); });
+    } else if (b.dataset.gLayout !== undefined) {
+      graph.pos = null; graph.vp = null; mountGraph(true);
+    } else if (b.dataset.gPng !== undefined) {
+      exportGraphPng();
     } else if (b.dataset.copyMcp !== undefined) {
       const cmd = (data && data.mcp_cmd) || "";
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -679,7 +1014,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   root.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter" && ev.target.id === "nd-title") { ev.preventDefault(); createDomain(); }
   });
-  root.addEventListener("change", (ev) => { if (ev.target.id === "files") upload(ev.target.files); });
+  root.addEventListener("change", (ev) => {
+    if (ev.target.id === "files") upload(ev.target.files);
+    else if (ev.target.id === "g-ver") { graph.ver = ev.target.value; graph.sel = null; graph.pos = null; graph.vp = null; loadGraph(); }
+    else if (ev.target.id === "g-pending") { graph.chuaDuyet = ev.target.checked; graph.sel = null; loadGraph(); }
+  });
   ["dragenter", "dragover"].forEach((n) => root.addEventListener(n, (ev) => {
     const d = ev.target.closest && ev.target.closest("#drop"); if (!d) return; ev.preventDefault(); d.classList.add("over");
   }));
