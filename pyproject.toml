@@ -13,10 +13,12 @@ dependencies = [
   "mcp>=2.3.0",
   "anthropic>=2.14.0",
   "openai>=3.60.0",
+  "argon2-cffi>=25.1.0",
 ]
 
 [project.scripts]
 onto-mcp = "studio.mcp_server:main"
+onto-user = "studio.tai_khoan:main"
 
 [build-system]
 requires = ["hatchling"]
