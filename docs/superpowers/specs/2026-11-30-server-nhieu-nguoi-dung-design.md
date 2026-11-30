@@ -142,7 +142,10 @@ nút Bộ mới, Đồng ý, Sửa, Bỏ, Mở lại, Chốt, Đề xuất, vùn
 - CSRF: thiếu header, header sai, `Origin` lạ → 403.
 - Cookie bị sửa một ký tự → 401; phiên cũ sau đổi mật khẩu → 401; quá 12 giờ → 401.
 - Khoá sau 5 lần sai; thông báo giống nhau cho tên không có và mật khẩu sai.
-- `ONTO_MODE=server` thiếu `ONTO_SECRET_KEY`, chưa có quản trị, hay dùng `claude_cli` → không khởi động, thông báo rõ.
+- `ONTO_MODE=server` thiếu `ONTO_SECRET_KEY`, thiếu `ONTO_PUBLIC_URL`, hay dùng `claude_cli` → không khởi động, thông báo rõ.
+- Chưa có `quan_tri` đang hoạt động và không có `ONTO_INIT_ADMIN_*` → app chạy, `GET /api/phien` trả
+  `{"can_tao_quan_tri": true, "huong_dan": "...onto-user add <tên> --vai-tro quan_tri..."}`, trang đăng nhập hiện hướng
+  dẫn đó thay cho ô nhập.
 - Chế độ local: toàn bộ test hiện có pass không sửa.
 - `index.html` không còn thẻ `<link>`, `<script>` hay CSS `url()` trỏ ra ngoài (quét theo thẻ, không bắt nhầm chuỗi
   namespace `http://www.w3.org/2000/svg` trong mã).
