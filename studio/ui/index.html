@@ -1420,6 +1420,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     if (ev.target.id === "files") upload(ev.target.files);
     else if (ev.target.id === "ct-file") {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      ev.target.value = "";  // để chọn lại đúng tệp đó lần sau vẫn bắn sự kiện change
       const fd = new FormData(); fd.append("file", f);
       cauTruc.xong = "";
       act("ct-file", async () => ctNhan(await api(D() + "/cau-truc/file", { method: "POST", body: fd })));

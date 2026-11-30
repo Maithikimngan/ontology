@@ -315,17 +315,21 @@ class LuuCauTruc(BaseModel):
 @app.post("/api/{domain}/cau-truc/luu")
 def luu_cau_truc(request: Request, domain: str, body: LuuCauTruc) -> dict:
     _guard(store.load, domain)
+    # Lấy phiên ra ngay trong khoá: hai request cùng `ma` thì chỉ một request được lưu.
     with _KHOA_CT:
         phien = _PHIEN_CT.get(body.ma)
         if phien is None or phien[0] != domain or _gio() - phien[3] > PHIEN_CT_HAN:
             raise HTTPException(400, "Kết quả đọc cấu trúc đã hết hạn hoặc không thuộc bộ này. Đọc lại rồi lưu.")
+        del _PHIEN_CT[body.ma]
     _, ten, ct, _ = phien
-    if not body.chon and len(ct.bang) > BANG_CHON_SAN:
-        raise HTTPException(400, "Chọn bảng trước khi lưu.")
-    out = _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
-    with _KHOA_CT:
-        _PHIEN_CT.pop(body.ma, None)
-    return out
+    try:
+        if not body.chon and len(ct.bang) > BANG_CHON_SAN:
+            raise HTTPException(400, "Chọn bảng trước khi lưu.")
+        return _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
+    except HTTPException:
+        with _KHOA_CT:  # lưu không được: trả phiên lại để người dùng chọn lại bảng
+            _PHIEN_CT[body.ma] = phien
+        raise
 
 
 # --- ontology ---

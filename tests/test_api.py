@@ -239,6 +239,52 @@ def test_cau_truc_sql_lon_khong_doc_qua_gioi_han(c, monkeypatch):
     assert nhan == [5 * 1024 * 1024 + 1]
 
 
+def test_cau_truc_json_lon_khong_doc_qua_gioi_han(c, monkeypatch):
+    store.create("kho", "Kho")
+    nhan = []
+    goc = cau_truc.doc_json
+    monkeypatch.setattr(cau_truc, "doc_json", lambda ten, b: (nhan.append(len(b)), goc(ten, b))[1])
+    lon = b"[" + b" " * (20 * 1024 * 1024) + b"]"
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("lon.json", lon)}, headers=SAME)
+    assert r.status_code == 400
+    assert nhan == [256 * 1024 + 1]
+
+
+def test_cau_truc_luu_cung_ma_dong_thoi_chi_mot_lan(c, monkeypatch):
+    import threading
+    store.create("kho", "Kho")
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("kh.csv", b"ma,ten\n1,a\n")}, headers=SAME)
+    ma = r.json()["ma"]
+    cho = threading.Event()
+    goi = []
+    goc = cau_truc.luu
+
+    def luu_cham(*a, **kw):
+        goi.append(1)
+        cho.wait(2)
+        return goc(*a, **kw)
+
+    monkeypatch.setattr(cau_truc, "luu", luu_cham)
+    kq = []
+    t = threading.Thread(target=lambda: kq.append(c.post("/api/kho/cau-truc/luu", json={"ma": ma, "chon": []},
+                                                         headers=SAME).status_code))
+    t.start()
+    while not goi:
+        pass
+    r2 = c.post("/api/kho/cau-truc/luu", json={"ma": ma, "chon": []}, headers=SAME)
+    cho.set()
+    t.join()
+    assert sorted([r2.status_code, *kq]) == [200, 400] and len(goi) == 1
+
+
+def test_cau_truc_luu_loi_giu_phien_de_chon_lai(c):
+    store.create("kho", "Kho")
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("kh.csv", b"ma,ten\n1,a\n")}, headers=SAME)
+    ma = r.json()["ma"]
+    assert c.post("/api/kho/cau-truc/luu", json={"ma": ma, "chon": ["khong-co"]}, headers=SAME).status_code == 400
+    assert c.post("/api/kho/cau-truc/luu", json={"ma": ma, "chon": []}, headers=SAME).status_code == 200
+
+
 def test_cau_truc_csv_lon_khong_doc_het(c, monkeypatch):
     store.create("kho", "Kho")
     dem = []
