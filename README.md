@@ -40,6 +40,18 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 
 Tài liệu gửi tới Claude để đề xuất. Đừng đưa vào đây dữ liệu cá nhân của khách (CCCD, doanh thu thật).
 
+## Cho agent đọc ontology
+
+Đăng ký máy chủ MCP (kiểu stdio, lệnh `onto-mcp`) với Claude Code:
+
+```bash
+claude mcp add ontology-studio -- uv --directory <đường dẫn repo> run onto-mcp
+```
+
+Máy chủ chỉ đọc các bản đã chốt (`versions/vN.json`), không bao giờ trả mục chờ duyệt hay đã duyệt mà chưa chốt.
+Công cụ: `danh_sach_bo`, `tim`, `xem_muc`, `lien_quan`. Mỗi lời gọi `tim`, `xem_muc`, `lien_quan` được ghi vào
+`workspaces/<bộ>/mcp_log.jsonl`.
+
 ## Test
 
 ```bash

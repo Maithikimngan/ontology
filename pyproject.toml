@@ -10,7 +10,18 @@ dependencies = [
   "pypdf>=5",
   "python-docx>=1.1",
   "python-multipart>=0.0.9",
+  "mcp>=2.3.0",
 ]
+
+[project.scripts]
+onto-mcp = "studio.mcp_server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["studio"]
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx>=0.27"]
