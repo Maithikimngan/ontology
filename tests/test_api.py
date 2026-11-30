@@ -4,7 +4,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from studio import extract
+from studio import config, extract, mcp_log, store
 from studio.app import app
 
 SAME = {"sec-fetch-site": "same-origin"}
@@ -54,3 +54,53 @@ def test_errors_are_400(c):
     c.post("/api/domains", json={"domain": "a"}, headers=SAME)
     assert c.post("/api/a/propose", json={}, headers=SAME).status_code == 400  # chưa có tài liệu
     assert c.post("/api/a/sources", files=[("files", ("x.exe", b"1"))], headers=SAME).status_code == 400
+
+
+def test_mcp_misses(c):
+    store.create("thue", "Thuế hộ")
+    store.add_items("thue", [{"id": "ho_so", "kind": "thuc_the", "name": "Hồ sơ", "definition": "Tập tài liệu."}])
+    store.decide("thue", "ho_so", "dong_y", by="tester")
+    store.freeze("thue", "v1", "tester")
+
+    mcp_log.ghi("thue", "tim", {"tu_khoa": "đại lý"}, 1, 0)
+    misses = c.get("/api/thue").json()["mcp_misses"]
+    assert len(misses) == 1
+    assert misses[0]["tu_khoa"] == "đại lý"
+    assert misses[0]["so_lan"] == 1
+    assert "lan_cuoi" in misses[0]
+
+    store.add_items("thue", [{"id": "dai_ly_thue", "kind": "thuc_the", "name": "Đại lý thuế",
+                              "definition": "Đơn vị làm thủ tục thuế."}])
+    store.decide("thue", "dai_ly_thue", "dong_y", by="tester")
+    store.freeze("thue", "v2", "tester")
+    assert c.get("/api/thue").json()["mcp_misses"] == []
+
+
+def test_mcp_misses_chua_chot(c):
+    store.create("moi", "Bộ mới")
+    assert c.get("/api/moi").json()["mcp_misses"] == []
+
+
+def test_mcp_cmd(c):
+    store.create("thue", "Thuế hộ")
+    cmd = c.get("/api/thue").json()["mcp_cmd"]
+    assert cmd.startswith("claude mcp add ontology-studio -- uv --directory ")
+    assert str(config.ROOT) in cmd
+    assert cmd.endswith(" run onto-mcp")
+
+
+def test_chua_chot_dem_thay_doi_agent_chua_thay(c):
+    store.create("dem", "Đếm")
+    item = lambda i, k="thuc_the", **kw: dict({"id": i, "kind": k, "name": i, "definition": "", "certainty": "chac",  # noqa: E731
+                                               "note": "", "source": {"file": "a.md", "line": 1, "quote": "q"}}, **kw)
+    store.add_items("dem", [item("a"), item("b"), item("c"), item("r", "quan_he", **{"from": "a", "to": "c"})])
+    assert c.get("/api/dem").json()["chua_chot"] == 0          # chưa có bản nào
+    store.decide("dem", "a", "dong_y", by="t")
+    store.freeze("dem", "", by="t")
+    assert c.get("/api/dem").json()["chua_chot"] == 0          # vừa chốt
+    store.decide("dem", "r", "dong_y", by="t")                  # quan hệ treo (c chưa duyệt): agent không bao giờ thấy
+    assert c.get("/api/dem").json()["chua_chot"] == 0
+    store.decide("dem", "b", "dong_y", by="t")                  # một mục duyệt sau bản 1
+    assert c.get("/api/dem").json()["chua_chot"] == 1
+    store.freeze("dem", "", by="t")
+    assert c.get("/api/dem").json()["chua_chot"] == 0

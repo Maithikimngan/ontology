@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from . import jobs, sources, store
+from . import config, jobs, mcp_log, query, sources, store
 
 app = FastAPI(title="Ontology Studio")
 _LOCAL = ("127.0.0.1", "localhost", "[::1]")
@@ -66,10 +66,19 @@ def new_domain(request: Request, body: NewDomain) -> dict:
 def board(request: Request, domain: str) -> dict[str, Any]:
     _local(request)
     doc = _guard(store.load, domain)
+    versions = store.versions(domain)
+    mcp_misses = mcp_log.cau_truot(domain, lambda k: query.con_truot(domain, k)) if versions else []
+    # Số thay đổi đã duyệt mà agent chưa thấy: so như nút "Xem khác nhau" (bản mới nhất với hiện tại), nên quan hệ treo
+    # và mục chờ duyệt không bị tính.
+    chua_chot = 0
+    if versions:
+        d = store.diff(domain, versions[-1]["version"])
+        chua_chot = len(d["added"]) + len(d["removed"]) + len(d["changed"])
     return {"domain": domain, "title": doc.get("title", domain), "items": doc["items"],
             "summary": store.summary(domain, doc), "sources": sources.listing(domain),
-            "versions": store.versions(domain), "job": jobs.status(domain),
-            "approved_yaml": store.export_yaml(domain, doc)}
+            "versions": versions, "job": jobs.status(domain),
+            "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses, "chua_chot": chua_chot,
+            "mcp_cmd": f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"}
 
 
 @app.post("/api/{domain}/sources")
