@@ -9,6 +9,7 @@ _BIEN_MODEL = ("ONTO_MODEL_PROVIDER", "ONTO_EFFORT", "ONTO_CLAUDE_MODEL", "ONTO_
 @pytest.fixture(autouse=True)
 def data(tmp_path, monkeypatch):
     monkeypatch.setenv("ONTO_DATA", str(tmp_path / "ws"))
+    monkeypatch.setenv("ONTO_DB_SOURCES", str(tmp_path / "ws" / "nguon-du-lieu.json"))
     for k in _BIEN_MODEL:
         monkeypatch.delenv(k, raising=False)
     return tmp_path / "ws"
