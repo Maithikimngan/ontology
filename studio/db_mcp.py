@@ -173,6 +173,8 @@ CROSS JOIN LATERAL pg_catalog.generate_subscripts(con.conkey, 1) AS k(i)
 JOIN pg_catalog.pg_attribute a1 ON a1.attrelid = con.conrelid AND a1.attnum = con.conkey[k.i]
 JOIN pg_catalog.pg_attribute a2 ON a2.attrelid = con.confrelid AND a2.attnum = con.confkey[k.i]
 WHERE con.contype = 'f'
+    AND NOT c1.relispartition
+    AND NOT c2.relispartition
     AND ns1.nspname NOT IN ('pg_catalog', 'information_schema')
     AND ns1.nspname NOT LIKE 'pg_toast%'
 ORDER BY ns1.nspname, c1.relname, con.conname, k.i""",
@@ -426,22 +428,30 @@ class _MayChuBaoLoi(Exception):
 
 def _tu_phong_bi_dbhub(obj: dict[str, Any]) -> list[Any]:
     """Dạng của @bytebase/dbhub: `{"success": true, "data": {"statements": [{"sql", "rows", "count"}], "source_id"}}`
-    (bản 2.x) hoặc `{"success": true, "data": {"rows", "count"}}`. Chỉ nhận đúng một câu lệnh; không dùng gì ngoài
-    `rows`. `success` khác `true` là lỗi của máy chủ; không chép câu lỗi của nó (có thể chứa dữ liệu)."""
-    if set(obj.keys()) - {"success", "data", "error"}:
-        raise _KhongKhopDang
+    (bản 2.x) hoặc `{"success": true, "data": {"rows", "count"}}`. Chỉ nhận đúng một câu lệnh, đúng bộ khoá đã biết,
+    `count` (nếu có) bằng số dòng; không dùng gì ngoài `rows`. `success` là `false` thì là lỗi của máy chủ (dù gói có
+    thêm trường gì); không chép câu lỗi của nó (có thể chứa dữ liệu). Mọi dạng khác: không khớp, từ chối cả."""
     if obj.get("success") is False:
         raise _MayChuBaoLoi
-    if obj.get("success") is not True or not isinstance(obj.get("data"), dict):
+    if obj.get("success") is not True or set(obj.keys()) != {"success", "data"} or not isinstance(obj["data"], dict):
         raise _KhongKhopDang
     data = obj["data"]
     if "statements" in data:
+        if set(data.keys()) - {"statements", "source_id"}:
+            raise _KhongKhopDang
         cac_cau = data["statements"]
         if not isinstance(cac_cau, list) or len(cac_cau) != 1 or not isinstance(cac_cau[0], dict):
             raise _KhongKhopDang
         data = cac_cau[0]
-    rows = data.get("rows")
+        khoa_cho_phep = {"sql", "rows", "count"}
+    else:
+        khoa_cho_phep = {"rows", "count", "source_id"}
+    if "rows" not in data or set(data.keys()) - khoa_cho_phep:
+        raise _KhongKhopDang
+    rows = data["rows"]
     if not isinstance(rows, list):
+        raise _KhongKhopDang
+    if "count" in data and (type(data["count"]) is not int or data["count"] != len(rows)):
         raise _KhongKhopDang
     return rows
 

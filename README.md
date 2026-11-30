@@ -98,7 +98,7 @@ Chuỗi kết nối đặt trong biến môi trường `DSN` của server (khôn
 - PostgreSQL: `postgres://<tài khoản>:<mật khẩu>@<máy>:5432/<database>?sslmode=require`
 - MySQL: `mysql://<tài khoản>:<mật khẩu>@<máy>:3306/<database>`
 
-Ký tự đặc biệt trong mật khẩu phải mã hoá URL (`#` → `%23`, `@` → `%40`). Ghim phiên bản gói (`@2.1.0`), không dùng
+`sslmode=disable` chỉ dùng khi thử trên máy; database thật hãy bật TLS. Ký tự đặc biệt trong mật khẩu phải mã hoá URL (`#` → `%23`, `@` → `%40`). Ghim phiên bản gói (`@2.1.0`), không dùng
 `@latest`.
 
 | Trường | Ý nghĩa |
