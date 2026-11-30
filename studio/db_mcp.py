@@ -41,6 +41,7 @@ MAX_TEN = 128
 
 LOI_NGUON = "nguon-du-lieu.json không đọc được."
 LOI_DANG = "Máy chủ MCP trả kết quả dạng chưa hỗ trợ."
+LOI_MAY_CHU = "Máy chủ MCP báo lỗi khi đọc cấu trúc; kiểm tra quyền của tài khoản database."
 
 _RE_TEN_KET_NOI = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}\Z")
 _RE_TEN_AN_TOAN = re.compile(r"^[A-Za-z0-9_-]{1,40}\Z")
@@ -126,11 +127,11 @@ ORDER BY kcu1.TABLE_SCHEMA, kcu1.TABLE_NAME, kcu1.ORDINAL_POSITION""",
     ),
     "postgres": (
         """SELECT
-    CASE WHEN c.table_schema = 'public' THEN c.table_name
-         ELSE c.table_schema || '.' || c.table_name END AS bang,
-    c.column_name AS cot,
-    c.data_type AS kieu,
-    CASE WHEN c.is_nullable = 'YES' THEN 1 ELSE 0 END AS cho_rong,
+    CASE WHEN n.nspname = 'public' THEN cls.relname
+         ELSE n.nspname || '.' || cls.relname END AS bang,
+    att.attname AS cot,
+    pg_catalog.format_type(att.atttypid, NULL) AS kieu,
+    CASE WHEN att.attnotnull THEN 0 ELSE 1 END AS cho_rong,
     CASE WHEN EXISTS (
         SELECT 1
         FROM pg_catalog.pg_constraint pk
@@ -140,23 +141,22 @@ ORDER BY kcu1.TABLE_SCHEMA, kcu1.TABLE_NAME, kcu1.ORDINAL_POSITION""",
     ) THEN 1 ELSE 0 END AS khoa_chinh,
     COALESCE(dt.description, '') AS chu_thich_bang,
     COALESCE(dc.description, '') AS chu_thich_cot
-FROM information_schema.columns c
-JOIN information_schema.tables t
-    ON t.table_schema = c.table_schema AND t.table_name = c.table_name
-LEFT JOIN pg_catalog.pg_namespace n
-    ON n.nspname = c.table_schema
-LEFT JOIN pg_catalog.pg_class cls
-    ON cls.relnamespace = n.oid AND cls.relname = c.table_name
+FROM pg_catalog.pg_class cls
+JOIN pg_catalog.pg_namespace n
+    ON n.oid = cls.relnamespace
+JOIN pg_catalog.pg_attribute att
+    ON att.attrelid = cls.oid AND att.attnum > 0 AND att.atttypid <> 0  -- cột đã xoá có atttypid = 0
 LEFT JOIN pg_catalog.pg_description dt
     ON dt.objoid = cls.oid AND dt.classoid = 'pg_class'::regclass AND dt.objsubid = 0
-LEFT JOIN pg_catalog.pg_attribute att
-    ON att.attrelid = cls.oid AND att.attname = c.column_name AND att.attnum > 0
 LEFT JOIN pg_catalog.pg_description dc
     ON dc.objoid = cls.oid AND dc.classoid = 'pg_class'::regclass AND dc.objsubid = att.attnum
-WHERE t.table_type = 'BASE TABLE'
-    AND c.table_schema NOT IN ('pg_catalog', 'information_schema')
-    AND c.table_schema NOT LIKE 'pg_toast%'
-ORDER BY c.table_schema, c.table_name, c.ordinal_position""",
+WHERE cls.relkind IN ('r', 'p')
+    AND NOT cls.relispartition
+    AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+    AND n.nspname NOT LIKE 'pg_toast%'
+    AND n.nspname NOT LIKE 'pg_temp%'
+ORDER BY n.nspname, cls.relname, att.attnum""",
+
         """SELECT
     CASE WHEN ns1.nspname = 'public' THEN c1.relname
          ELSE ns1.nspname || '.' || c1.relname END AS bang,
@@ -420,9 +420,37 @@ def _tu_doi_tuong_rows(obj: dict[str, Any], bi_danh: tuple[str, ...]) -> list[di
     return _tu_mang_doi_tuong(rows, bi_danh)
 
 
+class _MayChuBaoLoi(Exception):
+    """Nội bộ: máy chủ MCP trả lời đúng dạng nhưng báo câu SQL lỗi (ví dụ thiếu quyền)."""
+
+
+def _tu_phong_bi_dbhub(obj: dict[str, Any]) -> list[Any]:
+    """Dạng của @bytebase/dbhub: `{"success": true, "data": {"statements": [{"sql", "rows", "count"}], "source_id"}}`
+    (bản 2.x) hoặc `{"success": true, "data": {"rows", "count"}}`. Chỉ nhận đúng một câu lệnh; không dùng gì ngoài
+    `rows`. `success` khác `true` là lỗi của máy chủ; không chép câu lỗi của nó (có thể chứa dữ liệu)."""
+    if set(obj.keys()) - {"success", "data", "error"}:
+        raise _KhongKhopDang
+    if obj.get("success") is False:
+        raise _MayChuBaoLoi
+    if obj.get("success") is not True or not isinstance(obj.get("data"), dict):
+        raise _KhongKhopDang
+    data = obj["data"]
+    if "statements" in data:
+        cac_cau = data["statements"]
+        if not isinstance(cac_cau, list) or len(cac_cau) != 1 or not isinstance(cac_cau[0], dict):
+            raise _KhongKhopDang
+        data = cac_cau[0]
+    rows = data.get("rows")
+    if not isinstance(rows, list):
+        raise _KhongKhopDang
+    return rows
+
+
 def _tu_cau_truc_json(goc: Any, bi_danh: tuple[str, ...]) -> list[dict[str, Any]]:
     if isinstance(goc, list):
         return _tu_mang_doi_tuong(goc, bi_danh)
+    if isinstance(goc, dict) and "success" in goc:
+        return _tu_mang_doi_tuong(_tu_phong_bi_dbhub(goc), bi_danh)
     if isinstance(goc, dict):
         return _tu_doi_tuong_rows(goc, bi_danh)
     raise _KhongKhopDang
@@ -527,6 +555,8 @@ def _doc_ket_qua(kq: Any, bi_danh: tuple[str, ...]) -> list[dict[str, Any]]:
             return _tu_cau_truc_json(sc, bi_danh)
         except _KhongKhopDang:
             pass  # thử tiếp phần chữ
+        except _MayChuBaoLoi:
+            raise ValueError(LOI_MAY_CHU) from None
     try:
         if not noi_dung_chu:
             raise _KhongKhopDang
@@ -534,6 +564,8 @@ def _doc_ket_qua(kq: Any, bi_danh: tuple[str, ...]) -> list[dict[str, Any]]:
         return _tu_van_ban(van_ban, bi_danh)
     except _KhongKhopDang:
         raise ValueError(LOI_DANG) from None
+    except _MayChuBaoLoi:
+        raise ValueError(LOI_MAY_CHU) from None
 
 
 # ---------- kiểm giá trị từng trường & dựng CauTruc ----------

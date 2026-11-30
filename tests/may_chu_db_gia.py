@@ -1,7 +1,7 @@
 """Máy chủ MCP database giả chạy qua stdio (gói `mcp`) dùng cho kiểm thử và chạy mẫu SQLite.
 
 Biến môi trường điều khiển:
-- `GIA_DANG`: `json` (mặc định) | `rows` | `rows_dict` | `structured` | `structured_la_kem_csv` | `csv` |
+- `GIA_DANG`: `json` (mặc định) | `rows` | `rows_dict` | `dbhub` | `structured` | `structured_la_kem_csv` | `csv` |
   `markdown` | `la`
 - `GIA_LOG`: đường dẫn file ghi lại mỗi câu SQL nhận được (mỗi dòng một chuỗi JSON).
 - `GIA_SQLITE` (hoặc đối số dòng lệnh đầu tiên): đường dẫn file SQLite thật (mở chỉ đọc) để chạy câu SQL nhận được.
@@ -168,6 +168,9 @@ def _dinh_dang(ten_cot: list[str], hang: list[dict[str, Any]], dang: str):
         )
     if dang == "rows_dict":
         return json.dumps({"rows": hang}, ensure_ascii=False)
+    if dang == "dbhub":  # đúng dạng @bytebase/dbhub 2.1.0 trả về (đo ngày 2026-11-30)
+        return json.dumps({"success": True, "data": {"statements": [{"sql": "...", "rows": hang, "count": len(hang)}],
+                                                     "source_id": "default"}}, ensure_ascii=False, indent=2)
     if dang == "structured":
         return types.CallToolResult(
             content=[types.TextContent(type="text", text=f"không phải json {SDT_GIA}")],
