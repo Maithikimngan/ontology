@@ -1,37 +1,96 @@
-"""Máy chủ cục bộ: http://127.0.0.1:8030. Chỉ nhận yêu cầu từ chính máy này; thao tác ghi chỉ từ chính trang."""
+"""Máy chủ Ontology Studio.
+
+Chế độ local (mặc định, http://127.0.0.1:8030): chỉ nhận yêu cầu từ chính máy này; thao tác ghi chỉ từ chính trang.
+Chế độ server (`ONTO_MODE=server`): đăng nhập, vai trò, CSRF (xem `studio/auth.py`). Mọi route được kiểm bởi
+`_KiemQuyen` theo bảng `auth.QUYEN` trước khi đọc thân yêu cầu, nên người chưa đăng nhập không tải được tệp lên.
+"""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 import re
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
-from pydantic import BaseModel
+from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+from starlette.routing import Match
 
-from . import config, graph, jobs, mcp_log, models, query, sources, store
+from . import auth, config, graph, jobs, mcp_log, models, query, sources, store, tai_khoan
+from .tai_khoan import TaiKhoan
 
-app = FastAPI(title="Ontology Studio")
-_LOCAL = ("127.0.0.1", "localhost", "[::1]")
 UI = Path(__file__).parent / "ui" / "index.html"
+UI_DANG_NHAP = Path(__file__).parent / "ui" / "dang-nhap.html"
 VENDOR = Path(__file__).parent / "ui" / "vendor"
 
 
-def _local(request: Request) -> None:
-    host = (request.headers.get("host") or "").rsplit(":", 1)[0]
-    if host not in _LOCAL:
-        raise HTTPException(403, "Chỉ mở trên máy này.")
-    origin = request.headers.get("origin")
-    if origin and origin.split("://", 1)[-1].rsplit(":", 1)[0] not in _LOCAL:
-        raise HTTPException(403, "Trang khác không được gọi vào.")
-    if request.headers.get("sec-fetch-site") == "cross-site":
-        raise HTTPException(403, "Trang khác không được gọi vào.")
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    auth.kiem_tra_khoi_dong()
+    if auth.che_do() == "server":
+        tai_khoan.tao_quan_tri_dau_tien()
+    yield
 
 
-def _write_ok(request: Request) -> None:
-    _local(request)
-    if request.headers.get("sec-fetch-site") not in (None, "same-origin"):
-        raise HTTPException(403, "Chỉ chính trang này được ghi.")
+app = FastAPI(title="Ontology Studio", lifespan=_lifespan)
+
+
+def _kiem_quyen(request: Request) -> None:
+    """Tìm route như Starlette (khớp đủ đầu tiên), tra QUYEN, gọi `auth.nguoi_dung`, cất tài khoản vào request.state.
+
+    Không khớp route nào (404) hay chỉ khớp đường dẫn mà sai phương thức (405): để router trả lỗi, không chạy handler.
+    Route khớp mà không có trong QUYEN: từ chối (route mới phải được xếp mức)."""
+    scope = request.scope
+    route = next((r for r in app.router.routes if r.matches(scope)[0] == Match.FULL), None)
+    if route is None:
+        return
+    path = getattr(route, "path", "")
+    server = auth.che_do() == "server"
+    if path in auth.TAI_LIEU_API:  # /docs, /openapi.json: tắt ở chế độ server
+        if server:
+            raise HTTPException(404)
+        auth.kiem_local(request, False)
+        return
+    khoa = (request.method, path)
+    if khoa not in auth.QUYEN:
+        raise HTTPException(403, "Route chưa có trong bảng quyền.")
+    can = auth.QUYEN[khoa]
+    if server and khoa == ("GET", "/api/phien") and not auth.co_quan_tri():
+        can = None  # chưa có quản trị: ai cũng đọc được hướng dẫn tạo quản trị
+    request.state.tai_khoan = auth.nguoi_dung(request, can)
+
+
+class _KiemQuyen:
+    """Middleware ASGI: kiểm quyền trước khi FastAPI đọc thân yêu cầu (JSON, multipart)."""
+
+    def __init__(self, inner) -> None:
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http":
+            try:
+                await run_in_threadpool(_kiem_quyen, Request(scope))
+            except HTTPException as exc:
+                await JSONResponse({"detail": exc.detail}, exc.status_code, headers=exc.headers)(scope, receive, send)
+                return
+        await self.inner(scope, receive, send)
+
+
+app.add_middleware(_KiemQuyen)
+
+
+def _nguoi(request: Request) -> TaiKhoan:
+    """Tài khoản đang dùng (đã kiểm ở `_KiemQuyen`); local là `nguoi-duyet`."""
+    tk = getattr(request.state, "tai_khoan", None)
+    if tk is None:
+        raise HTTPException(401, "Chưa đăng nhập.")
+    return tk
+
+
+def _chi_server() -> None:
+    if auth.che_do() != "server":
+        raise HTTPException(400, "Chế độ một người trên máy không có tài khoản; bật ONTO_MODE=server để dùng.")
 
 
 def _guard(fn, *a, **kw):
@@ -42,23 +101,137 @@ def _guard(fn, *a, **kw):
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
-def page(request: Request) -> HTMLResponse:
-    _local(request)
+def page(request: Request) -> Response:
+    if auth.che_do() == "server" and auth.phien_hop_le(request) is None:
+        return RedirectResponse("/dang-nhap", status_code=303, headers={"cache-control": "no-store"})
     return HTMLResponse(UI.read_text(encoding="utf-8"), headers={"cache-control": "no-store"})
 
 
 @app.get("/vendor/{path:path}", include_in_schema=False)
 def vendor_file(request: Request, path: str) -> FileResponse:
-    _local(request)
     target = (VENDOR / path).resolve()
     if not target.is_relative_to(VENDOR.resolve()) or not target.is_file():
         raise HTTPException(404)
     return FileResponse(target, headers={"cache-control": "public, max-age=31536000"})
 
 
+@app.get("/dang-nhap", response_class=HTMLResponse, include_in_schema=False)
+def trang_dang_nhap(request: Request) -> Response:
+    if auth.che_do() == "local":
+        return RedirectResponse("/", status_code=303)
+    return HTMLResponse(UI_DANG_NHAP.read_text(encoding="utf-8"), headers={"cache-control": "no-store"})
+
+
+# --- đăng nhập, phiên, tài khoản: khai báo trước /api/{domain} để không bị coi là tên bộ ---
+
+class DangNhap(BaseModel):
+    ten: str = Field(max_length=200)
+    mat_khau: str = Field(max_length=4096)
+
+
+@app.post("/api/dang-nhap")
+def dang_nhap(request: Request, body: DangNhap, response: Response) -> dict:
+    _chi_server()
+    cap = (body.ten[:64], auth.ip_cua(request))
+    if not auth.CHAN.thu(cap):
+        raise HTTPException(429, "Đăng nhập sai quá nhiều lần. Thử lại sau 15 phút.")
+    try:
+        tk = tai_khoan.kiem_mat_khau(body.ten, body.mat_khau)
+    except ValueError:
+        raise HTTPException(503, "Không đọc được dữ liệu tài khoản. Báo quản trị kiểm tra server.") from None
+    if tk is None:
+        raise HTTPException(401, auth.THONG_BAO_SAI)
+    auth.CHAN.xoa(cap)
+    csrf = auth.dat_cookie(response, tk)
+    return {"che_do": "server", "ten": tk.ten, "ten_hien_thi": tk.ten_hien_thi, "vai_tro": tk.vai_tro, "csrf": csrf}
+
+
+@app.post("/api/dang-xuat")
+def dang_xuat(response: Response) -> dict:
+    auth.xoa_cookie(response)
+    return {"ok": True}
+
+
+@app.get("/api/phien")
+def phien(request: Request) -> dict:
+    tk = getattr(request.state, "tai_khoan", None)
+    if auth.che_do() == "server" and tk is None:  # chỉ xảy ra khi chưa có quản trị (xem _kiem_quyen)
+        return {"che_do": "server", "can_tao_quan_tri": True, "huong_dan": auth.HUONG_DAN}
+    return auth.thong_tin_phien(request, _nguoi(request))
+
+
+def _tai_khoan_ra(t: TaiKhoan) -> dict:
+    return {"ten": t.ten, "ten_hien_thi": t.ten_hien_thi, "vai_tro": t.vai_tro, "khoa": t.khoa,
+            "tao_luc": t.tao_luc, "doi_mat_khau_luc": t.doi_mat_khau_luc}
+
+
+@app.get("/api/tai-khoan")
+def ds_tai_khoan(request: Request) -> list[dict]:
+    _chi_server()
+    return [_tai_khoan_ra(t) for t in sorted(_guard(tai_khoan.doc).values(), key=lambda t: t.ten)]
+
+
+class TaiKhoanMoi(BaseModel):
+    ten: str = Field(max_length=200)
+    mat_khau: str = Field(max_length=4096)
+    vai_tro: str
+    ten_hien_thi: str = ""
+
+
+@app.post("/api/tai-khoan")
+def them_tai_khoan(request: Request, body: TaiKhoanMoi) -> dict:
+    _chi_server()
+    return _tai_khoan_ra(_guard(tai_khoan.them, body.ten, body.mat_khau, body.vai_tro, body.ten_hien_thi))
+
+
+def _khong_phai_minh(request: Request, ten: str) -> None:
+    if ten == _nguoi(request).ten:
+        raise HTTPException(400, "Không tự khoá hay tự đổi vai trò của chính mình; nhờ một quản trị khác.")
+
+
+class DoiVaiTro(BaseModel):
+    vai_tro: str
+
+
+@app.post("/api/tai-khoan/{ten}/vai-tro")
+def doi_vai_tro(request: Request, ten: str, body: DoiVaiTro) -> dict:
+    _chi_server()
+    _khong_phai_minh(request, ten)
+    _guard(tai_khoan.doi_vai_tro, ten, body.vai_tro)
+    return {"ok": True}
+
+
+class DoiKhoa(BaseModel):
+    khoa: bool
+
+
+@app.post("/api/tai-khoan/{ten}/khoa")
+def khoa_tai_khoan(request: Request, ten: str, body: DoiKhoa) -> dict:
+    _chi_server()
+    _khong_phai_minh(request, ten)
+    _guard(tai_khoan.khoa, ten, body.khoa)
+    return {"ok": True}
+
+
+class DoiMatKhau(BaseModel):
+    mat_khau: str = Field(max_length=4096)
+
+
+@app.post("/api/tai-khoan/{ten}/mat-khau")
+def doi_mat_khau(request: Request, ten: str, body: DoiMatKhau, response: Response) -> dict:
+    _chi_server()
+    _guard(tai_khoan.doi_mat_khau, ten, body.mat_khau)
+    if ten == _nguoi(request).ten:  # tự đổi: phiên cũ hết hiệu lực, cấp phiên mới để không bị đăng xuất
+        tk = tai_khoan.lay(ten)
+        if tk is not None:
+            return {"ok": True, "csrf": auth.dat_cookie(response, tk)}
+    return {"ok": True}
+
+
+# --- ontology ---
+
 @app.get("/api/domains")
 def list_domains(request: Request) -> list[dict]:
-    _local(request)
     return store.domains()
 
 
@@ -69,13 +242,11 @@ class NewDomain(BaseModel):
 
 @app.post("/api/domains")
 def new_domain(request: Request, body: NewDomain) -> dict:
-    _write_ok(request)
     return _guard(store.create, body.domain, body.title)
 
 
 @app.get("/api/{domain}")
 def board(request: Request, domain: str) -> dict[str, Any]:
-    _local(request)
     doc = _guard(store.load, domain)
     versions = store.versions(domain)
     mcp_misses = mcp_log.cau_truot(domain, lambda k: query.con_truot(domain, k)) if versions else []
@@ -94,7 +265,6 @@ def board(request: Request, domain: str) -> dict[str, Any]:
 
 @app.post("/api/{domain}/sources")
 async def upload(request: Request, domain: str, files: list[UploadFile] = File(...)) -> dict:
-    _write_ok(request)
     _guard(store.load, domain)
     out = []
     for f in files:
@@ -104,7 +274,6 @@ async def upload(request: Request, domain: str, files: list[UploadFile] = File(.
 
 @app.delete("/api/{domain}/sources/{name}")
 def delete_source(request: Request, domain: str, name: str) -> dict:
-    _write_ok(request)
     _guard(sources.remove, domain, name)
     return {"ok": True}
 
@@ -115,11 +284,10 @@ class Propose(BaseModel):
 
 @app.post("/api/{domain}/propose")
 def propose(request: Request, domain: str, body: Propose) -> dict:
-    _write_ok(request)
     _guard(store.load, domain)
     if not sources.listing(domain):
         raise HTTPException(400, "Chưa có tài liệu nào.")
-    return _guard(jobs.start, domain, body.names)
+    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten)
 
 
 class Decision(BaseModel):
@@ -131,8 +299,7 @@ class Decision(BaseModel):
 
 @app.post("/api/{domain}/decide")
 def decide(request: Request, domain: str, body: Decision) -> dict:
-    _write_ok(request)
-    item = _guard(store.decide, domain, body.item_id, body.action, by="nguoi-duyet", changes=body.changes,
+    item = _guard(store.decide, domain, body.item_id, body.action, by=_nguoi(request).ten, changes=body.changes,
                   note=body.note)
     return {"item": item, "summary": store.summary(domain)}
 
@@ -143,19 +310,16 @@ class Freeze(BaseModel):
 
 @app.post("/api/{domain}/versions")
 def freeze(request: Request, domain: str, body: Freeze) -> dict:
-    _write_ok(request)
-    return _guard(store.freeze, domain, body.note, "nguoi-duyet")
+    return _guard(store.freeze, domain, body.note, _nguoi(request).ten)
 
 
 @app.get("/api/{domain}/diff")
 def diff(request: Request, domain: str, a: int, b: int | None = None) -> dict:
-    _local(request)
     return _guard(store.diff, domain, a, b)
 
 
 @app.get("/api/{domain}/graph")
 def get_graph(request: Request, domain: str, version: str | None = None, chua_duyet: bool = False) -> dict:
-    _local(request)
     phien_ban: int | None = None
     if version is not None:
         if not re.fullmatch(r"[1-9]\d*", version):
@@ -166,7 +330,6 @@ def get_graph(request: Request, domain: str, version: str | None = None, chua_du
 
 @app.get("/api/{domain}/export.yaml", response_class=PlainTextResponse)
 def export(request: Request, domain: str, version: int | None = None) -> PlainTextResponse:
-    _local(request)
     text = _guard(store.version_yaml, domain, version) if version else _guard(store.export_yaml, domain)
     name = f"{domain}-v{version}.yaml" if version else f"{domain}.yaml"
     return PlainTextResponse(text, media_type="application/x-yaml",

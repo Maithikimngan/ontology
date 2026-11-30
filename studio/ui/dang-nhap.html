@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập · Ontology Studio</title>
+<link rel="stylesheet" href="/vendor/fonts.css">
+<style>
+  body { font-family: "Be Vietnam Pro", system-ui, sans-serif; background: #f6f3ec; color: #22211f; margin: 0;
+         display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+  main { background: #fffdf8; border: 1px solid #e2ddd2; border-radius: 12px; padding: 28px; width: min(360px, 90vw); }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  label { display: block; font-size: 14px; margin: 12px 0 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid #cfc9bc;
+          border-radius: 8px; }
+  button { margin-top: 18px; width: 100%; padding: 9px; font: inherit; border: 0; border-radius: 8px;
+           background: #22211f; color: #fff; cursor: pointer; }
+  #loi { color: #a3302a; font-size: 14px; min-height: 1.2em; margin-top: 12px; }
+  #huong-dan { display: none; font-size: 14px; line-height: 1.5; }
+  code { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ontology Studio</h1>
+  <p id="huong-dan"></p>
+  <form id="form" hidden>
+    <label for="ten">Tên đăng nhập</label>
+    <input id="ten" name="ten" autocomplete="username" required autofocus>
+    <label for="mat-khau">Mật khẩu</label>
+    <input id="mat-khau" name="mat_khau" type="password" autocomplete="current-password" required>
+    <button type="submit">Đăng nhập</button>
+    <div id="loi" role="alert"></div>
+  </form>
+</main>
+<script>
+(async () => {
+  const form = document.getElementById("form");
+  const r = await fetch("/api/phien", {credentials: "same-origin"});
+  if (r.ok) {
+    const p = await r.json();
+    if (p.can_tao_quan_tri) {
+      const hd = document.getElementById("huong-dan");
+      hd.textContent = p.huong_dan;
+      hd.style.display = "block";
+      return;
+    }
+    location.replace("/");
+    return;
+  }
+  form.hidden = false;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const loi = document.getElementById("loi");
+    loi.textContent = "";
+    const res = await fetch("/api/dang-nhap", {
+      method: "POST", credentials: "same-origin", headers: {"content-type": "application/json"},
+      body: JSON.stringify({ten: form.ten.value.trim(), mat_khau: form.mat_khau.value}),
+    });
+    if (res.ok) { location.replace("/"); return; }
+    let msg = "Không đăng nhập được.";
+    try { const j = await res.json(); if (typeof j.detail === "string") msg = j.detail; } catch (_) {}
+    loi.textContent = msg;
+    form.mat_khau.value = "";
+  });
+})();
+</script>
+</body>
+</html>
