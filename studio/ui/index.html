@@ -1,220 +1,639 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ontology Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap&subset=vietnamese" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
-  :root { --bg: #fbfaf7; --card: #ffffff; --ink: #1f2328; --muted: #6b6f76; --line: #e6e2da; --accent: #3b4fd8;
-          --ok: #1f7a4d; --warn: #9a5b00; --bad: #b42318; --btn: #1f2328; --btn-ink: #ffffff; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #1c1d20; --card: #242529; --ink: #ecebe8; --muted: #a3a3a8; --line: #36373c;
-          --accent: #8fa0ff; --ok: #6fd3a0; --warn: #f0b45c; --bad: #ff8a80; --btn: #ecebe8; --btn-ink: #1c1d20; }
-  }
-  :root[data-theme="dark"] { --bg: #1c1d20; --card: #242529; --ink: #ecebe8; --muted: #a3a3a8; --line: #36373c;
-          --accent: #8fa0ff; --ok: #6fd3a0; --warn: #f0b45c; --bad: #ff8a80; --btn: #ecebe8; --btn-ink: #1c1d20; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 12px; background: var(--bg); color: var(--ink);
-         font: 14px/1.5 -apple-system, "Be Vietnam Pro", system-ui, sans-serif; }
-  main { max-width: 880px; margin: 0 auto; }
-  h1 { font-size: 17px; margin: 0; } h2 { font-size: 15px; margin: 0 0 6px; }
-  .muted { color: var(--muted); font-size: 12.5px; }
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .item { border-top: 1px solid var(--line); padding: 10px 0; }
-  .item:first-of-type { border-top: 0; }
-  .name { font-weight: 600; }
-  .ev { margin: 6px 0; padding: 6px 8px; border-left: 3px solid var(--accent); border-radius: 4px; font-size: 12.5px;
-        word-break: break-word; background: color-mix(in srgb, var(--accent) 8%, transparent); }
-  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0; padding: 8px; background: var(--bg);
-        border: 1px solid var(--line); border-radius: 8px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; max-height: 320px; overflow: auto; }
-  button, input, select, textarea { font: inherit; border-radius: 8px; border: 1px solid var(--line);
-        background: transparent; color: var(--ink); padding: 6px 10px; }
-  button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
-  button.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); font-weight: 600; }
-  button.on { border-color: var(--ink); font-weight: 600; }
-  textarea { width: 100%; min-height: 54px; } input.wide { width: 100%; }
-  .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
-  .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
-  .tag { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; margin-right: 4px; white-space: nowrap; }
-  .tag.warn { border-color: var(--warn); } .tag.bad { border-color: var(--bad); } .tag.ok { border-color: var(--ok); }
-  .step { display: inline-flex; width: 22px; height: 22px; border-radius: 99px; border: 1px solid var(--line);
-          align-items: center; justify-content: center; font-size: 12px; margin-right: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td, th { text-align: left; padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
-  details summary { cursor: pointer; }
+/* ===== Theme sáng — mặc định ===== */
+:root, [data-theme="light"] {
+  --chrome:#e9e8e4; --canvas:#f2f1ee; --card:#faf9f7; --card-border:#cecdcb; --raised:#e9e8e4;
+  --field:#faf9f7; --field-border:#868585; --hover:#e4e4e1; --pressed:#dbdad8;
+  --text:#101014; --text-dim:#3d3d40; --text-faint:#5d5c5e; --icon:#4f4f52;
+  --accent:#1659c4; --accent-hover:#2d81ff; --accent-ink:#1659c4; --accent-soft:rgba(45,129,255,.11);
+  --separator:#dbdad8; --danger:#b3261e; --warning:#9a6700; --success:#127536; --code-bg:#e9e8e4;
+  --shadow:rgba(0,0,0,.08);
+}
+/* ===== Theme tối (tùy chọn) ===== */
+[data-theme="dark"] {
+  --chrome:#101014; --canvas:#121316; --card:#1b1c1f; --card-border:#343436; --raised:#222325;
+  --field:#1b1c1f; --field-border:#6c6c6c; --hover:#222325; --pressed:#2d2e30;
+  --text:#f2f1ee; --text-dim:#b3b3b2; --text-faint:#8d8d8d; --icon:#a8a8a6;
+  --accent:#1659c4; --accent-hover:#2d81ff; --accent-ink:#74aaff; --accent-soft:rgba(45,129,255,.17);
+  --separator:#242527; --danger:#ff6259; --warning:#e0a23a; --success:#5bbf8f; --code-bg:#060607;
+  --shadow:rgba(0,0,0,.47);
+}
+:root {
+  --seen:#3fb27f; --derived:#5b8def; --guess:#e0a23a; --unknown:#8a8a93;
+  --r-sm:6px; --r:8px; --r-lg:12px;
+  --fs-title:26px; --fs-section:18px; --fs-card:16px; --fs-lead:17px; --fs-body:15px; --fs-small:14px; --fs-caption:12px; --fs-tiny:11px;
+}
+* { box-sizing:border-box; margin:0; }
+body { font-family:'Be Vietnam Pro',system-ui,sans-serif; background:var(--canvas); color:var(--text); font-size:var(--fs-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+.mono { font-family:'JetBrains Mono',ui-monospace,Menlo,monospace; }
+h1,h2,h3 { font-weight:700; letter-spacing:-.01em; }
+svg.lucide { width:16px; height:16px; stroke-width:1.75; flex-shrink:0; }
+button, select, input, textarea { font:inherit; color:inherit; }
+button { background:none; border:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:var(--r); }
+
+/* ===== Khung ===== */
+.app { display:grid; grid-template-rows:52px 1fr; height:100vh; }
+.titlebar { display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--chrome); border-bottom:1px solid var(--separator); min-width:0; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:500; padding-right:14px; border-right:1px solid var(--separator); height:100%; white-space:nowrap; }
+.brand-mark { width:28px; height:28px; border-radius:var(--r-sm); background:var(--accent); display:grid; place-items:center; color:#fff; }
+.titlebar .doc { display:flex; align-items:center; gap:8px; color:var(--text-dim); font-size:var(--fs-small); min-width:0; }
+.titlebar .doc span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.titlebar .right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.body { display:grid; grid-template-columns:300px 1fr; min-height:0; }
+.sidebar { background:var(--chrome); border-right:1px solid var(--separator); display:flex; flex-direction:column; padding:16px 12px; gap:4px; overflow:auto; }
+.side-new { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--r); background:var(--pressed); margin-bottom:24px; }
+.side-new:hover { background:var(--hover); }
+.side-label { font-size:var(--fs-small); color:var(--text-faint); padding:0 14px 10px; }
+.side-item { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:var(--r); text-align:left; width:100%; transition:background .15s; }
+.side-item:hover { background:var(--hover); }
+.side-item.on { background:var(--pressed); font-weight:500; }
+.side-item svg { color:var(--icon); }
+.side-item .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.side-foot { margin-top:auto; border-top:1px solid var(--separator); padding:12px 14px 0; }
+.main { overflow:auto; min-width:0; }
+.wrap { max-width:1320px; margin:0 auto; padding:48px 48px 64px; }
+
+/* ===== Chữ ===== */
+.t-title { font-size:var(--fs-title); line-height:1.2; }
+.t-lead { font-size:var(--fs-lead); color:var(--text-dim); margin-top:12px; max-width:760px; }
+.t-section { font-size:var(--fs-section); }
+.t-card { font-size:var(--fs-card); }
+.t-caption { font-size:var(--fs-caption); color:var(--text-faint); }
+.t-faint { color:var(--text-faint); font-size:var(--fs-small); }
+.t-dim { color:var(--text-dim); }
+
+/* ===== Nút ===== */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:0 16px; border-radius:var(--r); font-size:var(--fs-small); font-weight:500; white-space:nowrap; transition:background .15s, border-color .15s; text-decoration:none; }
+.btn-primary { background:var(--text); color:var(--canvas); }
+.btn-primary:hover { background:color-mix(in srgb, var(--text) 86%, var(--canvas)); }
+.btn-primary:disabled { background:var(--pressed); color:var(--text-faint); cursor:default; }
+.btn-lg { height:48px; padding:0 22px; font-size:var(--fs-body); }
+.btn-secondary { background:var(--card); border:1px solid var(--card-border); color:var(--text); }
+.btn-secondary svg { color:var(--icon); }
+.btn-secondary:hover:not(:disabled) { background:var(--hover); border-color:var(--field-border); }
+.btn-secondary:disabled { color:var(--text-faint); cursor:default; }
+.btn-icon { width:36px; padding:0; }
+.btn-ghost { color:var(--text-dim); } .btn-ghost:hover:not(:disabled) { background:var(--hover); }
+.link { color:var(--accent-ink); font-size:inherit; text-decoration:none; } .link:hover { text-decoration:underline; text-underline-offset:3px; }
+
+/* ===== Bước (tab gạch chân) ===== */
+.tabs { display:flex; gap:4px; border-bottom:1px solid var(--separator); margin:-16px 0 36px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+.tabs button { display:flex; align-items:center; gap:10px; padding:12px 14px; font-weight:500; color:var(--text-dim); border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+.tabs button:hover { color:var(--text); }
+.tabs button.on { color:var(--text); border-bottom-color:var(--accent); }
+.tabs .n { width:24px; height:24px; border-radius:50%; border:1px solid var(--card-border); display:grid; place-items:center; font-size:var(--fs-caption); }
+.tabs button.on .n { border-color:var(--accent); color:var(--accent-ink); }
+.tabs .n.ok { background:var(--text); color:var(--canvas); border-color:var(--text); }
+.tabs .cnt { font-size:var(--fs-caption); color:var(--text-faint); font-weight:400; }
+
+/* ===== Segmented ===== */
+.seg { display:inline-flex; padding:2px; border-radius:var(--r); background:var(--raised); border:1px solid var(--card-border); flex-wrap:wrap; }
+.seg button { height:32px; padding:0 14px; border-radius:var(--r-sm); font-size:var(--fs-small); font-weight:500; color:var(--text-dim); border:1px solid transparent; }
+.seg button:hover { background:var(--hover); }
+.seg button.on { background:var(--card); border-color:var(--card-border); color:var(--text); }
+
+/* ===== Chip lọc ===== */
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:var(--r-sm); border:1px solid var(--card-border); background:var(--card); font-size:var(--fs-small); color:var(--text-dim); }
+.chip:hover { background:var(--hover); }
+.chip[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); }
+
+/* ===== Thẻ ===== */
+.card { background:var(--card); border:1px solid var(--card-border); border-radius:var(--r-lg); padding:20px 22px; }
+.card-roomy { padding:28px 30px; }
+.stack { display:flex; flex-direction:column; gap:16px; }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:32px; margin-top:32px; align-items:start; }
+.layout > aside { position:sticky; top:24px; }
+.row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.spread { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+
+/* ===== Ô nhập ===== */
+.field { width:100%; height:44px; padding:0 14px; border-radius:var(--r); background:var(--field); border:1px solid var(--field-border); color:var(--text); font-size:var(--fs-body); outline:none; }
+.field-lg { height:56px; font-size:var(--fs-lead); padding:0 18px; max-width:640px; }
+.field-sm { height:36px; font-size:var(--fs-small); padding:0 12px; }
+textarea.field { height:auto; min-height:88px; padding:10px 14px; resize:vertical; line-height:1.5; }
+select.field { width:auto; padding-right:8px; }
+.field:focus { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.field::placeholder { color:var(--text-faint); }
+.lbl { display:block; font-size:var(--fs-small); color:var(--text-dim); margin:14px 0 6px; }
+.hint { font-size:var(--fs-caption); color:var(--text-faint); margin-top:6px; }
+
+/* ===== Vùng thả tệp ===== */
+.drop { display:flex; align-items:center; gap:16px; padding:22px; border:1px dashed var(--field-border); border-radius:var(--r-lg); cursor:pointer; transition:background .15s, border-color .15s; }
+.drop:hover, .drop.over { background:var(--accent-soft); border-color:var(--accent); }
+.drop .ic { width:44px; height:44px; border-radius:50%; background:var(--raised); display:grid; place-items:center; color:var(--icon); flex-shrink:0; }
+.drop .ic svg { width:22px; height:22px; }
+.drop input { position:absolute; width:1px; height:1px; opacity:0; }
+
+/* ===== Danh sách ===== */
+.list > li { list-style:none; display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--separator); }
+.list > li:first-child { border-top:0; }
+.list { padding:0; }
+.list svg { color:var(--icon); }
+.list .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ===== Mục ontology ===== */
+.group-h { display:flex; align-items:center; gap:10px; margin:8px 0 2px; }
+.group-h svg { color:var(--icon); width:18px; height:18px; }
+.item-head { display:flex; gap:10px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+.item .def { margin-top:8px; }
+.item .rel { display:flex; align-items:center; gap:8px; margin-top:8px; color:var(--text-dim); font-size:var(--fs-small); flex-wrap:wrap; }
+.item .rel b { font-weight:500; color:var(--text); padding:2px 8px; border-radius:var(--r-sm); background:var(--raised); }
+.quote { margin-top:12px; padding:10px 14px; border-left:3px solid var(--card-border); background:var(--canvas); border-radius:0 var(--r) var(--r) 0; font-size:var(--fs-small); color:var(--text-dim); word-break:break-word; }
+.quote cite { display:flex; align-items:center; gap:6px; margin-top:6px; font-style:normal; font-size:var(--fs-caption); color:var(--text-faint); }
+.quote cite svg { width:13px; height:13px; }
+.item .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center; }
+.item .acts .field { flex:1; min-width:200px; }
+.item .decided { margin-top:12px; font-size:var(--fs-small); color:var(--text-dim); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.need { font-size:var(--fs-caption); color:var(--warning); display:flex; gap:6px; align-items:center; width:100%; }
+
+/* ===== Nhãn ===== */
+.pill { display:inline-flex; align-items:center; gap:6px; padding:3px 8px; border-radius:var(--r-sm); font-size:var(--fs-caption); font-weight:500; color:var(--text-dim); background:var(--raised); white-space:nowrap; }
+.pill svg { width:13px; height:13px; }
+.pill-ok { color:var(--success); background:color-mix(in srgb, var(--success) 14%, transparent); }
+.pill-off { color:var(--text-faint); }
+.conf { display:inline-flex; align-items:center; gap:7px; padding:3px 9px; border-radius:var(--r-sm); font-size:var(--fs-caption); font-weight:500; color:var(--text); background:color-mix(in srgb, var(--c) 13%, transparent); border:1px solid color-mix(in srgb, var(--c) 45%, transparent); cursor:help; white-space:nowrap; }
+.conf::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--c); }
+
+/* ===== Đang làm, lỗi, rỗng ===== */
+.working { display:flex; gap:14px; align-items:flex-start; }
+.spinner { width:20px; height:20px; border-radius:50%; border:2px solid var(--raised); border-top-color:var(--accent-ink); animation:spin 1s linear infinite; flex-shrink:0; margin-top:2px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.err { border:2px solid var(--danger); }
+.err .t-card, .warnbox .t-card { display:flex; gap:10px; align-items:center; }
+.err .t-card svg { color:var(--danger); width:20px; height:20px; }
+.warnbox { border:2px solid var(--warning); }
+.warnbox .t-card svg { color:var(--warning); width:20px; height:20px; }
+.okline { display:flex; gap:10px; align-items:center; color:var(--text-dim); font-size:var(--fs-small); }
+.okline svg { color:var(--success); }
+.empty { text-align:center; padding:32px 12px; }
+.empty .ring { width:44px; height:44px; border-radius:50%; background:var(--raised); display:grid; place-items:center; margin:0 auto 10px; color:var(--text-faint); }
+.empty .ring svg { width:22px; height:22px; }
+.empty .e-title { font-size:var(--fs-small); font-weight:500; color:var(--text-dim); }
+.term { border-bottom:1px dotted var(--text-faint); cursor:help; }
+details > summary { cursor:pointer; color:var(--text-dim); font-size:var(--fs-small); }
+pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border-radius:var(--r); font:var(--fs-caption)/1.6 'JetBrains Mono',ui-monospace,monospace; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
+
+/* ===== Panel phải ===== */
+.panel-head { display:flex; gap:14px; align-items:center; }
+.panel-icon { width:48px; height:48px; border-radius:var(--r); background:var(--accent-soft); color:var(--accent-ink); display:grid; place-items:center; flex-shrink:0; }
+.panel-icon svg { width:24px; height:24px; }
+.steps { padding:0; margin-top:6px; }
+.steps li { list-style:none; display:flex; align-items:center; gap:14px; padding:10px 0; position:relative; font-size:var(--fs-small); }
+.steps li:not(:last-child)::after { content:''; position:absolute; left:14px; top:40px; height:16px; width:1px; background:var(--card-border); }
+.steps .ring { width:29px; height:29px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--card-border); font-size:var(--fs-caption); flex-shrink:0; }
+.steps .ring.ok { background:var(--text); color:var(--canvas); border-color:var(--text); }
+.steps .ring.now { border:2px solid var(--accent); color:var(--accent-ink); }
+.steps .state { margin-left:auto; font-size:var(--fs-caption); color:var(--text-faint); text-align:right; }
+.bar { height:4px; border-radius:2px; background:var(--raised); overflow:hidden; } .bar > i { display:block; height:100%; background:var(--accent); border-radius:2px; }
+.legend { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.legend div { display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+
+/* ===== Diff ===== */
+.diff { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+.diff h4 { font-size:var(--fs-small); font-weight:500; display:flex; gap:8px; align-items:center; margin-bottom:6px; }
+.diff ul { padding:0; } .diff li { list-style:none; font-size:var(--fs-small); padding:4px 0; border-top:1px solid var(--separator); word-break:break-word; }
+
+.only-sm { display:none; }
+
+/* ===== Hẹp ===== */
+@media (max-width: 1100px) { .layout { grid-template-columns:1fr; } .layout > aside { position:static; } .diff { grid-template-columns:1fr; } }
+@media (max-width: 760px) {
+  .body { grid-template-columns:1fr; } .sidebar { display:none; }
+  .wrap { padding:24px 16px 48px; } .card-roomy { padding:18px; } .card { padding:16px; }
+  .titlebar .doc, .hide-sm { display:none; }
+  .only-sm { display:inline-flex; }
+  .brand { border-right:0; padding-right:0; }
+  .tabs button { padding:10px 8px; }
+  .tabs .lb { display:none; } .tabs button.on .lb { display:inline; }
+}
 </style>
 </head>
 <body>
-<main id="root"><p class="muted">Đang tải…</p></main>
+<div class="app">
+  <header class="titlebar">
+    <div class="brand"><span class="brand-mark"><i data-lucide="network"></i></span><span class="hide-sm">Ontology Studio</span></div>
+    <div class="doc" id="doc"></div>
+    <div class="right">
+      <select class="field field-sm only-sm" id="dom-sm" aria-label="Chọn bộ ontology"></select>
+      <button class="btn btn-secondary btn-icon" id="theme" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối"><i data-lucide="sun-moon"></i></button>
+    </div>
+  </header>
+  <div class="body">
+    <nav class="sidebar" id="side" aria-label="Các bộ ontology"></nav>
+    <main class="main"><div class="wrap" id="root"><p class="t-faint">Đang tải…</p></div></main>
+  </div>
+</div>
+
 <script>
 (() => {
   "use strict";
-  const root = document.getElementById("root");
-  const KIND = { thuc_the: "Thực thể", thuoc_tinh: "Thuộc tính", quan_he: "Quan hệ", trang_thai: "Trạng thái",
-                 luat: "Luật nghiệp vụ", quy_dinh: "Quy định pháp luật" };
-  const CERT = { chac: ["Tài liệu nói rõ", "ok"], can_doi_chieu: ["Cần đối chiếu", "warn"], mau_thuan: ["Các nguồn nói khác nhau", "bad"] };
+  const root = document.getElementById("root"), side = document.getElementById("side"),
+        docEl = document.getElementById("doc"), domSm = document.getElementById("dom-sm");
+
+  const KIND = { thuc_the: ["Thực thể", "box"], thuoc_tinh: ["Thuộc tính", "tag"], quan_he: ["Quan hệ", "arrow-right-left"],
+                 trang_thai: ["Trạng thái", "circle-dot"], luat: ["Luật nghiệp vụ", "list-checks"], quy_dinh: ["Quy định pháp luật", "landmark"] };
+  const CERT = {
+    chac: ["Tài liệu nói rõ", "var(--seen)", "Câu trích nói thẳng điều này."],
+    can_doi_chieu: ["Cần đối chiếu", "var(--guess)", "Tài liệu tự nói chưa chắc, chưa kiểm, hoặc theo nguồn phụ. Nên hỏi lại người nắm việc."],
+    mau_thuan: ["Các nguồn nói khác nhau", "var(--danger)", "Hai tài liệu nói khác nhau. Phải ghi căn cứ mới đồng ý được."],
+  };
   const STATUS = { de_xuat: "Chờ duyệt", da_duyet: "Đã duyệt", da_bo: "Đã bỏ" };
-  let domains = [], domain = new URLSearchParams(location.search).get("bo") || "", data = null, tab = "de_xuat",
-      kind = "", editing = null, flash = "", busy = false, diffOut = null, poll = null;
+
+  let domains = [], domain = new URLSearchParams(location.search).get("bo") || "", data = null,
+      view = "", tab = "de_xuat", kind = "", editing = null, flash = "", busy = "", diffOut = null, poll = null;
+  const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
+
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const icon = (n, cls) => `<i data-lucide="${n}"${cls ? ` class="${cls}"` : ""}></i>`;
+  const D = () => "api/" + encodeURIComponent(domain);
 
   async function api(path, opts) {
     const r = await fetch(path, Object.assign({ credentials: "same-origin" }, opts || {}));
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body.detail || `HTTP ${r.status}`);
+    if (!r.ok) throw new Error(body.detail || `Máy chủ trả lỗi ${r.status}`);
     return body;
   }
   const post = (path, obj) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(obj || {}) });
 
-  async function load() {
+  function typing() {
+    const a = document.activeElement;
+    return a && root.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA");
+  }
+
+  async function load(fromPoll) {
     try {
       domains = await api("api/domains");
-      if (!domain && domains.length) domain = domains[0].domain;
-      data = domain ? await api("api/" + encodeURIComponent(domain)) : null;
-      if (data && data.job.state === "dang_chay") { if (!poll) poll = setInterval(load, 4000); }
+      if (domain && !domains.some((d) => d.domain === domain)) domain = "";
+      if (!domain && domains.length && view !== "new") domain = domains[0].domain;
+      const first = !data || data.domain !== domain;
+      data = domain ? await api(D()) : null;
+      if (data && first && !view) view = data.summary.de_xuat ? "review" : "docs";
+      if (data && data.job.state === "dang_chay") { if (!poll) poll = setInterval(() => load(true), 4000); }
       else if (poll) { clearInterval(poll); poll = null; }
     } catch (e) { flash = e.message; }
+    if (fromPoll && typing()) { tick(); return; }   // đừng xóa chữ người đang gõ
     render();
   }
 
-  async function act(fn) {
-    busy = true; render();
+  async function act(label, fn) {
+    busy = label; render();
     try { await fn(); flash = ""; } catch (e) { flash = e.message; }
-    busy = false; await load();
+    busy = ""; await load();
   }
 
+  /* ---------- thời gian ---------- */
+  function since(iso) {
+    const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (!isFinite(s)) return "";
+    const m = Math.floor(s / 60);
+    return m ? `${m} phút ${s % 60} giây` : `${s} giây`;
+  }
+  function tick() { document.querySelectorAll("[data-since]").forEach((el) => { el.textContent = since(el.dataset.since); }); }
+  setInterval(tick, 1000);
+
+  /* ---------- khung ---------- */
+  function sideHtml() {
+    const items = domains.map((d) => `<button class="side-item ${d.domain === domain && view !== "new" ? "on" : ""}" data-dom="${esc(d.domain)}">
+        ${icon("folder")}<span class="nm">${esc(d.title)}</span></button>`).join("");
+    return `<button class="side-new" data-view="new">${icon("plus")}Bộ mới</button>
+      <div class="side-label">Bộ ontology</div>
+      ${items || `<p class="t-caption" style="padding:0 14px">Chưa có bộ nào.</p>`}
+      <div class="side-foot t-caption">Chạy trên máy này. Tài liệu được gửi tới Claude để đề xuất, đừng đưa dữ liệu cá nhân của khách vào.</div>`;
+  }
+
+  function flashHtml() {
+    if (!flash) return "";
+    return `<div class="card err" role="alert" style="margin-bottom:20px">
+      <div class="t-card" style="font-weight:700">${icon("triangle-alert")}Chưa làm được</div>
+      <p class="t-dim" style="margin-top:6px">${esc(flash)}</p>
+      <div class="row" style="margin-top:12px"><button class="btn btn-secondary" data-dismiss>Đã hiểu</button></div></div>`;
+  }
+
+  /* ---------- màn hình tạo bộ ---------- */
+  function newHtml() {
+    const first = !domains.length;
+    return `${flashHtml()}
+      <h1 class="t-title">${first ? "Bắt đầu với bộ ontology đầu tiên" : "Bộ mới tên là gì?"}</h1>
+      <p class="t-lead">Mỗi nghiệp vụ một bộ, ví dụ "Quy trình nhận hàng" hay "Chính sách đổi trả". Tạo xong bạn tải tài liệu vào, máy sẽ đề xuất các mục để bạn duyệt.</p>
+      <div class="card card-roomy" style="margin-top:32px; max-width:760px">
+        <label class="lbl" for="nd-title" style="margin-top:0">Tên bộ</label>
+        <input class="field field-lg" id="nd-title" placeholder="Ví dụ: Quy trình nhận hàng" autocomplete="off" value="${esc(drafts.newTitle || "")}">
+        <div class="hint">Enter để tạo</div>
+        <div class="row" style="justify-content:flex-end; margin-top:24px; gap:12px">
+          ${first ? "" : `<button class="btn btn-ghost" data-view="back">Thôi</button>`}
+          <button class="btn btn-primary btn-lg" data-new ${busy ? "disabled" : ""}>${icon("plus")}${busy === "new" ? "Đang tạo…" : "Tạo bộ"}</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---------- bước ---------- */
+  function tabsHtml() {
+    const s = data.summary, total = s.de_xuat + s.da_duyet + s.da_bo;
+    const t = [
+      ["docs", 1, "Tài liệu", `${data.sources.length} tệp`, data.sources.length > 0],
+      ["review", 2, "Duyệt", s.de_xuat ? `${s.de_xuat} chờ` : (total ? "xong" : ""), total > 0 && !s.de_xuat],
+      ["versions", 3, "Chốt và xuất", data.versions.length ? `bản ${data.versions.length}` : "", data.versions.length > 0 && !s.de_xuat],
+    ];
+    return `<div class="tabs" role="tablist">${t.map(([v, n, lb, cnt, ok]) =>
+      `<button role="tab" aria-selected="${view === v}" class="${view === v ? "on" : ""}" data-view="${v}">
+        <span class="n ${ok && view !== v ? "ok" : ""}">${ok && view !== v ? icon("check") : n}</span><span class="lb">${lb}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</div>`;
+  }
+
+  function jobHtml() {
+    const job = data.job || {};
+    if (job.state === "dang_chay") {
+      return `<div class="card working" aria-live="polite"><span class="spinner" aria-hidden="true"></span>
+        <div><div class="t-card" style="font-weight:500">Máy đang đọc tài liệu và đề xuất</div>
+        <div class="t-dim" style="font-size:var(--fs-small); margin-top:2px">${esc(job.message || "Bắt đầu")}</div>
+        <div class="t-faint" style="margin-top:4px">Đã <span data-since="${esc(job.started_at || "")}">${job.started_at ? since(job.started_at) : ""}</span> · Bước này thường mất vài phút, không phải bị treo. Bạn có thể duyệt mục cũ trong lúc chờ.</div></div></div>`;
+    }
+    if (job.state === "loi") {
+      return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}Lần đề xuất vừa rồi bị lỗi</div>
+        <p class="t-dim" style="margin-top:6px">${esc(job.message || "")}</p>
+        <p class="t-faint" style="margin-top:6px">Thường là do Claude trên máy chưa đăng nhập hoặc mạng chập chờn. Kiểm tra rồi bấm Đề xuất lại.</p></div>`;
+    }
+    if (job.state === "xong") {
+      const rej = (job.result && job.result.rejected) || [];
+      return `<div class="card"><div class="okline">${icon("circle-check")}<span>Lần đề xuất gần nhất: ${esc(job.message || "")}.</span>
+          ${data.summary.de_xuat ? `<button class="link" data-view="review">Đi duyệt ${data.summary.de_xuat} mục</button>` : ""}</div>
+        ${rej.length ? `<details style="margin-top:12px"><summary>${rej.length} mục bị loại vì câu trích không khớp tài liệu hoặc trỏ tới thực thể không có</summary>
+          <ul class="list" style="margin-top:8px">${rej.map((r) => `<li><span class="grow" title="${esc(r.name || r.id)}">${esc(r.name || r.id)}</span><span class="t-caption">${esc(r.reason)}</span></li>`).join("")}</ul></details>` : ""}</div>`;
+    }
+    return "";
+  }
+
+  function docsHtml() {
+    const running = data.job.state === "dang_chay";
+    const files = data.sources.length
+      ? `<ul class="list" style="margin-top:16px">${data.sources.map((s) => `<li>${icon("file-text")}<span class="grow mono" style="font-size:var(--fs-small)" title="${esc(s.name)}">${esc(s.name)}</span>
+          <span class="t-caption">${s.lines} dòng</span>
+          <button class="btn btn-ghost btn-icon" data-del="${esc(s.name)}" aria-label="Gỡ ${esc(s.name)}" title="Gỡ tệp này" ${busy || running ? "disabled" : ""}>${icon("trash-2")}</button></li>`).join("")}</ul>`
+      : `<div class="empty"><div class="ring">${icon("files")}</div><div class="e-title">Chưa có tài liệu</div><div class="t-caption">Tệp bạn tải lên sẽ hiện ở đây.</div></div>`;
+    return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
+      <p class="t-lead">Tải lên quy định, quy trình, spec, mẫu biểu, rồi bấm Đề xuất ontology. Mỗi mục máy đề xuất đều kèm câu trích nguyên văn để bạn đối chiếu.</p>
+      <div class="layout"><div class="stack">
+        ${flashHtml()}${jobHtml()}
+        <div class="card card-roomy">
+          <label class="drop" id="drop">
+            <span class="ic">${icon(busy === "upload" ? "loader" : "upload")}</span>
+            <span><span class="t-card" style="font-weight:500; display:block">${busy === "upload" ? "Đang tải lên…" : "Kéo tệp vào đây hoặc bấm để chọn"}</span>
+              <span class="t-faint">.md, .txt, .docx, .pdf <span class="term" title="PDF chụp ảnh (scan) không có chữ để máy đọc. Hãy dùng PDF xuất từ Word hoặc bản .docx.">có chữ</span>. Chọn được nhiều tệp một lúc.</span></span>
+            <input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx" ${busy || running ? "disabled" : ""}>
+          </label>
+          ${files}
+          <div class="spread" style="margin-top:24px">
+            <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.</span>
+            <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
+          </div>
+        </div>
+      </div>${panelHtml()}</div>`;
+  }
+
+  /* ---------- duyệt ---------- */
   const nameOf = (id) => { const x = data.items.find((i) => i.id === id); return x ? x.name : id; };
 
   function itemHtml(i) {
-    const cert = CERT[i.certainty] || [i.certainty, ""];
-    const rel = i.kind === "quan_he" ? `<div class="muted">${esc(nameOf(i.from))} → ${esc(nameOf(i.to))}</div>` : "";
-    const last = (i.history || []).slice(-1)[0];
-    const done = i.status !== "de_xuat" && last ? `<div class="muted">${esc(STATUS[i.status])}${i.review_note ? " · Ghi chú: " + esc(i.review_note) : ""}</div>` : "";
-    let body;
+    const c = CERT[i.certainty] || [i.certainty, "var(--unknown)", ""];
+    const k = KIND[i.kind] || [i.kind, "circle"];
+    const id = esc(i.id), src = i.source || {}, dis = busy ? "disabled" : "";
+    const head = `<div class="item-head"><h3 class="t-card">${esc(i.name)}</h3>
+        <div class="row" style="gap:6px"><span class="conf" style="--c:${c[1]}" title="${esc(c[2])}">${esc(c[0])}</span></div></div>`;
+    let body = "";
     if (editing === i.id) {
-      body = `<label class="muted">Tên</label><input class="wide" id="e-name" value="${esc(i.name)}">
-        <label class="muted">Định nghĩa</label><textarea id="e-def">${esc(i.definition)}</textarea>
-        <label class="muted">Ghi chú (không bắt buộc)</label><input class="wide" id="e-note">
-        <div class="actions"><button class="primary" data-save="${esc(i.id)}" ${busy ? "disabled" : ""}>Lưu và duyệt</button><button data-cancel>Thôi</button></div>`;
+      body = `<label class="lbl" for="e-name">Tên</label><input class="field" id="e-name" value="${esc(i.name)}">
+        <label class="lbl" for="e-def">Định nghĩa</label><textarea class="field" id="e-def">${esc(i.definition)}</textarea>
+        <label class="lbl" for="e-note">Ghi chú <span class="t-caption">(không bắt buộc)</span></label><input class="field" id="e-note">
+        <div class="acts"><button class="btn btn-secondary" data-save="${id}" ${dis}>${icon("check")}Lưu và duyệt</button><button class="btn btn-ghost" data-cancel>Thôi</button></div>`;
     } else if (i.status === "de_xuat") {
-      body = `<div class="actions"><button class="primary" data-act="dong_y" data-id="${esc(i.id)}" ${busy ? "disabled" : ""}>Đồng ý</button>
-        <button data-edit="${esc(i.id)}">Sửa</button><button data-act="bo" data-id="${esc(i.id)}" ${busy ? "disabled" : ""}>Bỏ</button>
-        <input id="n-${esc(i.id)}" placeholder="${i.certainty === "mau_thuan" ? "Căn cứ (bắt buộc): văn bản, người xác nhận" : "Ghi chú (không bắt buộc)"}" style="flex:1;min-width:180px"></div>`;
+      const must = i.certainty === "mau_thuan", note = drafts[i.id] || "";
+      body = `<div class="acts">
+        <input class="field field-sm" id="n-${id}" data-note="${id}" value="${esc(note)}" aria-label="${must ? "Căn cứ" : "Ghi chú"}"
+          placeholder="${must ? "Căn cứ (bắt buộc): văn bản nào, ai xác nhận" : "Ghi chú (không bắt buộc)"}">
+        <button class="btn btn-secondary" data-act="dong_y" data-id="${id}" ${dis || (must && !note.trim() ? "disabled" : "")}>${icon("check")}Đồng ý</button>
+        <button class="btn btn-secondary" data-edit="${id}" ${dis}>${icon("pencil")}Sửa</button>
+        <button class="btn btn-ghost" data-act="bo" data-id="${id}" ${dis}>${icon("x")}Bỏ</button>
+        ${must ? `<span class="need">${icon("info")}Ghi căn cứ trước rồi mới đồng ý được.</span>` : ""}</div>`;
     } else {
-      body = `<div class="actions"><button data-act="mo_lai" data-id="${esc(i.id)}" ${busy ? "disabled" : ""}>Mở lại</button></div>`;
+      body = `<div class="decided"><span class="pill ${i.status === "da_duyet" ? "pill-ok" : "pill-off"}">${icon(i.status === "da_duyet" ? "check" : "x")}${esc(STATUS[i.status])}</span>
+        ${i.review_note ? `<span>Ghi chú: ${esc(i.review_note)}</span>` : ""}
+        <button class="link" style="margin-left:auto" data-act="mo_lai" data-id="${id}" ${dis}>Mở lại</button></div>`;
     }
-    const src = i.source || {};
-    return `<div class="item">
-      <div><span class="name">${esc(i.name)}</span> <span class="tag">${esc(KIND[i.kind] || i.kind)}</span><span class="tag ${cert[1]}">${esc(cert[0])}</span></div>
-      ${i.definition ? `<div>${esc(i.definition)}</div>` : ""}${rel}
-      ${i.note ? `<div class="muted">${esc(i.note)}</div>` : ""}
-      ${src.quote ? `<div class="ev">“${esc(src.quote)}”<br><span class="muted">${esc(src.file)}, dòng ${esc(src.line)}</span></div>` : ""}
-      ${done}${body}</div>`;
-  }
-
-  function headerHtml() {
-    const opts = domains.map((d) => `<option value="${esc(d.domain)}" ${d.domain === domain ? "selected" : ""}>${esc(d.title)}</option>`).join("");
-    return `<div class="box"><div class="row" style="justify-content:space-between">
-        <h1>Ontology Studio</h1>
-        <div class="row">${domains.length ? `<select id="dom">${opts}</select>` : ""}
-          <input id="nd-title" placeholder="Tên bộ mới, ví dụ: Chuyển đổi VB6"><button data-new ${busy ? "disabled" : ""}>Tạo bộ</button></div></div>
-        ${flash ? `<p class="bad">${esc(flash)}</p>` : ""}</div>`;
-  }
-
-  function sourcesHtml() {
-    const job = data.job || {};
-    const running = job.state === "dang_chay";
-    const rej = (job.result && job.result.rejected) || [];
-    return `<div class="box"><h2><span class="step">1</span>Tài liệu</h2>
-      <div class="muted">Tải lên quy định, quy trình, spec, mẫu biểu (.md, .txt, .pdf có chữ, .docx). Máy đọc rồi đề xuất từng mục, mỗi mục kèm câu trích nguyên văn; mục nào trích không khớp tài liệu thì bị loại.</div>
-      ${data.sources.length ? `<table>${data.sources.map((s) => `<tr><td>${esc(s.name)}</td><td class="muted">${s.lines} dòng</td><td style="text-align:right"><button data-del="${esc(s.name)}" ${busy || running ? "disabled" : ""}>Gỡ</button></td></tr>`).join("")}</table>` : `<p class="muted">Chưa có tài liệu.</p>`}
-      <div class="actions"><input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx"><button data-upload ${busy ? "disabled" : ""}>Tải lên</button>
-        <button class="primary" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button></div>
-      ${job.state && job.state !== "chua_chay" ? `<p class="${job.state === "loi" ? "bad" : "muted"}">${running ? "⏳ " : ""}${esc(job.message || "")}</p>` : ""}
-      ${rej.length ? `<details><summary class="muted">${rej.length} mục bị loại ở lần đề xuất gần nhất</summary><table>${rej.map((r) => `<tr><td>${esc(r.name || r.id)}</td><td class="muted">${esc(r.reason)}</td></tr>`).join("")}</table></details>` : ""}
-    </div>`;
+    return `<article class="card item">${head}
+      ${i.definition && editing !== i.id ? `<p class="def">${esc(i.definition)}</p>` : ""}
+      ${i.kind === "quan_he" ? `<div class="rel"><b>${esc(nameOf(i.from))}</b>${icon("arrow-right")}<b>${esc(nameOf(i.to))}</b></div>` : ""}
+      ${i.note ? `<p class="t-faint" style="margin-top:6px">${esc(i.note)}</p>` : ""}
+      ${src.quote ? `<blockquote class="quote">“${esc(src.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(src.file)} · dòng ${esc(src.line)}</span></cite></blockquote>` : ""}
+      ${body}</article>`;
   }
 
   function reviewHtml() {
     const s = data.summary;
     let items = data.items.filter((i) => i.status === tab);
     const kinds = Object.keys(KIND).filter((k) => items.some((i) => i.kind === k));
+    if (kind && !kinds.includes(kind)) kind = "";
     if (kind) items = items.filter((i) => i.kind === kind);
     const groups = Object.keys(KIND).map((k) => [k, items.filter((i) => i.kind === k)]).filter(([, l]) => l.length);
-    return `<div class="box"><h2><span class="step">2</span>Duyệt</h2>
-      <div class="muted">Đồng ý nếu đúng, Sửa nếu cần chỉnh chữ, Bỏ nếu sai. Chỉ mục đã duyệt mới đưa cho agent.</div>
-      <div class="actions">${["de_xuat", "da_duyet", "da_bo"].map((t) => `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${STATUS[t]} (${s[t]})</button>`).join("")}
-        ${kinds.length > 1 ? `<select id="kind"><option value="">Mọi loại</option>${kinds.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${KIND[k]}</option>`).join("")}</select>` : ""}</div></div>
-      ${groups.length ? groups.map(([k, l]) => `<div class="box"><h2>${esc(KIND[k])} <span class="muted">(${l.length})</span></h2>${l.map(itemHtml).join("")}</div>`).join("")
-        : `<div class="box muted">Không có mục nào ở đây.</div>`}`;
+    const empty = {
+      de_xuat: data.items.length ? ["circle-check", "Hết mục chờ duyệt", "Sang bước 3 để chốt phiên bản cho agent dùng."]
+                                 : ["sparkles", "Chưa có mục nào", "Tải tài liệu ở bước 1 rồi bấm Đề xuất ontology."],
+      da_duyet: ["inbox", "Chưa duyệt mục nào", "Mục bạn đồng ý hoặc sửa sẽ nằm ở đây."],
+      da_bo: ["inbox", "Chưa bỏ mục nào", "Mục bạn bấm Bỏ sẽ nằm ở đây, mở lại được."],
+    }[tab];
+    const done = tab === "de_xuat" && !s.de_xuat && data.items.length;
+    const list = groups.length
+      ? groups.map(([k, l]) => `<div class="group-h">${icon(KIND[k][1])}<h2 class="t-section">${esc(KIND[k][0])}</h2><span class="t-faint">${l.length}</span></div>${l.map(itemHtml).join("")}`).join("")
+      : `<div class="card"><div class="empty"><div class="ring">${icon(empty[0])}</div><div class="e-title">${empty[1]}</div><div class="t-caption">${empty[2]}</div>
+          ${done ? `<button class="btn btn-primary" style="margin-top:16px" data-view="versions">Sang bước chốt phiên bản${icon("arrow-right")}</button>` : ""}</div></div>`;
+    return `<h1 class="t-title">Mục nào đúng?</h1>
+      <p class="t-lead">Đọc câu trích, rồi Đồng ý nếu đúng, Sửa nếu cần chỉnh chữ, Bỏ nếu sai. Chỉ mục đã duyệt mới được đưa cho agent.</p>
+      <div class="layout"><div class="stack">
+        ${flashHtml()}${data.job.state === "dang_chay" ? jobHtml() : ""}
+        <div class="spread">
+          <div class="seg" role="radiogroup" aria-label="Lọc theo trạng thái">${["de_xuat", "da_duyet", "da_bo"].map((t) =>
+            `<button role="radio" aria-checked="${t === tab}" class="${t === tab ? "on" : ""}" data-tab="${t}">${STATUS[t]} <span class="t-caption">${s[t]}</span></button>`).join("")}</div>
+        </div>
+        ${kinds.length > 1 ? `<div class="chips" aria-label="Lọc theo loại"><button class="chip" aria-pressed="${!kind}" data-kind="">Mọi loại</button>${kinds.map((k) =>
+            `<button class="chip" aria-pressed="${k === kind}" data-kind="${k}">${icon(KIND[k][1])}${KIND[k][0]}</button>`).join("")}</div>` : ""}
+        ${list}
+      </div>${panelHtml()}</div>`;
   }
 
+  /* ---------- phiên bản ---------- */
   function versionsHtml() {
-    const v = data.versions;
-    const sel = (id) => `<select id="${id}">${v.map((x) => `<option value="${x.version}">Bản ${x.version}</option>`).join("")}${id === "db" ? `<option value="" selected>Hiện tại</option>` : ""}</select>`;
+    const v = data.versions, D_ = D();
+    const sel = (id, cur) => `<select class="field field-sm" id="${id}" aria-label="${id === "da" ? "Bản gốc" : "Bản so"}">${v.map((x) =>
+      `<option value="${x.version}">Bản ${x.version}</option>`).join("")}${cur ? `<option value="" selected>Hiện tại</option>` : ""}</select>`;
     let d = "";
     if (diffOut) {
-      const line = (x) => `${esc(x.name)} <span class="muted">(${esc(KIND[x.kind] || x.kind)})</span>`;
-      d = `<table><tr><th>Thêm (${diffOut.added.length})</th><th>Bớt (${diffOut.removed.length})</th><th>Đổi chữ (${diffOut.changed.length})</th></tr>
-        <tr><td>${diffOut.added.map(line).join("<br>") || "—"}</td><td>${diffOut.removed.map(line).join("<br>") || "—"}</td>
-        <td>${diffOut.changed.map((c) => `${esc(c.id)}: ${Object.entries(c.fields).map(([f, [a, b]]) => `${esc(f)} “${esc(a)}” → “${esc(b)}”`).join("; ")}`).join("<br>") || "—"}</td></tr></table>`;
+      const line = (x) => `<li>${esc(x.name)} <span class="t-caption">${esc((KIND[x.kind] || [x.kind])[0])}</span></li>`;
+      const ch = (c) => `<li><b style="font-weight:500">${esc(nameOf(c.id))}</b>${Object.entries(c.fields).map(([f, [a, b]]) =>
+        `<div class="t-faint">${esc(f)}: “${esc(a)}” → “${esc(b)}”</div>`).join("")}</li>`;
+      const col = (ic, t, arr, fn) => `<div><h4>${icon(ic)}${t} <span class="t-caption">${arr.length}</span></h4><ul>${arr.map(fn).join("") || `<li class="t-faint">Không có</li>`}</ul></div>`;
+      d = `<div class="diff">${col("plus", "Thêm", diffOut.added, line)}${col("minus", "Bớt", diffOut.removed, line)}${col("pencil", "Đổi chữ", diffOut.changed, ch)}</div>`;
     }
-    return `<div class="box"><h2><span class="step">3</span>Phiên bản và xuất</h2>
-      <div class="muted">Chốt phiên bản khi đã duyệt xong một đợt; agent nên dùng bản đã chốt. So hai bản để xem thêm, bớt, đổi gì.</div>
-      <div class="actions"><input id="fz-note" placeholder="Ghi chú cho bản này" style="flex:1;min-width:200px"><button class="primary" data-freeze ${busy ? "disabled" : ""}>Chốt phiên bản</button>
-        <a href="api/${encodeURIComponent(domain)}/export.yaml"><button>Tải YAML hiện tại</button></a></div>
-      ${v.length ? `<table>${v.slice().reverse().map((x) => `<tr><td>Bản ${x.version}</td><td>${esc(x.note || "")}</td><td class="muted">${x.items} mục · ${esc(new Date(x.at).toLocaleString("vi-VN"))}</td><td><a href="api/${encodeURIComponent(domain)}/export.yaml?version=${x.version}">Tải</a></td></tr>`).join("")}</table>
-        <div class="actions">So ${sel("da")} với ${sel("db")} <button data-diff>So</button></div>${d}` : `<p class="muted">Chưa chốt bản nào.</p>`}
-      <details><summary class="muted">Xem YAML hiện tại (chỉ mục đã duyệt)</summary><pre>${esc(data.approved_yaml)}</pre></details></div>`;
+    const pending = data.summary.de_xuat;
+    return `<h1 class="t-title">Chốt bản cho agent dùng?</h1>
+      <p class="t-lead">Chốt phiên bản khi đã duyệt xong một đợt. Agent nên đọc bản đã chốt, không đọc bản đang sửa.</p>
+      <div class="layout"><div class="stack">
+        ${flashHtml()}
+        ${pending ? `<div class="card warnbox"><div class="t-card" style="font-weight:700">${icon("circle-alert")}Còn ${pending} mục chờ duyệt</div>
+          <p class="t-faint" style="margin-top:6px">Chốt bây giờ thì những mục đó chưa có trong bản. Bạn vẫn chốt được nếu muốn. <button class="link" data-view="review">Đi duyệt</button></p></div>` : ""}
+        <div class="card card-roomy">
+          <h2 class="t-section">Chốt bản mới</h2>
+          <p class="t-faint" style="margin-top:4px">Bản mới gồm ${data.summary.da_duyet} mục đã duyệt.</p>
+          <label class="lbl" for="fz-note">Ghi chú cho bản này <span class="t-caption">(không bắt buộc)</span></label>
+          <input class="field" id="fz-note" placeholder="Ví dụ: Duyệt xong quy trình nhận hàng tháng 11" value="${esc(drafts.freeze || "")}">
+          <div class="spread" style="margin-top:20px">
+            <a class="link" href="${D_}/export.yaml" style="font-size:var(--fs-small)">Tải YAML đang có (chưa chốt)</a>
+            <button class="btn btn-primary btn-lg" data-freeze ${busy || !data.summary.da_duyet ? "disabled" : ""}>${icon("lock")}${busy === "freeze" ? "Đang chốt…" : "Chốt phiên bản"}</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="t-section">Các bản đã chốt</h2>
+          ${v.length ? `<ul class="list" style="margin-top:10px">${v.slice().reverse().map((x) => `<li>
+              <span class="pill mono">v${x.version}</span>
+              <span class="grow">${esc(x.note || "Không ghi chú")}<span class="t-caption" style="display:block">${x.items} mục · ${esc(new Date(x.at).toLocaleString("vi-VN"))}</span></span>
+              <a class="btn btn-secondary" href="${D_}/export.yaml?version=${x.version}">${icon("download")}YAML</a></li>`).join("")}</ul>
+            <div class="row" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--separator)">
+              <span class="t-dim" style="font-size:var(--fs-small)">So</span>${sel("da", false)}<span class="t-dim" style="font-size:var(--fs-small)">với</span>${sel("db", true)}
+              <button class="btn btn-secondary" data-diff ${busy ? "disabled" : ""}>${icon("git-compare")}Xem khác nhau</button></div>${d}`
+            : `<div class="empty"><div class="ring">${icon("archive")}</div><div class="e-title">Chưa chốt bản nào</div><div class="t-caption">Bản đầu tiên sẽ hiện ở đây kèm nút tải YAML.</div></div>`}
+        </div>
+        <div class="card"><details><summary>Xem YAML hiện tại (chỉ mục đã duyệt)</summary><pre class="code">${esc(data.approved_yaml)}</pre></details></div>
+      </div>${panelHtml()}</div>`;
   }
 
+  /* ---------- panel phải ---------- */
+  function panelHtml() {
+    const s = data.summary, total = s.de_xuat + s.da_duyet + s.da_bo, job = data.job.state;
+    const pct = total ? Math.round(((s.da_duyet + s.da_bo) / total) * 100) : 0;
+    const ring = (ok, now, n) => `<span class="ring ${ok ? "ok" : now ? "now" : ""}">${ok ? icon("check") : n}</span>`;
+    const steps = [
+      [data.sources.length > 0, !data.sources.length, "Tải tài liệu", data.sources.length ? `${data.sources.length} tệp` : "Chưa"],
+      [total > 0 && job !== "dang_chay", job === "dang_chay", "Máy đề xuất", job === "dang_chay" ? "Đang làm" : total ? `${total} mục` : "Chưa"],
+      [total > 0 && !s.de_xuat, s.de_xuat > 0, "Duyệt", total ? `${s.da_duyet + s.da_bo} / ${total}` : "Chưa"],
+      [data.versions.length > 0 && !s.de_xuat, false, "Chốt phiên bản", data.versions.length ? `Bản ${data.versions.length}` : "Chưa"],
+    ];
+    const state = job === "dang_chay" ? ["Đang đề xuất", ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
+    return `<aside class="stack">
+      <div class="card"><div class="panel-head"><span class="panel-icon">${icon("network")}</span>
+        <div style="min-width:0"><div class="t-card" style="font-weight:700; overflow-wrap:anywhere">${esc(data.title)}</div>
+        <span class="pill ${state[1]}" style="margin-top:6px">${state[0]}</span></div></div></div>
+      <div class="card"><div class="t-faint">Tiến độ</div>
+        <ul class="steps">${steps.map(([ok, now, t, st], n) => `<li>${ring(ok, now, n + 1)}${t}<span class="state">${st}</span></li>`).join("")}</ul>
+        <div class="spread" style="margin:12px 0 8px"><span class="t-faint">Đã xem qua</span><span class="t-caption mono" style="color:var(--text)">${pct}%</span></div>
+        <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Phần đã duyệt"><i style="width:${pct}%"></i></div></div>
+      <div class="card"><div class="t-faint">Nhãn độ chắc chắn</div><div class="legend">${Object.values(CERT).map(([t, c, d]) =>
+        `<div><span class="conf" style="--c:${c}">${t}</span><span class="t-caption">${d}</span></div>`).join("")}</div></div>
+    </aside>`;
+  }
+
+  /* ---------- vẽ ---------- */
   function render() {
-    if (!domains.length) {
-      root.innerHTML = headerHtml() + `<div class="box muted">Tạo một bộ ontology để bắt đầu (mỗi nghiệp vụ một bộ).</div>`;
-      return;
-    }
-    if (!data) { root.innerHTML = headerHtml(); return; }
-    root.innerHTML = headerHtml() + sourcesHtml() + reviewHtml() + versionsHtml();
+    side.innerHTML = sideHtml();
+    domSm.innerHTML = domains.map((d) => `<option value="${esc(d.domain)}" ${d.domain === domain ? "selected" : ""}>${esc(d.title)}</option>`).join("")
+      + `<option value="__new">+ Bộ mới</option>`;
+    if (view === "new") domSm.value = "__new";
+    docEl.innerHTML = data && view !== "new" ? `${icon("folder-open")}<span class="mono">${esc(data.domain)}</span>` : "";
+    if (!domains.length || view === "new" || !data) root.innerHTML = newHtml();
+    else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : docsHtml());
+    if (window.lucide) lucide.createIcons();
+    if (view === "new" || !domains.length) { const f = document.getElementById("nd-title"); if (f && !busy) f.focus(); }
   }
 
-  const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d")
+  /* ---------- tạo bộ ---------- */
+  const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
-  const D = () => "api/" + encodeURIComponent(domain);
+  function createDomain() {
+    const t = (document.getElementById("nd-title").value || "").trim();
+    if (!t) { flash = "Nhập tên bộ trước rồi bấm Tạo bộ."; render(); return; }
+    if (!slug(t)) { flash = "Tên cần có ít nhất một chữ cái hoặc chữ số."; render(); return; }
+    act("new", async () => { const r = await post("api/domains", { domain: slug(t), title: t }); domain = r.domain; view = "docs"; drafts.newTitle = ""; data = null; });
+  }
+  function selectDomain(d) {
+    domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null;
+    history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
+  }
+  function upload(fileList) {
+    if (!fileList || !fileList.length) return;
+    const fd = new FormData(); for (const x of fileList) fd.append("files", x);
+    act("upload", () => api(D() + "/sources", { method: "POST", body: fd }));
+  }
 
-  root.addEventListener("click", (ev) => {
+  /* ---------- sự kiện ---------- */
+  document.getElementById("theme").addEventListener("click", () => {
+    const h = document.documentElement; h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", h.dataset.theme); } catch (e) {}
+  });
+  domSm.addEventListener("change", () => { if (domSm.value === "__new") { view = "new"; flash = ""; render(); } else selectDomain(domSm.value); });
+  side.addEventListener("click", (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; render(); }
-    else if (b.dataset.edit) { editing = b.dataset.edit; render(); }
+    if (b.dataset.dom) selectDomain(b.dataset.dom);
+    else if (b.dataset.view === "new") { view = "new"; flash = ""; render(); }
+  });
+
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b || !root.contains(b)) return;
+    if (b.dataset.view) { view = b.dataset.view === "back" ? (data ? "docs" : "") : b.dataset.view; flash = ""; if (view === "review") tab = "de_xuat"; render(); }
+    else if (b.dataset.dismiss !== undefined) { flash = ""; render(); }
+    else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; render(); }
+    else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; render(); }
+    else if (b.dataset.edit) { editing = b.dataset.edit; render(); const f = document.getElementById("e-name"); if (f) f.focus(); }
     else if (b.dataset.cancel !== undefined) { editing = null; render(); }
-    else if (b.dataset.new !== undefined) {
-      const t = document.getElementById("nd-title").value.trim();
-      if (!t) { flash = "Nhập tên bộ trước."; render(); return; }
-      act(async () => { const r = await post("api/domains", { domain: slug(t), title: t }); domain = r.domain; });
-    } else if (b.dataset.upload !== undefined) {
-      const f = document.getElementById("files").files;
-      if (!f.length) { flash = "Chọn tệp trước."; render(); return; }
-      const fd = new FormData(); for (const x of f) fd.append("files", x);
-      act(() => api(D() + "/sources", { method: "POST", body: fd }));
-    } else if (b.dataset.del) { act(() => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" })); }
-    else if (b.dataset.propose !== undefined) { act(() => post(D() + "/propose", {})); }
+    else if (b.dataset.new !== undefined) createDomain();
+    else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
+    else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", {}));
     else if (b.dataset.save) {
-      act(async () => { await post(D() + "/decide", { item_id: b.dataset.save, action: "sua",
-        changes: { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
-        note: document.getElementById("e-note").value }); editing = null; });
+      const changes = { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
+            note = document.getElementById("e-note").value;
+      act("save", async () => { await post(D() + "/decide", { item_id: b.dataset.save, action: "sua", changes, note }); editing = null; });
     } else if (b.dataset.act) {
-      const n = document.getElementById("n-" + b.dataset.id);
-      act(() => post(D() + "/decide", { item_id: b.dataset.id, action: b.dataset.act, note: n ? n.value : "" }));
-    } else if (b.dataset.freeze !== undefined) { act(() => post(D() + "/versions", { note: document.getElementById("fz-note").value })); }
-    else if (b.dataset.diff !== undefined) {
+      const id = b.dataset.id, note = drafts[id] || "";
+      act("decide", async () => { await post(D() + "/decide", { item_id: id, action: b.dataset.act, note }); delete drafts[id]; });
+    } else if (b.dataset.freeze !== undefined) {
+      act("freeze", async () => { await post(D() + "/versions", { note: drafts.freeze || "" }); drafts.freeze = ""; });
+    } else if (b.dataset.diff !== undefined) {
       const a = document.getElementById("da").value, c = document.getElementById("db").value;
-      act(async () => { diffOut = await api(D() + "/diff?a=" + a + (c ? "&b=" + c : "")); });
+      act("diff", async () => { diffOut = await api(D() + "/diff?a=" + a + (c ? "&b=" + c : "")); });
     }
   });
-  root.addEventListener("change", (ev) => {
-    if (ev.target.id === "dom") { domain = ev.target.value; tab = "de_xuat"; kind = ""; diffOut = null; load(); }
-    if (ev.target.id === "kind") { kind = ev.target.value; render(); }
+
+  root.addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (t.dataset.note) {
+      drafts[t.dataset.note] = t.value;
+      const it = data && data.items.find((i) => i.id === t.dataset.note);
+      if (it && it.certainty === "mau_thuan") {
+        const ok = t.parentElement.querySelector('[data-act="dong_y"]');
+        if (ok) ok.disabled = !!busy || !t.value.trim();
+      }
+    } else if (t.id === "nd-title") drafts.newTitle = t.value;
+    else if (t.id === "fz-note") drafts.freeze = t.value;
   });
+  root.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && ev.target.id === "nd-title") { ev.preventDefault(); createDomain(); }
+  });
+  root.addEventListener("change", (ev) => { if (ev.target.id === "files") upload(ev.target.files); });
+  ["dragenter", "dragover"].forEach((n) => root.addEventListener(n, (ev) => {
+    const d = ev.target.closest && ev.target.closest("#drop"); if (!d) return; ev.preventDefault(); d.classList.add("over");
+  }));
+  root.addEventListener("dragleave", (ev) => { const d = ev.target.closest && ev.target.closest("#drop"); if (d) d.classList.remove("over"); });
+  root.addEventListener("drop", (ev) => {
+    const d = ev.target.closest && ev.target.closest("#drop"); if (!d) return; ev.preventDefault(); d.classList.remove("over");
+    if (!busy && data && data.job.state !== "dang_chay") upload(ev.dataTransfer.files);
+  });
+
   load();
 })();
 </script>

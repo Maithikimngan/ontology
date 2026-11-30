@@ -15,7 +15,9 @@ case "$1" in
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>$LABEL</string>
-  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>$DIR/scripts/run.sh</string></array>
+  <key>ProgramArguments</key><array><string>$DIR/scripts/run.sh</string></array>
+  <key>WorkingDirectory</key><string>$DIR</string>
+  <key>ThrottleInterval</key><integer>30</integer>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/ontology-studio.log</string>

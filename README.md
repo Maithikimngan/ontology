@@ -11,11 +11,9 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 # hoặc chạy tay: scripts/run.sh
 ```
 
-Trong app OpenMausBot: nút "Ontology" ở đầu khung chat mở trang này.
-
 ## Cách dùng
 
-1. **Tạo bộ** (mỗi nghiệp vụ một bộ, ví dụ "Khai Hộ", "Chuyển đổi VB6").
+1. **Tạo bộ** (mỗi nghiệp vụ một bộ, ví dụ "Quy trình nhận hàng", "Chính sách đổi trả").
 2. **Tải tài liệu** (.md, .txt, .pdf có chữ, .docx) rồi bấm **Đề xuất ontology**. Mất vài phút.
 3. **Duyệt**: Đồng ý, Sửa (sửa tên, định nghĩa; lưu xong tính là đã duyệt), Bỏ, Mở lại. Mục "Các nguồn nói khác
    nhau" phải ghi căn cứ mới được đồng ý.
