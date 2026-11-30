@@ -408,6 +408,16 @@ def decide(request: Request, domain: str, body: Decision) -> dict:
     return {"item": item, "summary": store.summary(domain)}
 
 
+class DuyetTatCa(BaseModel):
+    kind: str | None = None
+
+
+@app.post("/api/{domain}/duyet-tat-ca")
+def duyet_tat_ca(request: Request, domain: str, body: DuyetTatCa) -> dict:
+    kq = _guard(store.duyet_tat_ca, domain, by=_nguoi(request).ten, kind=body.kind or None)
+    return {**kq, "summary": store.summary(domain)}
+
+
 class Freeze(BaseModel):
     note: str = ""
 

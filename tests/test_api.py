@@ -412,3 +412,18 @@ def test_khong_route_nao_nhan_lenh_hay_sql():
             ann = getattr(p.field_info, "annotation", None) or getattr(p, "type_", None)
             ten |= set(getattr(ann, "model_fields", {}) or {})
         assert not ten & cam, (r.path, ten & cam)
+
+
+def test_duyet_tat_ca_api(c):
+    store.create("dtc", "Duyệt tất cả")
+    store.add_items("dtc", [
+        {"id": "a", "kind": "thuc_the", "name": "A", "quote": "a", "certainty": "chac"},
+        {"id": "c", "kind": "luat", "name": "C", "quote": "c", "certainty": "mau_thuan"},
+    ])
+    r = c.post("/api/dtc/duyet-tat-ca", json={}, headers=SAME)
+    assert r.status_code == 200
+    assert r.json()["da_duyet"] == 1 and r.json()["bo_qua_mau_thuan"] == 1
+    assert r.json()["summary"]["de_xuat"] == 1 and r.json()["summary"]["da_duyet"] == 1
+    assert c.post("/api/dtc/duyet-tat-ca", json={"kind": "khong-co-loai"}, headers=SAME).status_code == 400
+    assert c.post("/api/khong-co/duyet-tat-ca", json={}, headers=SAME).status_code == 400
+    assert c.post("/api/dtc/duyet-tat-ca", json={}, headers={"sec-fetch-site": "cross-site"}).status_code == 403

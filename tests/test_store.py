@@ -167,3 +167,35 @@ def test_diff_current_ignores_dangling_relation(bo):
     assert store.diff(bo, 1)["added"] == []
     with pytest.raises(ValueError, match="Không có gì thay đổi so với bản trước."):
         store.freeze(bo, "lại", "po")
+
+
+def test_duyet_tat_ca_bo_qua_mau_thuan_va_muc_da_quyet():
+    store.create("dtc", "Duyệt tất cả")
+    store.add_items("dtc", [
+        {"id": "a", "kind": "thuc_the", "name": "A", "quote": "a", "certainty": "chac"},
+        {"id": "b", "kind": "thuc_the", "name": "B", "quote": "b", "certainty": "can_doi_chieu"},
+        {"id": "c", "kind": "luat", "name": "C", "quote": "c", "certainty": "mau_thuan"},
+        {"id": "d", "kind": "luat", "name": "D", "quote": "d", "certainty": "chac"},
+        {"id": "e", "kind": "luat", "name": "E", "quote": "e", "certainty": "chac"},
+    ])
+    store.decide("dtc", "e", "bo", by="x")
+    kq = store.duyet_tat_ca("dtc", by="nguoi-duyet")
+    assert kq == {"da_duyet": 3, "bo_qua_mau_thuan": 1}
+    doc = store.load("dtc")
+    st = {i["id"]: i["status"] for i in doc["items"]}
+    assert st == {"a": "da_duyet", "b": "da_duyet", "c": "de_xuat", "d": "da_duyet", "e": "da_bo"}
+    a = next(i for i in doc["items"] if i["id"] == "a")
+    assert a["history"][-1]["action"] == "dong_y" and a["history"][-1]["by"] == "nguoi-duyet"
+    assert a["history"][-1]["note"] == "Duyệt tất cả"
+    # lần hai: không còn gì để duyệt, mục mâu thuẫn vẫn chờ
+    assert store.duyet_tat_ca("dtc", by="nguoi-duyet") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
+
+
+def test_duyet_tat_ca_theo_loai():
+    store.create("dtl", "Theo loại")
+    store.add_items("dtl", [
+        {"id": "a", "kind": "thuc_the", "name": "A", "quote": "a", "certainty": "chac"},
+        {"id": "d", "kind": "luat", "name": "D", "quote": "d", "certainty": "chac"},
+    ])
+    assert store.duyet_tat_ca("dtl", by="x", kind="luat") == {"da_duyet": 1, "bo_qua_mau_thuan": 0}
+    assert {i["id"]: i["status"] for i in store.load("dtl")["items"]} == {"a": "de_xuat", "d": "da_duyet"}

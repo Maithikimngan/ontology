@@ -315,6 +315,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   let domains = [], domain = new URLSearchParams(location.search).get("bo") || "", data = null,
       view = "", tab = "de_xuat", kind = "", editing = null, flash = "", busy = "", diffOut = null, poll = null;
   let accounts = [], accLoading = false, accPwUser = null, accNotice = "";
+  let dtc = { hoi: false, ketQua: "" };  // "Duyệt tất cả": đang hỏi lại, và câu báo sau khi duyệt
   let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
   let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
@@ -712,6 +713,20 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       da_bo: ["inbox", "Chưa bỏ mục nào", "Mục bạn bấm Bỏ sẽ nằm ở đây, mở lại được."],
     }[tab];
     const done = tab === "de_xuat" && !s.de_xuat && data.items.length;
+    // Nút "Duyệt tất cả": chỉ ở thẻ Chờ duyệt, cho người có quyền duyệt; theo bộ lọc loại đang chọn.
+    const coTheDuyet = items.filter((i) => i.certainty !== "mau_thuan").length;
+    const soMauThuan = items.length - coTheDuyet;
+    const ghiChuMT = soMauThuan ? ` ${soMauThuan} mục các nguồn nói khác nhau không được duyệt kèm, cần ghi căn cứ từng mục.` : "";
+    const dtcHtml = tab === "de_xuat" && canDuyet() && coTheDuyet
+      ? (dtc.hoi
+        ? `<div class="spread" style="gap:8px"><button class="btn btn-primary" data-dtc="lam" ${busy ? "disabled" : ""}>${icon("check-check")}Bấm lần nữa để duyệt ${coTheDuyet} mục</button>
+             <button class="btn btn-ghost" data-dtc="thoi" ${busy ? "disabled" : ""}>Thôi</button></div>`
+        : `<button class="btn btn-secondary" data-dtc="hoi" ${busy ? "disabled" : ""}>${icon("check-check")}Duyệt tất cả${kind ? " " + esc(KIND[kind][0].toLowerCase()) : ""} (${coTheDuyet})</button>`)
+      : "";
+    const dtcGhiChu = dtc.hoi && coTheDuyet
+      ? `<p class="t-faint" style="margin-top:-8px">Mọi mục đang hiện sẽ được đồng ý mà không cần đọc từng câu trích.${ghiChuMT}</p>` : "";
+    const dtcKetQua = dtc.ketQua
+      ? `<div class="agent-state">${icon("circle-check")}<span>${esc(dtc.ketQua)}</span></div>` : "";
     const list = groups.length
       ? groups.map(([k, l]) => `<div class="group-h">${icon(KIND[k][1])}<h2 class="t-section">${esc(KIND[k][0])}</h2><span class="t-faint">${l.length}</span></div>${l.map(itemHtml).join("")}`).join("")
       : `<div class="card"><div class="empty"><div class="ring">${icon(empty[0])}</div><div class="e-title">${empty[1]}</div><div class="t-caption">${empty[2]}</div>
@@ -723,7 +738,9 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         <div class="spread">
           <div class="seg" role="radiogroup" aria-label="Lọc theo trạng thái">${["de_xuat", "da_duyet", "da_bo"].map((t) =>
             `<button role="radio" aria-checked="${t === tab}" class="${t === tab ? "on" : ""}" data-tab="${t}">${STATUS[t]} <span class="t-caption">${s[t]}</span></button>`).join("")}</div>
+          ${dtcHtml}
         </div>
+        ${dtcGhiChu}${dtcKetQua}
         ${kinds.length > 1 ? `<div class="chips" aria-label="Lọc theo loại"><button class="chip" aria-pressed="${!kind}" data-kind="">Mọi loại</button>${kinds.map((k) =>
             `<button class="chip" aria-pressed="${k === kind}" data-kind="${k}">${icon(KIND[k][1])}${KIND[k][0]}</button>`).join("")}</div>` : ""}
         ${list}
@@ -1265,7 +1282,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   }
   function selectDomain(d) {
     domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null; resetGraph();
-    cauTruc = ctMoi();
+    cauTruc = ctMoi(); dtc = { hoi: false, ketQua: "" };
     history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
   }
   function upload(fileList) {
@@ -1310,8 +1327,18 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       if (view === "docs") loadKetNoi();
     }
     else if (b.dataset.dismiss !== undefined) { flash = ""; render(); }
-    else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; render(); }
-    else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; render(); }
+    else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; dtc = { hoi: false, ketQua: "" }; render(); }
+    else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; dtc.hoi = false; render(); }
+    else if (b.dataset.dtc !== undefined) {
+      if (b.dataset.dtc === "hoi") { dtc = { hoi: true, ketQua: "" }; render(); }
+      else if (b.dataset.dtc === "thoi") { dtc.hoi = false; render(); }
+      else act("dtc", async () => {
+        const r = await post(D() + "/duyet-tat-ca", { kind: kind || null });
+        dtc = { hoi: false, ketQua: `Đã duyệt ${r.da_duyet} mục.` + (r.bo_qua_mau_thuan
+          ? ` Còn ${r.bo_qua_mau_thuan} mục các nguồn nói khác nhau: ghi căn cứ rồi đồng ý từng mục.` : "") };
+        invalidateGraph();
+      });
+    }
     else if (b.dataset.edit) { editing = b.dataset.edit; render(); const f = document.getElementById("e-name"); if (f) f.focus(); }
     else if (b.dataset.cancel !== undefined) { editing = null; render(); }
     else if (b.dataset.new !== undefined) createDomain();

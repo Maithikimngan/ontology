@@ -120,6 +120,28 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         return item
 
 
+def duyet_tat_ca(domain: str, *, by: str, kind: Optional[str] = None) -> dict[str, int]:
+    """Đồng ý mọi mục đang chờ duyệt (chỉ loại `kind` nếu có), trong một lần ghi. Mục có độ chắc `mau_thuan` bị bỏ
+    qua vì phải ghi căn cứ từng mục; mục đã duyệt hay đã bỏ giữ nguyên."""
+    if kind is not None and kind not in KINDS:
+        raise ValueError(f"Loại không hợp lệ: {kind}.")
+    with _LOCK:
+        doc = load(domain)
+        duyet = bo_qua = 0
+        for item in doc["items"]:
+            if item.get("status", "de_xuat") != "de_xuat" or (kind and item.get("kind") != kind):
+                continue
+            if item.get("certainty") == "mau_thuan":
+                bo_qua += 1
+                continue
+            item["status"] = "da_duyet"
+            item.setdefault("history", []).append({"action": "dong_y", "by": by, "at": _now(), "note": "Duyệt tất cả"})
+            duyet += 1
+        if duyet:
+            _save(domain, doc)
+        return {"da_duyet": duyet, "bo_qua_mau_thuan": bo_qua}
+
+
 def summary(domain: str, doc: Optional[dict] = None) -> dict[str, int]:
     counts = {s: 0 for s in STATUSES}
     for i in (doc or load(domain))["items"]:
