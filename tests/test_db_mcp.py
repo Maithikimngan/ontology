@@ -200,6 +200,7 @@ def test_ket_noi_va_danh_sach_kiem_hop_le_khong_lo_gia_tri(data):
     "NODE_OPTIONS",
     "PYTHONPATH",
     "PYTHONSTARTUP",
+    "PYTHONHOME",
 ])
 def test_tu_choi_bien_moi_truong_bi_mat_hoac_nguy_hiem(ten_bien_cam):
     _ghi_nguon({
@@ -405,10 +406,8 @@ def test_dong_rac_tren_fd1_khong_lot_vao_log_hay_man_hinh(monkeypatch, capfd, ca
     monkeypatch.setenv("GIA_CHE_DO", "rac_fd1")
     _mot_ket_noi("rac-fd1", bien=["GIA_CHE_DO"])
 
-    try:
-        db_mcp.doc("rac-fd1")
-    except (RuntimeError, ValueError) as e:
-        assert SDT not in str(e)
+    ct = db_mcp.doc("rac-fd1")  # client bỏ qua dòng rác rồi đọc tiếp bình thường
+    assert [b.ten for b in ct.bang] == ["hoa_don", "khach_hang"]
     da_in = capfd.readouterr()
     assert SDT not in da_in.out and SDT not in da_in.err
     assert SDT not in caplog.text
