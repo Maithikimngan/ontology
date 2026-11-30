@@ -3,6 +3,8 @@
 Bỏ tài liệu nghiệp vụ vào, máy đề xuất ontology (thực thể, thuộc tính, quan hệ, trạng thái, luật nội bộ, quy định
 pháp luật), mỗi mục kèm câu trích nguyên văn. Người duyệt từng mục, chốt phiên bản, xuất YAML cho AI agent dùng.
 
+Người sửa mã đọc thêm [docs/kien-truc.md](docs/kien-truc.md): các module, luồng dữ liệu, bất biến và ranh giới an toàn.
+
 ## Chạy
 
 ```bash

@@ -72,9 +72,22 @@ dùng bản đã che. Luật (regex, phân biệt hoa thường không):
 
 Màn xem trước báo số chỗ đã che theo từng tệp (không hiện giá trị). Che dư chấp nhận được; che thiếu là lỗi.
 
-## Nhận diện bài toán và đề xuất A/B/C (luật, không gọi model)
+## Nhận diện bài toán và đề xuất A/B/C (model đọc tài liệu trước; PO chọn)
 
-Tính trên kết quả quét (đếm theo ký tự sau khi lấy):
+Sau khi quét, màn xem trước có nút **Nhận diện bài toán**, ghi rõ "Một phần tài liệu (khoảng N ký tự, đã che bí mật) sẽ
+được gửi tới <nhà cung cấp>". Bấm thì:
+
+1. Máy chọn tài liệu chính: `README*` ở gốc trước, rồi tệp nhóm tài liệu theo độ sâu thư mục tăng dần (cùng độ sâu thì
+   tệp lớn trước). Lấy phần đầu mỗi tệp (tối đa 4.000 ký tự/tệp) tới khi đủ khoảng 20.000 ký tự, đã che bí mật.
+2. Gửi model (qua `models.chon()`) phần đó kèm số liệu đếm tệp (số tệp và % ký tự mỗi nhóm, các đuôi tệp hệ cũ có mặt).
+   Model trả JSON `{"cach": "A"|"B"|"C", "bai_toan": "<tên bài toán ngắn>", "ly_do": "<1-2 câu>",
+   "trich": "<câu trích nguyên văn từ tài liệu đã gửi>"}`.
+3. Kiểm: `cach` phải là A/B/C; `trich` phải tìm thấy trong phần đã gửi (`sources.locate`), không thấy thì bỏ câu trích,
+   vẫn giữ lý do nhưng ghi "không dẫn được câu trong tài liệu".
+4. **Dự phòng:** repo không có tài liệu nào, model lỗi, hoặc JSON hỏng thì dùng luật đếm tệp dưới đây và ghi rõ "máy đoán
+   theo số tệp vì <lý do>". Chưa bấm nút thì màn xem trước cũng hiện sẵn kết quả của luật này.
+
+Luật đếm tệp (dự phòng), tính theo ký tự sau khi lấy:
 
 | Dấu hiệu | Đề xuất |
 |---|---|
@@ -82,8 +95,8 @@ Tính trên kết quả quét (đếm theo ký tự sau khi lấy):
 | Tệp "không rõ" ≥ 30% số tệp chữ, **hoặc** tài liệu + code + cấu trúc nhận ra < 20 tệp trong repo > 200 tệp | **B – Để model chọn tệp** |
 | Còn lại | **A – Lọc theo luật** |
 
-Màn xem trước hiện: "Máy đoán đây là bài toán **X** vì ..." (ví dụ "có 212 tệp VB6 (.frm, .bas), code chiếm 81% nội
-dung"). Người dùng đổi sang cách khác bằng một lựa chọn; đổi thì ước tính chi phí tính lại.
+Màn xem trước hiện: "Máy đoán đây là bài toán **X** vì ..." kèm câu trích (ví dụ "README ghi 'chuyển hệ thống bán hàng
+VB6 sang .NET'"), hoặc lý do theo số tệp khi dùng dự phòng (ví dụ "có 212 tệp VB6, code chiếm 81% nội dung"). Người dùng đổi sang cách khác bằng một lựa chọn; đổi thì ước tính chi phí tính lại.
 
 ## Ba cách trích xuất
 
@@ -126,7 +139,8 @@ Trong tab Tài liệu, khu mới **Thả repo** cạnh **Cấu trúc dữ liệu
 ```
 Thả repo  [Tải .zip]  [Link git ____ ]  [Đường dẫn server ____ ] (chỉ quản trị)
 ─────────────────────────────────────────────
-Máy đoán: Code modernization (C)  — có 212 tệp VB6, code chiếm 81% nội dung   [Đổi ▾]
+[Nhận diện bài toán] (gửi ~18.000 ký tự tài liệu đã che tới Claude API)
+Máy đoán: Code modernization (C) — README ghi "chuyển hệ thống bán hàng VB6 sang .NET"   [Đổi ▾]
 Tài liệu 14 tệp · Cấu trúc 3 tệp · Code 212 tệp · Bỏ qua 1.034 · Không rõ 27
 Đã che 9 chỗ bí mật ở 4 tệp
 Ước tính: 2,1 triệu ký tự, khoảng 70 lần gọi model (Claude API)
@@ -160,11 +174,12 @@ Tài liệu 14 tệp · Cấu trúc 3 tệp · Code 212 tệp · Bỏ qua 1.034 
   chống bịa, nên thêm bước kiểm đoạn code ở bước 1 và `code_ref` để lần ngược.
 
 PO chọn: tuỳ bài toán. Code modernization dùng C; bài toán khác dùng A, có B làm tuỳ chọn. PO yêu cầu thêm bước máy tự
-nhận diện bài toán và đề xuất A/B/C.
+nhận diện bài toán và đề xuất A/B/C, bằng cách cho model đọc tài liệu trong repo trước (không chỉ đếm đuôi tệp).
 
 ## Quyết định của Claude (PO kiểm khi đọc)
 
-- Nhận diện bài toán bằng luật, không gọi model (để không gửi gì trước khi bấm). Ngưỡng 50%/30% là điểm khởi đầu.
+- Nhận diện bài toán: model đọc tài liệu trước khi bấm nút (PO chọn). Cách chọn tài liệu chính, 4.000 ký tự/tệp và
+  việc kiểm câu trích là quyết định của Claude. Luật đếm tệp chỉ làm dự phòng; ngưỡng 50%/30% là điểm khởi đầu.
 - Che bí mật bằng regex trước khi lưu; câu trích dùng bản đã che.
 - Giới hạn zip 200 MB / 1 GB / 20.000 mục; tệp > 2 MB bỏ qua; xác nhận lần hai khi > 100 lần gọi.
 - Đường dẫn server chỉ cho quản trị viên và chỉ trong `ONTO_REPO_ROOT`.
