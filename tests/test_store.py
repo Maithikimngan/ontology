@@ -92,3 +92,47 @@ def test_versions_and_diff(bo):
     assert store.diff(bo, 1, 2)["added"][0]["id"] == "nguong"
     assert "Hộ cá thể" in store.version_yaml(bo, 2) and "Hộ cá thể" not in store.version_yaml(bo, 1)
     assert [v["version"] for v in store.versions(bo)] == [1, 2] and v2["note"] == "đợt 2"
+
+
+def _v1(data) -> dict:
+    import json
+    return json.loads((data / "thu" / "versions" / "v1.json").read_text(encoding="utf-8"))
+
+
+def test_snapshot_has_certainty_and_note(bo, data):
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    snap = _v1(data)
+    assert snap["ho_so"]["certainty"] == "chac" and "note" in snap["ho_so"]
+
+
+def test_freeze_drops_dangling_relation(bo, data):
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.decide(bo, "ho_so_cua_ho", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    assert "ho_so_cua_ho" not in _v1(data)
+
+
+def test_diff_old_versions_ignore_dangling(bo, data):
+    import json
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    # Bản chốt cũ (trước khi lọc) có thể chứa quan hệ treo: viết tay vào v1.json.
+    snap = _v1(data)
+    snap["ho_so_cua_ho"] = {"kind": "quan_he", "name": "Hồ sơ thuộc Hộ", "definition": "", "from": "ho_so",
+                            "to": "ho", "review_note": None, "source": {"file": "a.md", "line": 4, "quote": "q"}}
+    (data / "thu" / "versions" / "v1.json").write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
+    store.decide(bo, "ho", "dong_y", by="po")
+    store.freeze(bo, "đợt 2", "po")
+    d = store.diff(bo, 1, 2)
+    assert "ho_so_cua_ho" not in [x["id"] for x in d["removed"]]
+    assert [x["id"] for x in d["added"]] == ["ho"]
+
+
+def test_diff_current_ignores_dangling_relation(bo):
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    store.decide(bo, "ho_so_cua_ho", "dong_y", by="po")
+    assert store.diff(bo, 1)["added"] == []
+    with pytest.raises(ValueError, match="Không có gì thay đổi so với bản trước."):
+        store.freeze(bo, "lại", "po")
