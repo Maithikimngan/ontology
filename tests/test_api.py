@@ -4,7 +4,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from studio import extract, mcp_log, store
+from studio import config, extract, mcp_log, store
 from studio.app import app
 
 SAME = {"sec-fetch-site": "same-origin"}
@@ -79,3 +79,11 @@ def test_mcp_misses(c):
 def test_mcp_misses_chua_chot(c):
     store.create("moi", "Bộ mới")
     assert c.get("/api/moi").json()["mcp_misses"] == []
+
+
+def test_mcp_cmd(c):
+    store.create("thue", "Thuế hộ")
+    cmd = c.get("/api/thue").json()["mcp_cmd"]
+    assert cmd.startswith("claude mcp add ontology-studio -- uv --directory ")
+    assert str(config.ROOT) in cmd
+    assert cmd.endswith(" run onto-mcp")

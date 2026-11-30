@@ -183,6 +183,16 @@ select.field { width:auto; padding-right:8px; }
 .term { border-bottom:1px dotted var(--text-faint); cursor:help; }
 details > summary { cursor:pointer; color:var(--text-dim); font-size:var(--fs-small); }
 pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border-radius:var(--r); font:var(--fs-caption)/1.6 'JetBrains Mono',ui-monospace,monospace; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow:auto; }
+.agent-state { display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-size:var(--fs-small); color:var(--text-dim); max-width:760px; }
+.agent-state svg { margin-top:3px; color:var(--success); }
+.agent-state.warn svg { color:var(--warning); }
+.agent-state.muted { color:var(--text-faint); }
+.agent-state.muted svg { color:var(--icon); }
+.guide-steps { margin:14px 0 0; padding-left:20px; display:flex; flex-direction:column; gap:12px; font-size:var(--fs-small); color:var(--text-dim); }
+.guide-steps li { padding-left:4px; }
+.cmd-row { display:flex; align-items:flex-start; gap:10px; margin-top:8px; flex-wrap:wrap; }
+.cmd-row pre.code { margin-top:0; flex:1; min-width:240px; }
+.code-inline { padding:2px 6px; border-radius:var(--r-sm); background:var(--code-bg); font-size:var(--fs-caption); color:var(--text); }
 
 /* ===== Panel phải ===== */
 .panel-head { display:flex; gap:14px; align-items:center; }
@@ -483,6 +493,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       d = `<div class="diff">${col("plus", "Thêm", diffOut.added, line)}${col("minus", "Bớt", diffOut.removed, line)}${col("pencil", "Đổi chữ", diffOut.changed, ch)}</div>`;
     }
     const pending = data.summary.de_xuat;
+    const latest = v.length ? v.reduce((a, b) => (b.version > a.version ? b : a)) : null;
+    const stale = latest && (data.summary.da_duyet > latest.items || pending > 0);
+    const agentStatusHtml = latest
+      ? `<div class="agent-state${stale ? " warn" : ""}">${icon(stale ? "circle-alert" : "circle-check")}<span><strong style="font-weight:500; color:var(--text)">Agent đang đọc bản v${latest.version}</strong>${latest.note ? ` (${esc(latest.note)})` : ""}.${stale ? " Mục duyệt sau bản này agent chưa thấy cho tới khi chốt bản mới." : ""}</span></div>`
+      : `<div class="agent-state muted">${icon("info")}<span>Agent chưa đọc được gì: bộ này chưa chốt bản nào.</span></div>`;
     const misses = data.mcp_misses || [];
     const missesHtml = misses.length
       ? `<p class="t-faint" style="margin-top:4px">Từ khoá agent tìm trong 30 ngày qua nhưng chưa có trong bản đã chốt mới nhất.</p>
@@ -494,6 +509,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       : `<div class="empty"><div class="ring">${icon("search")}</div><div class="e-title">Chưa có agent nào hỏi trượt.</div><div class="t-caption">Các từ khoá agent tìm không thấy trong 30 ngày qua sẽ hiện ở đây.</div></div>`;
     return `<h1 class="t-title">Chốt bản cho agent dùng?</h1>
       <p class="t-lead">Chốt phiên bản khi đã duyệt xong một đợt. Agent nên đọc bản đã chốt, không đọc bản đang sửa.</p>
+      ${agentStatusHtml}
       <div class="layout"><div class="stack">
         ${flashHtml()}
         ${pending ? `<div class="card warnbox"><div class="t-card" style="font-weight:700">${icon("circle-alert")}Còn ${pending} mục chờ duyệt</div>
@@ -522,6 +538,22 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         <div class="card">
           <h2 class="t-section">Câu agent hỏi mà chưa có</h2>
           ${missesHtml}
+        </div>
+        <div class="card">
+          <details>
+            <summary>Nối agent vào ontology</summary>
+            <ol class="guide-steps">
+              <li>
+                <div>Mở Terminal, dán lệnh sau:</div>
+                <div class="cmd-row">
+                  <pre class="code">${esc(data.mcp_cmd || "")}</pre>
+                  <button class="btn btn-secondary" type="button" data-copy-mcp>${icon("copy")}<span>Sao chép</span></button>
+                </div>
+              </li>
+              <li>Mở phiên Claude Code mới, hỏi ví dụ: <span class="mono code-inline">Tra trong bộ ${esc(data.domain)}: đại lý thuế là gì?</span></li>
+              <li>Agent chỉ đọc bản đã chốt; muốn agent thấy mục mới thì chốt bản mới.</li>
+            </ol>
+          </details>
         </div>
         <div class="card"><details><summary>Xem YAML hiện tại (chỉ mục đã duyệt)</summary><pre class="code">${esc(data.approved_yaml)}</pre></details></div>
       </div>${panelHtml()}</div>`;
@@ -619,6 +651,16 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     } else if (b.dataset.diff !== undefined) {
       const a = document.getElementById("da").value, c = document.getElementById("db").value;
       act("diff", async () => { diffOut = await api(D() + "/diff?a=" + a + (c ? "&b=" + c : "")); });
+    } else if (b.dataset.copyMcp !== undefined) {
+      const cmd = (data && data.mcp_cmd) || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(() => {
+          const lb = b.querySelector("span") || b;
+          lb.textContent = "Đã chép";
+          clearTimeout(b._copyTimer);
+          b._copyTimer = setTimeout(() => { lb.textContent = "Sao chép"; }, 2000);
+        }).catch(() => {});
+      }
     }
   });
 
