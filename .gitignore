@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 workspaces/
 .pytest_cache/
+.ai/
