@@ -6,9 +6,13 @@ Chế độ server (`ONTO_MODE=server`): đăng nhập, vai trò, CSRF (xem `stu
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
 import re
+import secrets
+import threading
+import time
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
@@ -17,7 +21,8 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 
-from . import auth, config, graph, jobs, mcp_log, models, query, sources, store, tai_khoan
+from . import auth, cau_truc, config, db_mcp, graph, jobs, mcp_log, models, query, sources, store, tai_khoan
+from .cau_truc import CauTruc
 from .tai_khoan import TaiKhoan
 
 UI = Path(__file__).parent / "ui" / "index.html"
@@ -239,6 +244,92 @@ def doi_mat_khau(request: Request, ten: str, body: DoiMatKhau, response: Respons
         if tk is not None:
             return {"ok": True, "csrf": auth.dat_cookie(response, tk)}
     return {"ok": True}
+
+
+# --- cấu trúc dữ liệu: đọc từ file hay database (qua máy chủ MCP), giữ tạm trong bộ nhớ, FDE chọn bảng rồi mới lưu ---
+# Không route nào nhận lệnh, đường dẫn chương trình hay câu SQL: kết nối chỉ khai trong file ONTO_DB_SOURCES.
+
+PHIEN_CT_HAN = 10 * 60  # giây
+PHIEN_CT_TOI_DA = 50
+BANG_CHON_SAN = 50  # từ chừng này bảng trở xuống: lưu hết nếu không chọn
+DUOI_CAU_TRUC = (".csv", ".json", ".sql")
+_PHIEN_CT: OrderedDict[str, tuple[str, str, CauTruc, float]] = OrderedDict()  # ma -> (domain, tên, cấu trúc, lúc tạo)
+_KHOA_CT = threading.Lock()
+_gio = time.monotonic  # test thay để giả thời gian
+
+
+def _giu_cau_truc(domain: str, ten: str, ct: CauTruc) -> dict:
+    """Cất cấu trúc vừa đọc vào phiên tạm, trả `{"ma", "ten", "bang", "cau_bo_qua"}` (chỉ metadata)."""
+    bay_gio = _gio()
+    ma = secrets.token_urlsafe(24)
+    with _KHOA_CT:
+        for k in [k for k, v in _PHIEN_CT.items() if bay_gio - v[3] > PHIEN_CT_HAN]:
+            del _PHIEN_CT[k]
+        while len(_PHIEN_CT) >= PHIEN_CT_TOI_DA:
+            _PHIEN_CT.popitem(last=False)
+        _PHIEN_CT[ma] = (domain, ten, ct, bay_gio)
+    return {"ma": ma, "ten": ten, "bang": [{"ten": b.ten, "so_cot": len(b.cot)} for b in ct.bang],
+            "cau_bo_qua": dict(ct.cau_bo_qua)}
+
+
+@app.get("/api/cau-truc/ket-noi")
+def ds_ket_noi(request: Request) -> dict:
+    return db_mcp.danh_sach()
+
+
+@app.post("/api/{domain}/cau-truc/file")
+def cau_truc_file(request: Request, domain: str, file: UploadFile = File(...)) -> dict:
+    """Một tệp `.csv` (chỉ dòng tiêu đề), `.json` (một bản ghi mẫu) hay `.sql` (CREATE TABLE). Chưa lưu gì.
+
+    `def` thường: đọc luồng tệp có giới hạn, không bao giờ đọc cả tệp vào bộ nhớ."""
+    _guard(store.load, domain)
+    goc = Path(file.filename or "").name  # tên bảng lấy từ tên tệp gốc; tên tài liệu là bản an toàn
+    duoi = Path(goc).suffix.lower()
+    if duoi not in DUOI_CAU_TRUC:
+        raise HTTPException(400, "Chỉ nhận tệp .sql, .csv hoặc .json.")
+    if duoi == ".csv":
+        ct = _guard(cau_truc.doc_csv, goc, file.file)
+    elif duoi == ".json":
+        ct = _guard(cau_truc.doc_json, goc, file.file.read(cau_truc.MAX_JSON + 1))
+    else:
+        ct = _guard(cau_truc.doc_sql, goc, file.file.read(cau_truc.MAX_SQL + 1))
+    return _giu_cau_truc(domain, sources.safe_name(goc), ct)
+
+
+@app.post("/api/{domain}/cau-truc/ket-noi/{ten}")
+def cau_truc_ket_noi(request: Request, domain: str, ten: str) -> dict:
+    """Đọc cấu trúc qua máy chủ MCP đã khai. `def` thường: `db_mcp.doc` chặn luồng tới khi xong hoặc hết giờ."""
+    _guard(store.load, domain)
+    try:
+        ct = _guard(db_mcp.doc, ten)
+    except RuntimeError as exc:  # câu lỗi của db_mcp không chứa dữ liệu khách
+        raise HTTPException(502, str(exc)) from None
+    return _giu_cau_truc(domain, ten, ct)
+
+
+class LuuCauTruc(BaseModel):
+    ma: str = Field(max_length=200)
+    chon: list[str] = Field(default_factory=list, max_length=20_000)
+
+
+@app.post("/api/{domain}/cau-truc/luu")
+def luu_cau_truc(request: Request, domain: str, body: LuuCauTruc) -> dict:
+    _guard(store.load, domain)
+    # Lấy phiên ra ngay trong khoá: hai request cùng `ma` thì chỉ một request được lưu.
+    with _KHOA_CT:
+        phien = _PHIEN_CT.get(body.ma)
+        if phien is None or phien[0] != domain or _gio() - phien[3] > PHIEN_CT_HAN:
+            raise HTTPException(400, "Kết quả đọc cấu trúc đã hết hạn hoặc không thuộc bộ này. Đọc lại rồi lưu.")
+        del _PHIEN_CT[body.ma]
+    _, ten, ct, _ = phien
+    try:
+        if not body.chon and len(ct.bang) > BANG_CHON_SAN:
+            raise HTTPException(400, "Chọn bảng trước khi lưu.")
+        return _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
+    except HTTPException:
+        with _KHOA_CT:  # lưu không được: trả phiên lại để người dùng chọn lại bảng
+            _PHIEN_CT[body.ma] = phien
+        raise
 
 
 # --- ontology ---
