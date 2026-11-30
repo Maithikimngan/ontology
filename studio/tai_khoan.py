@@ -36,7 +36,6 @@ _FILE = "nguoi-dung.json"
 _KHOA_FILE = ".nguoi-dung.lock"
 
 _ph = PasswordHasher()  # mặc định của argon2-cffi là argon2id
-_bam_hang: str | None = None
 
 
 @dataclass
@@ -76,41 +75,68 @@ def _kiem_mat_khau(mat_khau) -> str:
         raise ValueError(f"Mật khẩu phải có ít nhất {MAT_KHAU_TOI_THIEU} ký tự.")
     if len(mat_khau) > _MAT_KHAU_TOI_DA:
         raise ValueError(f"Mật khẩu dài quá {_MAT_KHAU_TOI_DA} ký tự.")
+    if "\r" in mat_khau or "\n" in mat_khau:
+        raise ValueError("Mật khẩu không được chứa ký tự xuống dòng.")
     return mat_khau
 
 
 def _kiem_vai_tro(vai_tro) -> str:
-    if vai_tro not in VAI_TRO:
-        raise ValueError(f"Vai trò không hợp lệ: {vai_tro!r}. Chọn một trong: {', '.join(VAI_TRO)}.")
+    if not isinstance(vai_tro, str) or vai_tro not in VAI_TRO:
+        raise ValueError(f"Vai trò không hợp lệ. Chọn một trong: {', '.join(VAI_TRO)}.")
     return vai_tro
 
 
 def _kiem_ten_hien_thi(ten_hien_thi) -> str:
-    s = (ten_hien_thi or "").strip()
-    if len(s) > _TEN_HIEN_THI_TOI_DA or any(ord(c) < 32 or ord(c) == 127 for c in s):
-        raise ValueError(f"Tên hiển thị không hợp lệ (tối đa {_TEN_HIEN_THI_TOI_DA} ký tự, không ký tự điều khiển).")
+    if ten_hien_thi is None:
+        ten_hien_thi = ""
+    # isprintable() loại cả ký tự điều khiển C0/C1 và ký tự định dạng (ví dụ đảo chiều chữ U+202E).
+    if not isinstance(ten_hien_thi, str) or not ten_hien_thi.isprintable():
+        raise ValueError("Tên hiển thị không được chứa ký tự điều khiển.")
+    s = ten_hien_thi.strip()
+    if len(s) > _TEN_HIEN_THI_TOI_DA:
+        raise ValueError(f"Tên hiển thị dài quá {_TEN_HIEN_THI_TOI_DA} ký tự.")
     return s
 
 
 # --- đọc, ghi file ---
 
+def _hong(p: Path) -> ValueError:
+    return ValueError(f"File tài khoản {p} bị hỏng hoặc không đúng định dạng. Hãy khôi phục từ bản sao lưu; "
+                      "Studio không ghi đè file này.")
+
+
+def _ban_ghi_hop_le(ten, r) -> bool:
+    if not isinstance(ten, str) or not _TEN.fullmatch(ten) or not isinstance(r, dict) or r.get("ten") != ten:
+        return False
+    chuoi = ("ten_hien_thi", "mat_khau_bam", "tao_luc", "doi_mat_khau_luc")
+    return (all(isinstance(r.get(k), str) for k in chuoi)
+            and r.get("vai_tro") in VAI_TRO
+            and type(r.get("phien_so")) is int and r["phien_so"] >= 0
+            and type(r.get("khoa")) is bool)
+
+
 def _doc_tho(p: Path) -> dict:
+    """Đọc và kiểm từng bản ghi. File hỏng thì báo lỗi tiếng Việt, không bao giờ coi là trống (sẽ ghi đè mất)."""
     try:
-        tho = p.read_text(encoding="utf-8")
+        tho = p.read_bytes()
     except FileNotFoundError:
         return {}
-    # File hỏng thì báo lỗi, không ghi đè lên (mất hết tài khoản).
-    du_lieu = json.loads(tho)
+    except OSError as e:
+        raise ValueError(f"Không đọc được file tài khoản {p} ({e.strerror}).") from None
+    try:
+        du_lieu = json.loads(tho.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise _hong(p) from None
     ds = du_lieu.get("tai_khoan") if isinstance(du_lieu, dict) else None
-    if not isinstance(ds, dict):
-        raise ValueError(f"File tài khoản {p} không đúng định dạng.")
+    if not isinstance(ds, dict) or not all(_ban_ghi_hop_le(k, v) for k, v in ds.items()):
+        raise _hong(p)
     return ds
 
 
 def _tu_ban_ghi(r: dict) -> TaiKhoan:
-    return TaiKhoan(ten=r["ten"], ten_hien_thi=r.get("ten_hien_thi", ""), vai_tro=r["vai_tro"],
-                    mat_khau_bam=r["mat_khau_bam"], phien_so=int(r.get("phien_so", 0)), khoa=bool(r.get("khoa", False)),
-                    tao_luc=r.get("tao_luc", ""), doi_mat_khau_luc=r.get("doi_mat_khau_luc", ""))
+    return TaiKhoan(ten=r["ten"], ten_hien_thi=r["ten_hien_thi"], vai_tro=r["vai_tro"], mat_khau_bam=r["mat_khau_bam"],
+                    phien_so=r["phien_so"], khoa=r["khoa"], tao_luc=r["tao_luc"],
+                    doi_mat_khau_luc=r["doi_mat_khau_luc"])
 
 
 def _ghi(p: Path, ds: dict) -> None:
@@ -137,18 +163,27 @@ def _ghi(p: Path, ds: dict) -> None:
         pass
 
 
+class _PhienSua:
+    """Bản ghi thô đang sửa trong khoá; chỉ ghi file khi `doi` được bật."""
+
+    def __init__(self, ds: dict):
+        self.ds = ds
+        self.doi = False
+
+
 @contextmanager
 def _sua():
-    """Giữ khoá liên tiến trình suốt đọc-sửa-ghi. Trả dict bản ghi thô để sửa tại chỗ; thoát không lỗi thì ghi."""
+    """Giữ khoá liên tiến trình suốt đọc-sửa-ghi. Thoát không lỗi và có `doi` thì mới ghi."""
     thu_muc = data_dir()
     thu_muc.mkdir(parents=True, exist_ok=True)
+    p = thu_muc / _FILE
     fd = os.open(thu_muc / _KHOA_FILE, os.O_RDWR | os.O_CREAT, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        p = _duong_dan()
-        ds = _doc_tho(p)
-        yield ds
-        _ghi(p, ds)
+        phien = _PhienSua(_doc_tho(p))
+        yield phien
+        if phien.doi:
+            _ghi(p, phien.ds)
     finally:
         os.close(fd)  # đóng fd là nhả flock
 
@@ -173,13 +208,19 @@ def _ban_ghi(ds: dict, ten: str) -> dict:
 
 def _la_quan_tri_cuoi_cung(ds: dict, ten: str) -> bool:
     r = ds[ten]
-    if r["vai_tro"] != "quan_tri" or r.get("khoa"):
+    if r["vai_tro"] != "quan_tri" or r["khoa"]:
         return False
-    return not any(k != ten and v["vai_tro"] == "quan_tri" and not v.get("khoa") for k, v in ds.items())
+    return not any(k != ten and v["vai_tro"] == "quan_tri" and not v["khoa"] for k, v in ds.items())
 
 
 def _bam(mat_khau: str) -> str:
     return _ph.hash(_kiem_mat_khau(mat_khau))
+
+
+def _ban_ghi_moi(ten: str, ten_hien_thi: str, vai_tro: str, bam: str) -> dict:
+    bay_gio = _bay_gio()
+    return {"ten": ten, "ten_hien_thi": ten_hien_thi, "vai_tro": vai_tro, "mat_khau_bam": bam, "phien_so": 0,
+            "khoa": False, "tao_luc": bay_gio, "doi_mat_khau_luc": bay_gio}
 
 
 def them(ten: str, mat_khau: str, vai_tro: str, ten_hien_thi: str = "") -> TaiKhoan:
@@ -187,66 +228,67 @@ def them(ten: str, mat_khau: str, vai_tro: str, ten_hien_thi: str = "") -> TaiKh
     _kiem_vai_tro(vai_tro)
     ten_hien_thi = _kiem_ten_hien_thi(ten_hien_thi)
     bam = _bam(mat_khau)  # băm ngoài khoá: argon2 chậm có chủ đích
-    with _sua() as ds:
-        if ten in ds:
+    with _sua() as s:
+        if ten in s.ds:
             raise ValueError(f"Tài khoản {ten!r} đã có.")
-        bay_gio = _bay_gio()
-        ds[ten] = {"ten": ten, "ten_hien_thi": ten_hien_thi, "vai_tro": vai_tro, "mat_khau_bam": bam,
-                   "phien_so": 0, "khoa": False, "tao_luc": bay_gio, "doi_mat_khau_luc": bay_gio}
-        return _tu_ban_ghi(ds[ten])
+        s.ds[ten] = _ban_ghi_moi(ten, ten_hien_thi, vai_tro, bam)
+        s.doi = True
+        return _tu_ban_ghi(s.ds[ten])
 
 
 def doi_mat_khau(ten: str, mat_khau: str) -> None:
     bam = _bam(mat_khau)
-    with _sua() as ds:
-        r = _ban_ghi(ds, ten)
+    with _sua() as s:
+        r = _ban_ghi(s.ds, ten)
         r["mat_khau_bam"] = bam
         r["doi_mat_khau_luc"] = _bay_gio()
-        r["phien_so"] = int(r.get("phien_so", 0)) + 1
+        r["phien_so"] += 1
+        s.doi = True
 
 
 def doi_vai_tro(ten: str, vai_tro: str) -> None:
     _kiem_vai_tro(vai_tro)
-    with _sua() as ds:
-        r = _ban_ghi(ds, ten)
+    with _sua() as s:
+        r = _ban_ghi(s.ds, ten)
         if r["vai_tro"] == vai_tro:
             return
-        if vai_tro != "quan_tri" and _la_quan_tri_cuoi_cung(ds, ten):
+        if vai_tro != "quan_tri" and _la_quan_tri_cuoi_cung(s.ds, ten):
             raise ValueError("Không hạ vai trò được: đây là tài khoản quản trị đang hoạt động cuối cùng.")
         r["vai_tro"] = vai_tro
-        r["phien_so"] = int(r.get("phien_so", 0)) + 1
+        r["phien_so"] += 1
+        s.doi = True
 
 
 def khoa(ten: str, co: bool) -> None:
     co = bool(co)
-    with _sua() as ds:
-        r = _ban_ghi(ds, ten)
-        if bool(r.get("khoa")) == co:
+    with _sua() as s:
+        r = _ban_ghi(s.ds, ten)
+        if r["khoa"] == co:
             return
-        if co and _la_quan_tri_cuoi_cung(ds, ten):
+        if co and _la_quan_tri_cuoi_cung(s.ds, ten):
             raise ValueError("Không khoá được: đây là tài khoản quản trị đang hoạt động cuối cùng.")
         r["khoa"] = co
-        r["phien_so"] = int(r.get("phien_so", 0)) + 1
+        r["phien_so"] += 1
+        s.doi = True
 
 
 # --- đăng nhập ---
 
-def _bam_gia() -> str:
-    global _bam_hang
-    if _bam_hang is None:
-        _bam_hang = _ph.hash(secrets.token_urlsafe(32))
-    return _bam_hang
+# Băm giả tính sẵn lúc import, để lần đăng nhập tên không có đầu tiên không chậm hơn các lần sau.
+_BAM_GIA = _ph.hash(secrets.token_urlsafe(32))
 
 
 def kiem_mat_khau(ten: str, mat_khau: str) -> TaiKhoan | None:
-    """Trả tài khoản nếu đúng mật khẩu và chưa bị khoá. Tên không có vẫn chạy verify để thời gian trả lời như nhau."""
+    """Trả tài khoản nếu đúng mật khẩu và chưa bị khoá. Tên không có hay mật khẩu quá dài vẫn chạy verify đúng một lần
+    (trên chuỗi rỗng nếu quá dài, để không băm chuỗi khổng lồ) cho thời gian trả lời như nhau."""
     t = lay(ten) if isinstance(ten, str) and _TEN.fullmatch(ten) else None
-    bam = t.mat_khau_bam if t else _bam_gia()
+    bam = t.mat_khau_bam if t else _BAM_GIA
+    hop_le = isinstance(mat_khau, str) and len(mat_khau) <= _MAT_KHAU_TOI_DA
     try:
-        dung = _ph.verify(bam, mat_khau if isinstance(mat_khau, str) else "")
+        dung = _ph.verify(bam, mat_khau if hop_le else "")
     except (VerificationError, InvalidHashError):
         dung = False
-    if not dung or t is None or t.khoa:
+    if not dung or not hop_le or t is None or t.khoa:
         return None
     return t
 
@@ -257,26 +299,33 @@ def tao_quan_tri_dau_tien() -> bool:
     """Tạo quản trị từ ONTO_INIT_ADMIN_USER + ONTO_INIT_ADMIN_PASSWORD_FILE, chỉ khi chưa có tài khoản nào."""
     ten = os.environ.get("ONTO_INIT_ADMIN_USER", "").strip()
     file_mk = os.environ.get("ONTO_INIT_ADMIN_PASSWORD_FILE", "").strip()
-    if not ten or not file_mk:
+    if not ten and not file_mk:
         return False
     if doc():
         return False
+    if not ten or not file_mk:
+        co, thieu = (("ONTO_INIT_ADMIN_USER", "ONTO_INIT_ADMIN_PASSWORD_FILE") if ten
+                     else ("ONTO_INIT_ADMIN_PASSWORD_FILE", "ONTO_INIT_ADMIN_USER"))
+        raise ValueError(f"Đã đặt {co} nhưng thiếu {thieu}: cần đặt cả hai để tạo quản trị đầu tiên.")
     _kiem_ten(ten)
+    # Lỗi giải mã mang theo byte của file (tức mật khẩu): đổi thành lỗi sạch, cắt hẳn ngữ cảnh.
     try:
-        mat_khau = Path(file_mk).read_text(encoding="utf-8")
-    except OSError as e:
-        raise ValueError(f"Không đọc được file mật khẩu quản trị ONTO_INIT_ADMIN_PASSWORD_FILE ({e.strerror}).") from None
+        mat_khau = Path(file_mk).read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("File mật khẩu quản trị (ONTO_INIT_ADMIN_PASSWORD_FILE) không phải văn bản UTF-8.") from None
+    except OSError:
+        raise ValueError("Không đọc được file mật khẩu quản trị (ONTO_INIT_ADMIN_PASSWORD_FILE).") from None
     if mat_khau.endswith("\r\n"):
         mat_khau = mat_khau[:-2]
     elif mat_khau.endswith("\n"):
         mat_khau = mat_khau[:-1]
     bam = _bam(mat_khau)
-    with _sua() as ds:
-        if ds:  # tiến trình khác vừa tạo tài khoản
+    del mat_khau
+    with _sua() as s:
+        if s.ds:  # tiến trình khác vừa tạo tài khoản
             return False
-        bay_gio = _bay_gio()
-        ds[ten] = {"ten": ten, "ten_hien_thi": "", "vai_tro": "quan_tri", "mat_khau_bam": bam, "phien_so": 0,
-                   "khoa": False, "tao_luc": bay_gio, "doi_mat_khau_luc": bay_gio}
+        s.ds[ten] = _ban_ghi_moi(ten, "", "quan_tri", bam)
+        s.doi = True
     return True
 
 
@@ -330,7 +379,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("Chưa có tài khoản nào.")
             for t in sorted(ds.values(), key=lambda t: t.ten):
                 print(f"{t.ten}\t{t.vai_tro}\t{'khoá' if t.khoa else 'hoạt động'}\t{t.ten_hien_thi}\t{t.tao_luc}")
-    except (ValueError, json.JSONDecodeError) as e:
+    except ValueError as e:
         print(f"Lỗi: {e}", file=sys.stderr)
         return 1
     except (KeyboardInterrupt, EOFError):
