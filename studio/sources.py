@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import json
 import re
 import unicodedata
 from pathlib import Path
@@ -57,8 +58,26 @@ def add(domain: str, name: str, data: bytes) -> dict:
 
 def remove(domain: str, name: str) -> None:
     fname = safe_name(name)
-    for p in (_dir(domain) / fname, _dir(domain) / f"{fname}.txt"):
+    for p in (_dir(domain) / fname, _dir(domain) / f"{fname}.txt", _dir(domain) / f"{fname}.meta.json"):
         p.unlink(missing_ok=True)
+
+
+def muc(domain: str, name: str) -> dict:
+    """Một mục của `listing`. Tài liệu cấu trúc (có `<name>.meta.json`) thêm các khoá meta và `cau_truc: true`."""
+    d = _dir(domain)
+    text = (d / f"{name}.txt").read_text(encoding="utf-8")
+    out = {"name": name, "chars": len(text), "lines": text.count("\n") + 1}
+    meta = d / f"{name}.meta.json"
+    if meta.exists():
+        try:
+            m = json.loads(meta.read_text(encoding="utf-8"))
+        except ValueError:
+            m = {}
+        for k in ("loai_nguon", "so_bang", "so_cot", "doc_luc", "cau_bo_qua"):
+            if isinstance(m, dict) and k in m:
+                out[k] = m[k]
+        out["cau_truc"] = True
+    return out
 
 
 def listing(domain: str) -> list[dict]:
@@ -70,8 +89,7 @@ def listing(domain: str) -> list[dict]:
         orig = txt.with_suffix("")
         if not orig.exists():
             continue
-        text = txt.read_text(encoding="utf-8")
-        out.append({"name": orig.name, "chars": len(text), "lines": text.count("\n") + 1})
+        out.append(muc(domain, orig.name))
     return out
 
 
