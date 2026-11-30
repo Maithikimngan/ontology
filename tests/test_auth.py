@@ -64,22 +64,38 @@ def _phien(ten) -> tuple[str, dict]:
 
 # --- chế độ local ---
 
-def test_local_phien():
-    c = TestClient(app, base_url="http://127.0.0.1:8030")
-    assert c.get("/api/phien").json() == {"che_do": "local", "ten": "nguoi-duyet", "ten_hien_thi": "",
-                                          "vai_tro": "quan_tri", "csrf": ""}
-    assert TestClient(app, base_url="http://evil.example.com").get("/api/phien").status_code == 403
+@pytest.fixture
+def local():
+    with TestClient(app, base_url="http://127.0.0.1:8030") as c:  # chạy cả lifespan
+        yield c
 
 
-def test_local_tai_khoan_va_dang_nhap_tu_choi():
-    c = TestClient(app, base_url="http://127.0.0.1:8030")
+def test_local_phien(local):
+    assert local.get("/api/phien").json() == {"che_do": "local", "ten": "nguoi-duyet", "ten_hien_thi": "",
+                                              "vai_tro": "quan_tri", "csrf": ""}
+    with TestClient(app, base_url="http://evil.example.com") as evil:
+        assert evil.get("/api/phien").status_code == 403
+
+
+def test_local_route_chi_cho_server_tu_choi(local):
     same = {"sec-fetch-site": "same-origin"}
-    assert c.get("/api/tai-khoan").status_code == 400
-    assert c.post("/api/dang-nhap", json={"ten": "a", "mat_khau": "b"}, headers=same).status_code == 400
+    assert local.get("/api/tai-khoan").status_code == 400
+    assert local.post("/api/dang-nhap", json={"ten": "a", "mat_khau": "b"}, headers=same).status_code == 400
+    assert local.post("/api/dang-xuat", headers=same).status_code == 400
 
 
-def test_local_ghi_ten_nguoi_duyet(monkeypatch):
-    c = TestClient(app, base_url="http://127.0.0.1:8030")
+def test_local_head(local):
+    store.create("thue", "Thuế hộ")
+    for p in ("/", "/vendor/fonts.css", "/api/domains", "/api/thue", "/api/thue/export.yaml"):
+        r = local.head(p)
+        assert r.status_code == 200 and r.content == b"", (p, r.status_code)
+    assert local.head("/vendor/khong-co.js").status_code == 404
+    with TestClient(app, base_url="http://evil.example.com") as evil:
+        assert evil.head("/api/domains").status_code == 403
+
+
+def test_local_ghi_ten_nguoi_duyet(local, monkeypatch):
+    c = local
     same = {"sec-fetch-site": "same-origin"}
     store.create("thue", "Thuế hộ")
     c.post("/api/thue/sources", files=[("files", ("a.md", "Bot không tự nộp.\n".encode()))], headers=same)
@@ -105,7 +121,8 @@ def test_moi_route_co_trong_bang_quyen():
         assert isinstance(r, Route), f"route lạ: {r!r}"
         if r.path in TAI_LIEU_API:
             continue
-        for m in r.methods - {"HEAD"}:
+        for m in r.methods:
+            m = "GET" if m == "HEAD" else m  # HEAD xét như GET
             co.add((m, r.path))
             assert (m, r.path) in auth.QUYEN, f"{m} {r.path} chưa có trong QUYEN"
     assert set(auth.QUYEN) - co <= CHUA_GOP  # bảng không giữ route đã bỏ
@@ -135,8 +152,10 @@ def _route_hien_co():
     for r in app.routes:
         if r.path in TAI_LIEU_API:
             continue
-        for m in sorted(r.methods - {"HEAD"}):
+        for m in sorted(r.methods):
             yield m, r.path
+            if m == "GET":
+                yield "HEAD", r.path  # HEAD xét quyền như GET
 
 
 def _dien(path: str) -> str:
@@ -147,7 +166,7 @@ def _dien(path: str) -> str:
 @pytest.mark.parametrize("method,path", list(_route_hien_co()))
 def test_quyen_tung_route_tung_vai_tro(server, method, path):
     """Sinh từ QUYEN: chưa đăng nhập → 401; vai trò thấp hơn mức → 403; đủ mức → không 401/403."""
-    can = auth.QUYEN[(method, path)]
+    can = auth.QUYEN[("GET" if method == "HEAD" else method, path)]
     url = _dien(path)
     tai_khoan.them("muc-tieu", MK, "xem")
     r = server.request(method, url, headers=NGOAI, json={})
@@ -158,6 +177,8 @@ def test_quyen_tung_route_tung_vai_tro(server, method, path):
     for ten, vai_tro in (("xem1", "xem"), ("duyet1", "duyet"), ("quan-tri", "quan_tri")):
         _, h = _phien(ten)
         r = server.request(method, url, headers=h, json={})
+        if method == "HEAD":
+            assert r.content == b""
         if tai_khoan.CAP[vai_tro] < tai_khoan.CAP[can]:
             assert r.status_code == 403, (ten, method, url, r.status_code)
         else:
@@ -308,6 +329,27 @@ def test_doc_api_tu_trang_khac(server):
     assert server.get("/api/domains", headers={**h, "sec-fetch-site": "cross-site"}).status_code == 403
 
 
+@pytest.mark.parametrize("sfs", ["same-site", "none", "cross-site"])
+def test_sec_fetch_site_chi_same_origin(server, sfs):
+    """Trang ở tên miền con cùng site cũng gửi kèm cookie: API và việc ghi chỉ nhận same-origin hoặc không có."""
+    _, h = _phien("quan-tri")
+    assert server.get("/api/domains", headers={**h, "sec-fetch-site": sfs}).status_code == 403
+    assert server.post("/api/domains", json={"domain": "moi"}, headers={**h, "sec-fetch-site": sfs}).status_code == 403
+    assert _dang_nhap(server, "xem1", **{"sec-fetch-site": sfs}).status_code == 403
+    assert server.get("/api/domains", headers={**h, "sec-fetch-site": "same-origin"}).status_code == 200
+    assert server.get("/dang-nhap", headers={"sec-fetch-site": sfs}).status_code == 200  # trang mở từ liên kết được
+
+
+def test_server_head(server):
+    for p in ("/api/domains", "/api/thue", "/api/phien"):
+        assert server.head(p).status_code == 401, p
+    _, h = _phien("xem1")
+    r = server.head("/api/thue", headers=h)
+    assert r.status_code == 200 and r.content == b""
+    assert server.head("/", follow_redirects=False).status_code == 303
+    assert server.head("/vendor/fonts.css").status_code == 200
+
+
 # --- đăng nhập sai ---
 
 def test_thong_bao_giong_nhau(server):
@@ -358,9 +400,54 @@ def test_chan_theo_ip_qua_proxy_tin_cay(server, monkeypatch):
 
 def test_bang_chan_toi_da_10000():
     for i in range(auth.BANG_TOI_DA + 50):
-        auth.CHAN.thu((f"u{i}", "1.1.1.1"))
+        auth.CHAN.thu((f"u{i}", f"ip{i}"))
     assert len(auth.CHAN) == auth.BANG_TOI_DA
-    assert auth.CHAN.thu((f"u{auth.BANG_TOI_DA + 49}", "1.1.1.1"))  # mục mới nhất còn giữ
+    assert auth.CHAN.thu((f"u{auth.BANG_TOI_DA + 49}", f"ip{auth.BANG_TOI_DA + 49}"))  # mục mới nhất còn giữ
+
+
+def _chan(khoa):
+    for _ in range(auth.SAI_TOI_DA):
+        assert auth.CHAN.thu(khoa)
+    assert not auth.CHAN.thu(khoa)
+
+
+def test_tran_bang_tu_mot_ip_khong_go_duoc_chan():
+    _chan(("qt", "9.9.9.9"))
+    for i in range(auth.BANG_TOI_DA + 100):
+        auth.CHAN.thu((f"gia{i}", "9.9.9.9"))
+    assert not auth.CHAN.thu(("qt", "9.9.9.9"))
+
+
+def test_tran_bang_tu_nhieu_ip_khong_go_duoc_chan():
+    _chan(("qt", "9.9.9.9"))
+    for i in range(auth.BANG_TOI_DA + 100):
+        auth.CHAN.thu((f"gia{i}", f"10.{i // 65536}.{i // 256 % 256}.{i % 256}"))
+    assert not auth.CHAN.thu(("qt", "9.9.9.9"))
+
+
+def test_bang_day_toan_muc_bi_chan_thi_tu_choi(monkeypatch):
+    monkeypatch.setattr(auth, "BANG_TOI_DA", 20)
+    for i in range(20):
+        _chan((f"u{i}", f"ip{i}"))
+    assert not auth.CHAN.thu(("moi", "ip-moi"))  # không bỏ mục đang chặn để nhận mục mới
+    assert not auth.CHAN.thu(("u0", "ip0"))
+
+
+def test_gioi_han_lan_sai_theo_ip(monkeypatch):
+    bay_gio = [time.time()]
+    monkeypatch.setattr(auth, "_gio", lambda: bay_gio[0])
+    for i in range(auth.SAI_TOI_DA_MOI_IP):
+        assert auth.CHAN.thu((f"ten{i}", "8.8.8.8"))
+    assert not auth.CHAN.thu(("ten-khac", "8.8.8.8"))
+    assert auth.CHAN.thu(("ten-khac", "8.8.4.4"))
+    bay_gio[0] += 15 * 60 + 1
+    assert auth.CHAN.thu(("ten-khac", "8.8.8.8"))
+
+
+def test_ten_co_khoang_trang_cung_mot_muc(server):
+    for ten in ("xem1", " xem1", "xem1 ", "\txem1", " xem1\n"):
+        assert _dang_nhap(server, ten, "sai-mat-khau-12345").status_code == 401
+    assert _dang_nhap(server, "xem1").status_code == 429
 
 
 # --- khởi động ---
@@ -449,6 +536,30 @@ def test_khong_tu_khoa_khong_tu_doi_vai_tro(server):
     assert server.post("/api/tai-khoan/quan-tri/khoa", json={"khoa": True}, headers=h).status_code == 400
     assert server.post("/api/tai-khoan/quan-tri/vai-tro", json={"vai_tro": "xem"}, headers=h).status_code == 400
     assert tai_khoan.lay("quan-tri").vai_tro == "quan_tri" and not tai_khoan.lay("quan-tri").khoa
+
+
+def test_quan_tri_cuoi_cung_qua_http(server, monkeypatch):
+    """A khoá được B khi còn hai quản trị. Nếu A bị khoá (tiến trình khác, giữa lúc kiểm quyền và lúc làm) thì B là
+    quản trị cuối cùng: luật của tai_khoan từ chối, qua _guard ra 400."""
+    from studio import app as app_mod
+    tai_khoan.them("qt-b", MK, "quan_tri")
+    tai_khoan.them("qt-c", MK, "quan_tri")
+    _, a = _phien("quan-tri")
+    assert server.post("/api/tai-khoan/qt-c/khoa", json={"khoa": True}, headers=a).status_code == 200
+    goc = app_mod._khong_phai_minh
+
+    def kem_khoa_a(request, ten):
+        goc(request, ten)
+        tai_khoan.khoa("quan-tri", True)
+
+    monkeypatch.setattr(app_mod, "_khong_phai_minh", kem_khoa_a)
+    for url, body in (("/api/tai-khoan/qt-b/khoa", {"khoa": True}), ("/api/tai-khoan/qt-b/vai-tro", {"vai_tro": "xem"})):
+        tai_khoan.khoa("quan-tri", False)
+        _, a = _phien("quan-tri")
+        r = server.post(url, json=body, headers=a)
+        assert r.status_code == 400 and "cuối cùng" in r.json()["detail"], r.text
+    b = tai_khoan.lay("qt-b")
+    assert b.vai_tro == "quan_tri" and not b.khoa
 
 
 def test_quan_tri_cuoi_cung(server):

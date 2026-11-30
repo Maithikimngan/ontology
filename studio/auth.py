@@ -8,6 +8,10 @@ theo vai trò trong file. Mọi yêu cầu ghi phải có `X-Onto-CSRF` lấy t�
 
 `QUYEN` là bảng quyền duy nhất: (phương thức, `route.path`) → vai trò tối thiểu (`None`: không cần đăng nhập). Route
 không có trong bảng bị từ chối. Không bao giờ ghi cookie, khoá hay mật khẩu vào log hay câu trả lời.
+
+Thêm route mới: chỉ cần thêm một dòng vào `QUYEN`, không gắn `Depends` gì. Middleware `_KiemQuyen` trong `app.py` gọi
+`nguoi_dung` theo bảng trước khi FastAPI đọc thân yêu cầu (người chưa đăng nhập không tải được tệp lên), rồi cất tài
+khoản vào `request.state.tai_khoan`; handler đọc bằng `_nguoi(request)`. HEAD được xét như GET.
 """
 from __future__ import annotations
 
@@ -30,6 +34,7 @@ COOKIE = "onto_phien"
 HEADER_CSRF = "x-onto-csrf"
 THOI_HAN = 12 * 3600  # giây
 SAI_TOI_DA = 5
+SAI_TOI_DA_MOI_IP = 50  # mọi tên cộng lại, trong CUA_SO: một IP không đổi tên liên tục để thử hay để làm tràn bảng
 CUA_SO = 15 * 60  # giây: đếm lần sai trong cửa sổ này, và chặn trong chừng ấy
 BANG_TOI_DA = 10_000
 THONG_BAO_SAI = "Tên hoặc mật khẩu không đúng."
@@ -233,8 +238,10 @@ def kiem_local(request: Request, ghi: bool) -> None:
 
 
 def _kiem_nguon_server(request: Request, ghi: bool) -> None:
-    # Trang (/, /dang-nhap, /vendor) mở được từ liên kết ở nơi khác; API và mọi việc ghi thì không.
-    if (ghi or request.url.path.startswith("/api/")) and request.headers.get("sec-fetch-site") == "cross-site":
+    # Trang (/, /dang-nhap, /vendor) mở được từ liên kết ở nơi khác. API và mọi việc ghi chỉ nhận same-origin hoặc
+    # không có Sec-Fetch-Site (công cụ dòng lệnh): trang ở tên miền con cùng site (same-site) cũng được gửi kèm cookie.
+    if ((ghi or request.url.path.startswith("/api/"))
+            and request.headers.get("sec-fetch-site") not in (None, "same-origin")):
         raise HTTPException(403, "Trang khác không được gọi vào.")
     if ghi:
         origin = request.headers.get("origin")
@@ -286,49 +293,91 @@ def ip_cua(request: Request) -> str:
 
 
 class _ChanDangNhap:
-    """Đếm lần đăng nhập theo cặp (tên, IP) trong bộ nhớ. `thu` ghi trước một lần sai rồi mới cho kiểm mật khẩu, để
-    các yêu cầu song song cũng không vượt quá SAI_TOI_DA; đúng mật khẩu thì `xoa` cả mục."""
+    """Đếm lần đăng nhập trong bộ nhớ theo cặp (tên, IP), và tổng theo IP.
+
+    `thu` ghi trước một lần sai rồi mới cho kiểm mật khẩu, để các yêu cầu song song cũng không vượt giới hạn; đúng mật
+    khẩu thì `xoa` mục của cặp và trả lại lần đã tính cho IP. Mỗi bảng tối đa BANG_TOI_DA mục; đầy thì bỏ mục hết hạn,
+    rồi mục cũ nhất không đang bị chặn; mọi mục đều đang bị chặn thì từ chối lần thử mới, không bao giờ bỏ mục đang chặn
+    (không thì làm tràn bảng là gỡ được chặn)."""
 
     def __init__(self) -> None:
-        self._bang: OrderedDict[tuple[str, str], dict] = OrderedDict()
+        self._cap: OrderedDict[tuple[str, str], dict] = OrderedDict()  # (tên, IP) → {"lan": [...], "chan_den": t}
+        self._ip: OrderedDict[str, list[float]] = OrderedDict()  # IP → các lần sai trong cửa sổ
         self._khoa = threading.Lock()
 
     def __len__(self) -> int:
-        return len(self._bang)
+        return len(self._cap)
 
-    def _don(self, bay_gio: float) -> None:
-        for k in [k for k, e in self._bang.items()
-                  if e["chan_den"] <= bay_gio and all(bay_gio - t >= CUA_SO for t in e["lan"])]:
-            del self._bang[k]
+    @staticmethod
+    def _cap_bi_chan(e: dict, bay_gio: float) -> bool:
+        return e["chan_den"] > bay_gio
+
+    @staticmethod
+    def _ip_bi_chan(lan: list[float], bay_gio: float) -> bool:
+        return sum(1 for t in lan if bay_gio - t < CUA_SO) >= SAI_TOI_DA_MOI_IP
+
+    @staticmethod
+    def _cho_cho(bang: OrderedDict, bi_chan, het_han, bay_gio: float) -> bool:
+        """Dọn chỗ cho một mục mới; False nếu mọi mục đều đang bị chặn."""
+        if len(bang) < BANG_TOI_DA:
+            return True
+        for k in [k for k, v in bang.items() if het_han(v, bay_gio)]:
+            del bang[k]
+        while len(bang) >= BANG_TOI_DA:
+            cu = next((k for k, v in bang.items() if not bi_chan(v, bay_gio)), None)
+            if cu is None:
+                return False
+            del bang[cu]
+        return True
+
+    @staticmethod
+    def _cap_het_han(e: dict, bay_gio: float) -> bool:
+        return e["chan_den"] <= bay_gio and all(bay_gio - t >= CUA_SO for t in e["lan"])
+
+    @staticmethod
+    def _ip_het_han(lan: list[float], bay_gio: float) -> bool:
+        return all(bay_gio - t >= CUA_SO for t in lan)
 
     def thu(self, khoa: tuple[str, str]) -> bool:
-        """False nếu cặp đang bị chặn; True thì đã tính trước một lần sai."""
+        """False nếu cặp hay IP đang bị chặn (hoặc bảng đầy mục đang chặn); True thì đã tính trước một lần sai."""
+        ten, ip = khoa
         with self._khoa:
             bay_gio = _gio()
-            e = self._bang.get(khoa)
-            if e is not None and e["chan_den"] > bay_gio:
+            e = self._cap.get(khoa)
+            if e is not None and self._cap_bi_chan(e, bay_gio):
+                return False
+            lan_ip = self._ip.get(ip)
+            if lan_ip is not None and self._ip_bi_chan(lan_ip, bay_gio):
+                return False
+            if e is None and not self._cho_cho(self._cap, self._cap_bi_chan, self._cap_het_han, bay_gio):
+                return False
+            if lan_ip is None and not self._cho_cho(self._ip, self._ip_bi_chan, self._ip_het_han, bay_gio):
                 return False
             if e is None:
-                if len(self._bang) >= BANG_TOI_DA:
-                    self._don(bay_gio)
-                    while len(self._bang) >= BANG_TOI_DA:
-                        self._bang.popitem(last=False)  # bỏ mục cũ nhất
-                e = self._bang[khoa] = {"lan": [], "chan_den": 0.0}
+                e = self._cap[khoa] = {"lan": [], "chan_den": 0.0}
             else:
-                self._bang.move_to_end(khoa)
+                self._cap.move_to_end(khoa)
             e["lan"] = [t for t in e["lan"] if bay_gio - t < CUA_SO] + [bay_gio]
             if len(e["lan"]) >= SAI_TOI_DA:
                 e["chan_den"] = bay_gio + CUA_SO
                 e["lan"] = []
+            lan_ip = [t for t in (lan_ip or []) if bay_gio - t < CUA_SO] + [bay_gio]
+            self._ip[ip] = lan_ip
+            self._ip.move_to_end(ip)
             return True
 
     def xoa(self, khoa: tuple[str, str]) -> None:
+        """Đăng nhập đúng: bỏ mục của cặp, trả lại lần đã tính trước cho IP."""
         with self._khoa:
-            self._bang.pop(khoa, None)
+            self._cap.pop(khoa, None)
+            lan = self._ip.get(khoa[1])
+            if lan:
+                lan.pop()
 
     def xoa_het(self) -> None:
         with self._khoa:
-            self._bang.clear()
+            self._cap.clear()
+            self._ip.clear()
 
 
 CHAN = _ChanDangNhap()

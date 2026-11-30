@@ -69,12 +69,23 @@ class _KiemQuyen:
 
     async def __call__(self, scope, receive, send) -> None:
         if scope["type"] == "http":
+            if scope["method"] == "HEAD":  # route chỉ khai GET: tìm route, xét quyền, chạy như GET, bỏ thân
+                scope = dict(scope, method="GET")
+                send = _bo_than(send)
             try:
                 await run_in_threadpool(_kiem_quyen, Request(scope))
             except HTTPException as exc:
                 await JSONResponse({"detail": exc.detail}, exc.status_code, headers=exc.headers)(scope, receive, send)
                 return
         await self.inner(scope, receive, send)
+
+
+def _bo_than(send):
+    async def gui(message) -> None:
+        if message["type"] == "http.response.body":
+            message = dict(message, body=b"")
+        await send(message)
+    return gui
 
 
 app.add_middleware(_KiemQuyen)
@@ -132,11 +143,12 @@ class DangNhap(BaseModel):
 @app.post("/api/dang-nhap")
 def dang_nhap(request: Request, body: DangNhap, response: Response) -> dict:
     _chi_server()
-    cap = (body.ten[:64], auth.ip_cua(request))
+    ten = body.ten.strip()  # " qt" và "qt" là một tài khoản, cũng là một mục đếm lần sai
+    cap = (ten[:64], auth.ip_cua(request))
     if not auth.CHAN.thu(cap):
         raise HTTPException(429, "Đăng nhập sai quá nhiều lần. Thử lại sau 15 phút.")
     try:
-        tk = tai_khoan.kiem_mat_khau(body.ten, body.mat_khau)
+        tk = tai_khoan.kiem_mat_khau(ten, body.mat_khau)
     except ValueError:
         raise HTTPException(503, "Không đọc được dữ liệu tài khoản. Báo quản trị kiểm tra server.") from None
     if tk is None:
@@ -148,6 +160,7 @@ def dang_nhap(request: Request, body: DangNhap, response: Response) -> dict:
 
 @app.post("/api/dang-xuat")
 def dang_xuat(response: Response) -> dict:
+    _chi_server()
     auth.xoa_cookie(response)
     return {"ok": True}
 
