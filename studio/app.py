@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from . import jobs, sources, store
+from . import jobs, mcp_log, query, sources, store
 
 app = FastAPI(title="Ontology Studio")
 _LOCAL = ("127.0.0.1", "localhost", "[::1]")
@@ -66,10 +66,12 @@ def new_domain(request: Request, body: NewDomain) -> dict:
 def board(request: Request, domain: str) -> dict[str, Any]:
     _local(request)
     doc = _guard(store.load, domain)
+    versions = store.versions(domain)
+    mcp_misses = mcp_log.cau_truot(domain, lambda k: query.con_truot(domain, k)) if versions else []
     return {"domain": domain, "title": doc.get("title", domain), "items": doc["items"],
             "summary": store.summary(domain, doc), "sources": sources.listing(domain),
-            "versions": store.versions(domain), "job": jobs.status(domain),
-            "approved_yaml": store.export_yaml(domain, doc)}
+            "versions": versions, "job": jobs.status(domain),
+            "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses}
 
 
 @app.post("/api/{domain}/sources")

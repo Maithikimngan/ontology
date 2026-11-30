@@ -483,6 +483,15 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       d = `<div class="diff">${col("plus", "Thêm", diffOut.added, line)}${col("minus", "Bớt", diffOut.removed, line)}${col("pencil", "Đổi chữ", diffOut.changed, ch)}</div>`;
     }
     const pending = data.summary.de_xuat;
+    const misses = data.mcp_misses || [];
+    const missesHtml = misses.length
+      ? `<p class="t-faint" style="margin-top:4px">Từ khoá agent tìm trong 30 ngày qua nhưng chưa có trong bản đã chốt mới nhất.</p>
+         <ul class="list" style="margin-top:10px">${misses.map((m) => `<li>
+           ${icon("search")}
+           <span class="grow" title="${esc(m.tu_khoa)}">${esc(m.tu_khoa)}</span>
+           <span class="pill">${esc(m.so_lan)} lần</span>
+           <span class="t-caption" title="${esc(new Date(m.lan_cuoi).toLocaleString("vi-VN"))}">${esc(new Date(m.lan_cuoi).toLocaleDateString("vi-VN"))}</span></li>`).join("")}</ul>`
+      : `<div class="empty"><div class="ring">${icon("search")}</div><div class="e-title">Chưa có agent nào hỏi trượt.</div><div class="t-caption">Các từ khoá agent tìm không thấy trong 30 ngày qua sẽ hiện ở đây.</div></div>`;
     return `<h1 class="t-title">Chốt bản cho agent dùng?</h1>
       <p class="t-lead">Chốt phiên bản khi đã duyệt xong một đợt. Agent nên đọc bản đã chốt, không đọc bản đang sửa.</p>
       <div class="layout"><div class="stack">
@@ -509,6 +518,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
               <span class="t-dim" style="font-size:var(--fs-small)">So</span>${sel("da", false)}<span class="t-dim" style="font-size:var(--fs-small)">với</span>${sel("db", true)}
               <button class="btn btn-secondary" data-diff ${busy ? "disabled" : ""}>${icon("git-compare")}Xem khác nhau</button></div>${d}`
             : `<div class="empty"><div class="ring">${icon("archive")}</div><div class="e-title">Chưa chốt bản nào</div><div class="t-caption">Bản đầu tiên sẽ hiện ở đây kèm nút tải YAML.</div></div>`}
+        </div>
+        <div class="card">
+          <h2 class="t-section">Câu agent hỏi mà chưa có</h2>
+          ${missesHtml}
         </div>
         <div class="card"><details><summary>Xem YAML hiện tại (chỉ mục đã duyệt)</summary><pre class="code">${esc(data.approved_yaml)}</pre></details></div>
       </div>${panelHtml()}</div>`;
