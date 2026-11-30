@@ -58,6 +58,59 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 
 Tài liệu gửi tới nhà cung cấp model đã chọn để đề xuất. Đừng đưa vào đây dữ liệu cá nhân của khách (CCCD, doanh thu thật).
 
+## Đọc cấu trúc dữ liệu
+
+Khi tri thức nghiệp vụ nằm trong database (ví dụ hệ thống VB6 cũ), tab Tài liệu có khu **Cấu trúc dữ liệu**. Máy chỉ
+giữ tên bảng, tên cột, kiểu, cờ khoá và chú thích (tối đa 150 ký tự); không dòng dữ liệu nào của khách được đọc, lưu
+hay gửi tới model.
+
+- **Từ tệp:** `.sql` (chỉ hiểu `CREATE TABLE`, khoá ngoại, `COMMENT ON`; tối đa 5 MB; câu khác như `INSERT` chỉ được
+  đếm theo loại), `.csv` (chỉ đọc dòng tiêu đề), `.json` (một bản ghi mẫu, tối đa 256 KB). Tệp gốc không được lưu.
+- **Từ database đang chạy**, qua một máy chủ MCP database (người quản trị bấm "Đọc cấu trúc").
+
+Sau khi đọc, chọn bảng cần đưa vào bộ (từ 50 bảng trở xuống thì chọn sẵn hết; nhiều hơn thì bắt buộc chọn), bấm
+**Lưu vào bộ**, rồi bấm **Đề xuất ontology** như với tài liệu. Kết quả đọc chưa lưu chỉ giữ trong bộ nhớ 10 phút. Đọc lại
+cùng tên thì thay văn bản cấu trúc cũ; mục đã duyệt không bị đụng.
+
+### Đọc cấu trúc database
+
+Kết nối chỉ khai trên server, trong tệp `ONTO_DB_SOURCES` (mặc định `<ONTO_DATA>/nguon-du-lieu.json`). Giao diện web
+không nhận lệnh, đường dẫn chương trình hay câu SQL; nó chỉ liệt kê tên kết nối.
+
+```json
+{
+  "kho-ban-le": {
+    "loai": "sqlserver",
+    "lenh": ["npx", "-y", "<gói máy chủ MCP database>"],
+    "bien_moi_truong": ["DB_URL"],
+    "cong_cu": "execute_sql",
+    "tham_so_sql": "sql"
+  }
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| tên kết nối | chữ thường không dấu, số, gạch ngang (tối đa 41 ký tự) |
+| `loai` | `sqlserver`, `postgres`, `mysql` hoặc `sqlite` (SQLite ≥ 3.16) |
+| `lenh` | lệnh khởi chạy máy chủ MCP (kiểu stdio) |
+| `cong_cu`, `tham_so_sql` | tên công cụ chạy SQL của máy chủ MCP, và tên tham số nhận câu SQL |
+| `bien_moi_truong` | **tên** các biến môi trường của server chuyển cho máy chủ MCP (chuỗi kết nối, mật khẩu); giá trị không bao giờ nằm trong tệp này |
+
+- Studio chỉ gửi hai câu `SELECT` cố định trong mã nguồn, đọc bảng hệ thống (`INFORMATION_SCHEMA`, `sys.extended_properties`,
+  `pg_description`, `sqlite_master`/`pragma_*`): một câu lấy cột, một câu lấy khoá ngoại. Không câu nào đọc bảng dữ liệu.
+- Máy chủ MCP con chỉ nhận các biến môi trường trong danh sách trắng `PATH`, `HOME`, `USER`, `LANG`, `TMPDIR`,
+  `NODE_EXTRA_CA_CERTS`, cộng các biến trong `bien_moi_truong` của chính kết nối đó. Khoá model (`ANTHROPIC_*`,
+  `DEEPSEEK_*`), biến `ONTO_*` và biến của kết nối khác không bao giờ được chuyển (khai chúng trong `bien_moi_truong`
+  thì kết nối bị từ chối).
+- **Dùng tài khoản database chỉ có quyền đọc metadata**, ví dụ SQL Server `VIEW DEFINITION` không kèm `SELECT` trên
+  bảng dữ liệu; PostgreSQL một role không có quyền `SELECT` trên bảng nghiệp vụ. Bật chế độ chỉ đọc của máy chủ MCP
+  nếu có.
+- Máy chủ MCP phải trả kết quả dạng JSON (mảng đối tượng, `{"rows": ...}` hay `{"columns", "rows"}`), CSV hoặc bảng
+  Markdown có dòng tiêu đề; dạng khác bị từ chối cả, không dùng một phần. Quá 60 giây thì dừng và báo lỗi.
+- Máy chủ MCP đã thử: máy chủ giả trong `tests/may_chu_db_gia.py` trên một database SQLite mẫu. Chưa thử với máy
+  chủ MCP database bên ngoài; thử xong hãy ghi thêm vào đây.
+
 ## Cho agent đọc ontology
 
 Đăng ký máy chủ MCP (kiểu stdio, lệnh `onto-mcp`) với Claude Code:

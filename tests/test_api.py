@@ -126,3 +126,243 @@ def test_board_khi_provider_sai(c, monkeypatch):
     r = c.get("/api/ms")
     assert r.status_code == 200
     assert r.json()["model"]["loi"] != ""
+
+
+# ---------- cấu trúc dữ liệu (file, database qua MCP) ----------
+
+import os  # noqa: E402
+import sqlite3  # noqa: E402
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from studio import app as app_mod, cau_truc, db_mcp, sources  # noqa: E402
+
+SDT = "0912345678"
+MAY_CHU_GIA = str(Path(__file__).with_name("may_chu_db_gia.py").resolve())
+
+
+def _nguon(tmp_path, ten="kho-mau", **kw) -> Path:
+    """Khai một kết nối tới máy chủ MCP giả đọc một database SQLite mẫu (3 bảng, có khoá ngoại)."""
+    db = tmp_path / "mau.sqlite"
+    if not db.exists():
+        con = sqlite3.connect(db)
+        con.executescript(
+            "CREATE TABLE khach_hang (ma_kh INTEGER PRIMARY KEY, ten TEXT NOT NULL, sdt TEXT);"
+            "CREATE TABLE hoa_don (ma_hd INTEGER PRIMARY KEY, ma_kh INTEGER NOT NULL REFERENCES khach_hang(ma_kh));"
+            "CREATE TABLE dong_hd (ma_hd INTEGER REFERENCES hoa_don(ma_hd), so_luong INTEGER);"
+            f"INSERT INTO khach_hang VALUES (1, 'An', '{SDT}');")
+        con.commit()
+        con.close()
+    cfg = {"loai": "sqlite", "lenh": [sys.executable, MAY_CHU_GIA], "cong_cu": "execute_sql", "tham_so_sql": "sql",
+           "bien_moi_truong": ["GIA_SQLITE", "GIA_LOG"]}
+    cfg.update(kw)
+    p = Path(os.environ["ONTO_DB_SOURCES"])
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({ten: cfg}), encoding="utf-8")
+    return db
+
+
+@pytest.fixture
+def dem_doc(monkeypatch):
+    """Thay db_mcp.doc bằng bộ đếm: không tiến trình con nào được tạo nếu số lần gọi là 0."""
+    goi = []
+
+    def gia(ten, **kw):
+        goi.append(ten)
+        return cau_truc.CauTruc([cau_truc.Bang("b", [cau_truc.Cot("c", "int", False, True)])], [], "sqlite")
+    monkeypatch.setattr(db_mcp, "doc", gia)
+    return goi
+
+
+class _Dem:
+    """Bọc luồng tệp, đếm số byte đã đọc."""
+
+    def __init__(self, f):
+        self.f, self.da_doc = f, 0
+
+    def read(self, n=-1):
+        b = self.f.read(n)
+        self.da_doc += len(b)
+        return b
+
+    def readline(self, n=-1):
+        b = self.f.readline(n)
+        self.da_doc += len(b)
+        return b
+
+
+def test_cau_truc_file_csv_roi_luu(c, data):
+    store.create("kho", "Kho")
+    csv_ = f"ma_kh,ten,sdt\n1,An,{SDT}\n".encode()
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("khach hang.csv", csv_)}, headers=SAME)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["bang"] == [{"ten": "khach hang", "so_cot": 3}] and j["ma"] and j["cau_bo_qua"] == {}
+    assert SDT not in r.text
+    assert not any(sources.listing("kho"))  # chưa lưu
+    r = c.post("/api/kho/cau-truc/luu", json={"ma": j["ma"], "chon": []}, headers=SAME)
+    assert r.status_code == 200, r.text
+    ds = sources.listing("kho")
+    assert len(ds) == 1 and ds[0]["cau_truc"] and ds[0]["so_bang"] == 1 and ds[0]["so_cot"] == 3
+    for f in data.rglob("*"):
+        if f.is_file():
+            assert SDT.encode() not in f.read_bytes()
+    # mã đã dùng không dùng lại được
+    assert c.post("/api/kho/cau-truc/luu", json={"ma": j["ma"]}, headers=SAME).status_code == 400
+
+
+def test_cau_truc_file_sql_va_json(c):
+    store.create("kho", "Kho")
+    sql = (b"CREATE TABLE kh (ma INT PRIMARY KEY, ten NVARCHAR(50));\n"
+           b"CREATE TABLE hd (ma INT PRIMARY KEY, ma_kh INT REFERENCES kh(ma));\n"
+           b"INSERT INTO kh VALUES (1, '0912345678');\n")
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("ban.sql", sql)}, headers=SAME)
+    assert r.status_code == 200, r.text
+    assert r.json()["cau_bo_qua"] == {"INSERT": 1} and SDT not in r.text
+    assert [b["ten"] for b in r.json()["bang"]] == ["kh", "hd"]
+    js = json.dumps([{"ma": 1, "sdt": SDT, "dia_chi": {"tinh": "HN"}}]).encode()
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("kh.json", js)}, headers=SAME)
+    assert r.status_code == 200 and r.json()["bang"] == [{"ten": "kh", "so_cot": 3}] and SDT not in r.text
+    assert c.post("/api/kho/cau-truc/file", files={"file": ("a.exe", b"x")}, headers=SAME).status_code == 400
+    assert c.post("/api/kho/cau-truc/file", files={"file": ("a.json", b"x" * (300 * 1024))},
+                  headers=SAME).status_code == 400
+
+
+def test_cau_truc_sql_lon_khong_doc_qua_gioi_han(c, monkeypatch):
+    store.create("kho", "Kho")
+    nhan = []
+    goc = cau_truc.doc_sql
+    monkeypatch.setattr(cau_truc, "doc_sql", lambda ten, b: (nhan.append(len(b)), goc(ten, b))[1])
+    lon = b"-- " + b"x" * (50 * 1024 * 1024)
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("lon.sql", lon)}, headers=SAME)
+    assert r.status_code == 400
+    assert nhan == [5 * 1024 * 1024 + 1]
+
+
+def test_cau_truc_csv_lon_khong_doc_het(c, monkeypatch):
+    store.create("kho", "Kho")
+    dem = []
+    goc = cau_truc.doc_csv
+
+    def boc(ten, luong):
+        d = _Dem(luong)
+        dem.append(d)
+        return goc(ten, d)
+    monkeypatch.setattr(cau_truc, "doc_csv", boc)
+    lon = b"ma,ten\n" + (b"1," + SDT.encode() + b"\n") * (50 * 1024 * 1024 // 13)
+    r = c.post("/api/kho/cau-truc/file", files={"file": ("lon.csv", lon)}, headers=SAME)
+    assert r.status_code == 200, r.text
+    assert len(dem) == 1 and dem[0].da_doc <= 65536
+
+
+def test_cau_truc_bo_khong_co_hoac_ten_xau(c, dem_doc, tmp_path):
+    _nguon(tmp_path)
+    for bo in ("khong-co", "Xau;x", "a%2F..%2Fb"):
+        assert c.post(f"/api/{bo}/cau-truc/ket-noi/kho-mau", headers=SAME).status_code in (400, 404)
+        assert c.post(f"/api/{bo}/cau-truc/file", files={"file": ("a.csv", b"a,b\n")}, headers=SAME).status_code in (400, 404)
+        assert c.post(f"/api/{bo}/cau-truc/luu", json={"ma": "x"}, headers=SAME).status_code in (400, 404)
+    assert dem_doc == []
+    assert c.post("/api/khong-co/cau-truc/ket-noi/kho-mau", headers=SAME).status_code == 400
+
+
+def test_cau_truc_ten_ket_noi_xau_khong_khoi_chay(c, monkeypatch, tmp_path):
+    store.create("kho", "Kho")
+    _nguon(tmp_path)
+    chay = []
+    monkeypatch.setattr(db_mcp, "stdio_client", lambda *a, **k: chay.append(1))
+    for ten in ("khong-co", "a;b", "..%2Fx", "KHO"):
+        r = c.post(f"/api/kho/cau-truc/ket-noi/{ten}", headers=SAME)
+        assert r.status_code in (400, 404), (ten, r.status_code)
+    assert c.post("/api/kho/cau-truc/ket-noi/khong-co", headers=SAME).status_code == 400
+    assert chay == []
+
+
+def test_cau_truc_ma_cua_bo_khac(c, dem_doc):
+    store.create("bo-a", "A")
+    store.create("bo-b", "B")
+    ma = c.post("/api/bo-a/cau-truc/ket-noi/kho", headers=SAME).json()["ma"]
+    assert c.post("/api/bo-b/cau-truc/luu", json={"ma": ma}, headers=SAME).status_code == 400
+    assert c.post("/api/bo-a/cau-truc/luu", json={"ma": "khong-co"}, headers=SAME).status_code == 400
+    assert c.post("/api/bo-a/cau-truc/luu", json={"ma": ma}, headers=SAME).status_code == 200
+    assert sources.listing("bo-b") == []
+
+
+def test_cau_truc_ma_het_han(c, dem_doc, monkeypatch):
+    store.create("kho", "Kho")
+    gio = [1000.0]
+    monkeypatch.setattr(app_mod, "_gio", lambda: gio[0])
+    ma = c.post("/api/kho/cau-truc/ket-noi/kho", headers=SAME).json()["ma"]
+    gio[0] += 601
+    assert c.post("/api/kho/cau-truc/luu", json={"ma": ma}, headers=SAME).status_code == 400
+
+
+def test_cau_truc_phien_toi_da(c, dem_doc):
+    store.create("kho", "Kho")
+    ma = [c.post("/api/kho/cau-truc/ket-noi/kho", headers=SAME).json()["ma"] for _ in range(51)]
+    assert len(app_mod._PHIEN_CT) <= 50
+    assert c.post("/api/kho/cau-truc/luu", json={"ma": ma[0]}, headers=SAME).status_code == 400
+    assert c.post("/api/kho/cau-truc/luu", json={"ma": ma[-1]}, headers=SAME).status_code == 200
+
+
+def test_cau_truc_tren_50_bang_phai_chon(c, monkeypatch):
+    store.create("kho", "Kho")
+    nhieu = cau_truc.CauTruc([cau_truc.Bang(f"b{i}", [cau_truc.Cot("id", "int", False, True)]) for i in range(60)],
+                             [], "sqlite")
+    monkeypatch.setattr(db_mcp, "doc", lambda ten, **kw: nhieu)
+    ma = c.post("/api/kho/cau-truc/ket-noi/kho", headers=SAME).json()["ma"]
+    r = c.post("/api/kho/cau-truc/luu", json={"ma": ma, "chon": []}, headers=SAME)
+    assert r.status_code == 400 and r.json()["detail"] == "Chọn bảng trước khi lưu."
+    r = c.post("/api/kho/cau-truc/luu", json={"ma": ma, "chon": ["b1", "b2"]}, headers=SAME)
+    assert r.status_code == 200 and r.json()["so_bang"] == 2
+
+
+def test_cau_truc_ket_noi_that_qua_may_chu_gia(c, tmp_path, monkeypatch, data):
+    store.create("kho", "Kho")
+    db = _nguon(tmp_path)
+    log = tmp_path / "sql.log"
+    monkeypatch.setenv("GIA_SQLITE", str(db))
+    monkeypatch.setenv("GIA_LOG", str(log))
+    ds = c.get("/api/cau-truc/ket-noi").json()
+    assert ds == {"ket_noi": [{"ten": "kho-mau", "loai": "sqlite"}], "loi": []}
+    assert "lenh" not in json.dumps(ds) and MAY_CHU_GIA not in json.dumps(ds)
+    # trường lạ (lệnh, SQL) bị bỏ qua, không có tác dụng
+    r = c.post("/api/kho/cau-truc/ket-noi/kho-mau?sql=DROP%20TABLE%20x&command=rm",
+               json={"lenh": ["rm", "-rf", "/"], "sql": "DROP TABLE khach_hang", "command": "x"}, headers=SAME)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert {b["ten"] for b in j["bang"]} == {"khach_hang", "hoa_don", "dong_hd"} and SDT not in r.text
+    gui = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+    assert gui == list(db_mcp.SQL["sqlite"])
+    r = c.post("/api/kho/cau-truc/luu", json={"ma": j["ma"], "chon": ["khach_hang", "hoa_don"],
+                                              "lenh": ["x"], "sql": "DROP"}, headers=SAME)
+    assert r.status_code == 200, r.text
+    ten = r.json()["name"]
+    van = sources.text_of("kho", ten)
+    assert "KHOÁ NGOẠI hoa_don.ma_kh -> khach_hang.ma_kh" in van and "dong_hd" not in van
+    assert c.get("/api/kho").json()["sources"][0]["cau_truc"] is True
+    for f in data.rglob("*"):
+        if f.is_file():
+            assert SDT.encode() not in f.read_bytes()
+
+
+def test_cau_truc_loi_may_chu_la_502(c, monkeypatch):
+    store.create("kho", "Kho")
+
+    def loi(ten, **kw):
+        raise RuntimeError("Quá thời gian (60 giây) khi đọc cấu trúc từ kết nối kho.")
+    monkeypatch.setattr(db_mcp, "doc", loi)
+    r = c.post("/api/kho/cau-truc/ket-noi/kho", headers=SAME)
+    assert r.status_code == 502 and r.json()["detail"].startswith("Quá thời gian")
+
+
+def test_khong_route_nao_nhan_lenh_hay_sql():
+    from fastapi.routing import APIRoute
+    cam = {"lenh", "sql", "command", "cmd"}
+    for r in app.routes:
+        if not isinstance(r, APIRoute):
+            continue
+        ten = {p.name for p in r.dependant.query_params + r.dependant.path_params + r.dependant.body_params}
+        for p in r.dependant.body_params:
+            ann = getattr(p.field_info, "annotation", None) or getattr(p, "type_", None)
+            ten |= set(getattr(ann, "model_fields", {}) or {})
+        assert not ten & cam, (r.path, ten & cam)

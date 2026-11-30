@@ -250,6 +250,16 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 .acc-pw .field { flex:1; min-width:220px; }
 .notice { border:1px solid color-mix(in srgb, var(--success) 55%, transparent); background:color-mix(in srgb, var(--success) 8%, transparent); }
 
+/* ===== Cấu trúc dữ liệu ===== */
+.ct-conn > li { gap:12px; }
+.ct-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.ct-tools .field { flex:1; min-width:200px; }
+.ct-list { max-height:340px; overflow:auto; margin-top:10px; border:1px solid var(--separator); border-radius:var(--r); padding:0 12px; }
+.ct-list > li { padding:8px 0; }
+.ct-list label { display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer; font-size:var(--fs-small); }
+.ct-list input { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
+.ct-meta { display:block; font-size:var(--fs-caption); color:var(--text-faint); }
+
 .only-sm { display:none; }
 
 /* ===== Hẹp ===== */
@@ -308,6 +318,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
   let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
+  // Cấu trúc dữ liệu vừa đọc (chưa lưu): nằm ngoài docsHtml() để poll và ô tìm không làm mất ô đã chọn.
+  const CT_CHON_SAN = 50;
+  let cauTruc = { ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "" };
+  const ctMoi = () => ({ ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "" });
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const icon = (n, cls) => `<i data-lucide="${n}"${cls ? ` class="${cls}"` : ""}></i>`;
@@ -367,6 +381,24 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     } catch (e) { flash = e.message; }
     if (fromPoll && (typing() || view === "accounts")) { tick(); return; }   // đừng xóa chữ người đang gõ
     render();
+    if (data && view === "docs") loadKetNoi();
+  }
+
+  async function loadKetNoi() {
+    if (cauTruc.ketNoi !== null || cauTruc.dangNap || !canDuyet()) return;
+    cauTruc.dangNap = true;
+    try {
+      const r = await api("api/cau-truc/ket-noi");
+      cauTruc.ketNoi = r.ket_noi || []; cauTruc.loi = r.loi || [];
+    } catch (e) { cauTruc.ketNoi = []; cauTruc.loi = [e.message]; }
+    cauTruc.dangNap = false;
+    if (view === "docs" && !typing()) render();
+  }
+
+  function ctNhan(r) {
+    cauTruc.ma = r.ma; cauTruc.ten = r.ten; cauTruc.bang = r.bang || []; cauTruc.boQua = r.cau_bo_qua || {};
+    cauTruc.loc = ""; cauTruc.xong = "";
+    cauTruc.chon = new Set(cauTruc.bang.length <= CT_CHON_SAN ? cauTruc.bang.map((b) => b.ten) : []);
   }
 
   async function loadAccounts() {
@@ -502,8 +534,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const running = data.job.state === "dang_chay";
     const editable = canDuyet();
     const files = data.sources.length
-      ? `<ul class="list" style="margin-top:${editable ? "16px" : "0"}">${data.sources.map((s) => `<li>${icon("file-text")}<span class="grow mono" style="font-size:var(--fs-small)" title="${esc(s.name)}">${esc(s.name)}</span>
-          <span class="t-caption">${s.lines} dòng</span>
+      ? `<ul class="list" style="margin-top:${editable ? "16px" : "0"}">${data.sources.map((s) => `<li>${icon(s.cau_truc ? "database" : "file-text")}${s.cau_truc
+            ? `<span class="grow"><span class="mono" style="font-size:var(--fs-small)" title="${esc(s.name)}">${esc(s.name)}</span>${ctMetaHtml(s)}</span>`
+            : `<span class="grow mono" style="font-size:var(--fs-small)" title="${esc(s.name)}">${esc(s.name)}</span>
+          <span class="t-caption">${s.lines} dòng</span>`}
           ${editable ? `<button class="btn btn-ghost btn-icon" data-del="${esc(s.name)}" aria-label="Gỡ ${esc(s.name)}" title="Gỡ tệp này" ${busy || running ? "disabled" : ""}>${icon("trash-2")}</button>` : ""}</li>`).join("")}</ul>`
       : `<div class="empty"><div class="ring">${icon("files")}</div><div class="e-title">Chưa có tài liệu</div><div class="t-caption">${editable ? "Tệp bạn tải lên sẽ hiện ở đây." : "Bộ này chưa có tài liệu nào."}</div></div>`;
     const dropHtml = editable ? `<label class="drop" id="drop">
@@ -530,7 +564,86 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
           })()}
           ${proposeHtml}
         </div>
+        ${editable ? cauTrucHtml(running) : ""}
       </div>${panelHtml()}</div>`;
+  }
+
+  /* ---------- cấu trúc dữ liệu ---------- */
+  function boQuaText(m) {
+    const e = Object.entries(m || {});
+    return e.length ? "Đã bỏ qua: " + e.map(([k, n]) => `${n} ${k}`).join(", ") : "";
+  }
+  function ctMetaHtml(s) {
+    const t = s.doc_luc ? new Date(s.doc_luc) : null;
+    const luc = t && !isNaN(t) ? t.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
+    const bq = boQuaText(s.cau_bo_qua);
+    return `<span class="ct-meta">${esc(s.so_bang ?? "?")} bảng · ${esc(s.so_cot ?? "?")} cột${luc ? ` · đọc lúc ${esc(luc)}` : ""}</span>${bq ? `<span class="ct-meta">${esc(bq)}</span>` : ""}`;
+  }
+  function ctLoc() {
+    const q = cauTruc.loc.trim().toLowerCase();
+    return q ? cauTruc.bang.filter((b) => b.ten.toLowerCase().includes(q)) : cauTruc.bang;
+  }
+  function ctBangHtml() {
+    const ds = ctLoc();
+    if (!ds.length) return `<li><span class="t-faint">Không có bảng nào khớp.</span></li>`;
+    return ds.map((b) => `<li><label><input type="checkbox" data-ct-bang="${esc(b.ten)}" ${cauTruc.chon.has(b.ten) ? "checked" : ""}>
+        <span class="grow mono" title="${esc(b.ten)}">${esc(b.ten)}</span><span class="t-caption">${b.so_cot} cột</span></label></li>`).join("");
+  }
+  function ctDemHtml() {
+    return `Đã chọn ${cauTruc.chon.size} / ${cauTruc.bang.length} bảng`;
+  }
+  function ctCapNhat() {   // vẽ lại riêng danh sách bảng, giữ con trỏ trong ô tìm
+    const ul = document.getElementById("ct-bang"), dem = document.getElementById("ct-dem"), luu = root.querySelector("[data-ct-luu]");
+    if (ul) ul.innerHTML = ctBangHtml();
+    if (dem) dem.textContent = ctDemHtml();
+    if (luu) luu.disabled = !!busy || !cauTruc.chon.size;
+  }
+  function cauTrucHtml(running) {
+    const khoa = busy || running;
+    const ketNoi = cauTruc.ketNoi === null
+      ? `<p class="t-faint" style="margin-top:8px">Đang tải danh sách kết nối…</p>`
+      : cauTruc.ketNoi.length
+        ? `<ul class="list ct-conn" style="margin-top:8px">${cauTruc.ketNoi.map((k) => `<li>${icon("database")}
+            <span class="grow"><span class="mono" style="font-size:var(--fs-small)">${esc(k.ten)}</span><span class="ct-meta">${esc(k.loai)}</span></span>
+            ${canQuanTri() ? `<button class="btn btn-secondary" data-ct-doc="${esc(k.ten)}" ${khoa ? "disabled" : ""}>${icon(busy === "ct-doc:" + k.ten ? "loader" : "scan-search")}${busy === "ct-doc:" + k.ten ? "Đang đọc…" : "Đọc cấu trúc"}</button>` : ""}</li>`).join("")}</ul>
+           ${canQuanTri() ? "" : `<p class="hint">Chỉ quản trị bấm đọc cấu trúc database được.</p>`}`
+        : `<p class="t-faint" style="margin-top:8px">Chưa khai kết nối nào. Người quản trị server khai trong tệp <span class="code-inline">nguon-du-lieu.json</span> (xem README, mục "Đọc cấu trúc database").</p>`;
+    const loi = cauTruc.loi.length
+      ? `<div class="agent-state warn">${icon("circle-alert")}<span>${cauTruc.loi.map(esc).join("<br>")}</span></div>` : "";
+    const xong = cauTruc.xong
+      ? `<div class="agent-state" style="margin-top:16px">${icon("circle-check")}<span>${esc(cauTruc.xong)}</span></div>` : "";
+    let ketQua = "";
+    if (cauTruc.ma) {
+      const bq = boQuaText(cauTruc.boQua);
+      const nhieu = cauTruc.bang.length > CT_CHON_SAN;
+      ketQua = `<div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--separator)">
+        <div class="spread"><h3 class="t-card">Đã đọc <span class="mono">${esc(cauTruc.ten)}</span></h3>
+          <button class="btn btn-ghost" data-ct-huy ${busy ? "disabled" : ""}>Thôi</button></div>
+        <p class="t-faint" style="margin-top:4px">${cauTruc.bang.length} bảng. ${nhieu ? "Nhiều hơn 50 bảng: chọn những bảng cần đưa vào bộ." : "Đã chọn sẵn tất cả; bỏ chọn bảng không cần."} Chỉ tên bảng, tên cột, kiểu và khoá được lưu, không có dòng dữ liệu nào.</p>
+        ${bq ? `<p class="t-caption" style="margin-top:4px">${esc(bq)}</p>` : ""}
+        <div class="ct-tools">
+          <input class="field field-sm" id="ct-loc" placeholder="Tìm theo tên, tiền tố, schema" autocomplete="off" value="${esc(cauTruc.loc)}" aria-label="Tìm bảng">
+          <button class="btn btn-secondary" data-ct-tat-ca="1">Chọn các bảng đang hiện</button>
+          <button class="btn btn-ghost" data-ct-tat-ca="0">Bỏ chọn</button>
+        </div>
+        <ul class="list ct-list" id="ct-bang">${ctBangHtml()}</ul>
+        <div class="spread" style="margin-top:14px">
+          <span class="t-faint" id="ct-dem">${ctDemHtml()}</span>
+          <button class="btn btn-primary" data-ct-luu ${busy || !cauTruc.chon.size ? "disabled" : ""}>${icon("save")}${busy === "ct-luu" ? "Đang lưu…" : "Lưu vào bộ"}</button>
+        </div></div>`;
+    }
+    return `<div class="card card-roomy">
+        <h2 class="t-section">Cấu trúc dữ liệu</h2>
+        <p class="t-dim" style="margin-top:6px; font-size:var(--fs-small)">Khi nghiệp vụ nằm trong database, đưa cấu trúc (bảng, cột, khoá) vào đây. Máy đề xuất thực thể, thuộc tính, quan hệ kèm dòng cấu trúc làm bằng chứng.</p>
+        <label class="drop" style="margin-top:16px">
+          <span class="ic">${icon(busy === "ct-file" ? "loader" : "table-2")}</span>
+          <span><span class="t-card" style="font-weight:500; display:block">${busy === "ct-file" ? "Đang đọc tệp…" : "Chọn tệp cấu trúc"}</span>
+            <span class="t-faint">.sql (CREATE TABLE), .csv (chỉ đọc dòng tiêu đề), .json (một bản ghi mẫu). Không lưu tệp gốc.</span></span>
+          <input type="file" id="ct-file" accept=".sql,.csv,.json" ${khoa ? "disabled" : ""}>
+        </label>
+        <div class="t-faint" style="margin-top:20px">Database đã khai trên server</div>
+        ${ketNoi}${loi}${ketQua}${xong}
+      </div>`;
   }
 
   /* ---------- duyệt ---------- */
@@ -1152,6 +1265,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   }
   function selectDomain(d) {
     domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null; resetGraph();
+    cauTruc = ctMoi();
     history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
   }
   function upload(fileList) {
@@ -1193,6 +1307,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       if (view === "review") tab = "de_xuat";
       if (view === "graph" && !graph.data && !graph.loading) { loadGraph(); return; }
       render();
+      if (view === "docs") loadKetNoi();
     }
     else if (b.dataset.dismiss !== undefined) { flash = ""; render(); }
     else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; render(); }
@@ -1202,6 +1317,23 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.new !== undefined) createDomain();
     else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
     else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", {}));
+    else if (b.dataset.ctDoc) {
+      const ten = b.dataset.ctDoc;
+      cauTruc.xong = "";
+      act("ct-doc:" + ten, async () => ctNhan(await post(D() + "/cau-truc/ket-noi/" + encodeURIComponent(ten), {})));
+    } else if (b.dataset.ctTatCa !== undefined) {
+      for (const x of ctLoc()) { if (b.dataset.ctTatCa === "1") cauTruc.chon.add(x.ten); else cauTruc.chon.delete(x.ten); }
+      ctCapNhat();
+    } else if (b.dataset.ctHuy !== undefined) {
+      cauTruc.ma = ""; cauTruc.bang = []; cauTruc.chon = new Set(); render();
+    } else if (b.dataset.ctLuu !== undefined) {
+      const chon = cauTruc.bang.map((x) => x.ten).filter((t) => cauTruc.chon.has(t));
+      act("ct-luu", async () => {
+        const r = await post(D() + "/cau-truc/luu", { ma: cauTruc.ma, chon });
+        cauTruc.ma = ""; cauTruc.bang = []; cauTruc.chon = new Set();
+        cauTruc.xong = `Đã lưu ${r.name}: ${r.so_bang} bảng, ${r.so_cot} cột. Bấm Đề xuất ontology để máy đề xuất từ cấu trúc này.`;
+      });
+    }
     else if (b.dataset.save) {
       const changes = { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
             note = document.getElementById("e-note").value;
@@ -1275,7 +1407,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         const ok = t.parentElement.querySelector('[data-act="dong_y"]');
         if (ok) ok.disabled = !!busy || !t.value.trim();
       }
-    } else if (t.id === "nd-title") drafts.newTitle = t.value;
+    } else if (t.id === "ct-loc") { cauTruc.loc = t.value; ctCapNhat(); }
+    else if (t.id === "nd-title") drafts.newTitle = t.value;
     else if (t.id === "fz-note") drafts.freeze = t.value;
     else if (t.id === "acc-ten") drafts.accTen = t.value;
     else if (t.id === "acc-name") drafts.accName = t.value;
@@ -1285,6 +1418,16 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   });
   root.addEventListener("change", (ev) => {
     if (ev.target.id === "files") upload(ev.target.files);
+    else if (ev.target.id === "ct-file") {
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      const fd = new FormData(); fd.append("file", f);
+      cauTruc.xong = "";
+      act("ct-file", async () => ctNhan(await api(D() + "/cau-truc/file", { method: "POST", body: fd })));
+    }
+    else if (ev.target.dataset.ctBang !== undefined) {
+      if (ev.target.checked) cauTruc.chon.add(ev.target.dataset.ctBang); else cauTruc.chon.delete(ev.target.dataset.ctBang);
+      ctCapNhat();
+    }
     else if (ev.target.id === "g-ver") { graph.ver = ev.target.value; graph.sel = null; graph.pos = null; graph.vp = null; loadGraph(); }
     else if (ev.target.id === "g-pending") { graph.chuaDuyet = ev.target.checked; graph.sel = null; loadGraph(); }
     else if (ev.target.id === "acc-role") drafts.accRole = ev.target.value;
