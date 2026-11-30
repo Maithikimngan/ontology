@@ -21,7 +21,25 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 
 ## Cách máy đề xuất
 
-- Gọi `claude -p` (gói Claude đang đăng nhập trên máy), không công cụ, không MCP. Đổi model: biến `ONTO_CLAUDE_MODEL`.
+- Mặc định gọi `claude -p` (gói Claude đang đăng nhập trên máy), không công cụ, không MCP. Ở máy không có `claude`
+  CLI (dự án khách) thì chọn Claude API hoặc DeepSeek bằng biến môi trường lúc chạy app:
+
+  | Biến | Ý nghĩa | Mặc định |
+  |---|---|---|
+  | `ONTO_MODEL_PROVIDER` | `claude_cli`, `anthropic` hoặc `deepseek` | `claude_cli` |
+  | `ONTO_CLAUDE_MODEL` | model cho `claude_cli` và `anthropic` | CLI tự chọn; API: `claude-opus-5-5` |
+  | `ANTHROPIC_API_KEY` | khoá Claude API (hoặc đăng nhập bằng `ant auth login`) | — |
+  | `ONTO_EFFORT` | độ sâu suy nghĩ cho `anthropic`: `low`, `medium`, `high`, `xhigh`, `max` | `high` |
+  | `DEEPSEEK_API_KEY` | khoá DeepSeek; bắt buộc khi gọi `api.deepseek.com` | — |
+  | `ONTO_DEEPSEEK_BASE_URL` | máy chủ kiểu OpenAI tự host (vLLM, Ollama...) | `https://api.deepseek.com` |
+  | `ONTO_DEEPSEEK_MODEL` | tên model | `deepseek-v4-pro` |
+
+  Ví dụ: `ONTO_MODEL_PROVIDER=anthropic ANTHROPIC_API_KEY=... scripts/run.sh`. Khoá chỉ đọc từ biến môi trường, không
+  ghi ra file hay giao diện. Cấu hình sai chỉ báo lỗi khi bấm Đề xuất.
+- **Tài liệu được gửi nguyên văn tới nhà cung cấp đã chọn** (Anthropic, DeepSeek hoặc máy chủ tự host). Chọn nhà cung
+  cấp mà khách đã đồng ý.
+- Claude API bật dự phòng phía máy chủ khi Claude từ chối; nếu vẫn bị từ chối hoặc kết quả bị cắt vì quá dài, việc
+  đề xuất báo lỗi thay vì lưu kết quả dở.
 - Tài liệu dài được chia khối khoảng 60.000 ký tự; lần chạy sau biết các mục đã có nên không đề xuất lại.
 - **Chống bịa:** mục có câu trích không tìm thấy trong tài liệu bị loại; quan hệ trỏ tới thực thể không có bị loại.
   Danh sách mục bị loại hiện ở mục Tài liệu.
@@ -38,7 +56,7 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 | `sources/` | Tài liệu gốc và bản chữ |
 | `versions/vN.json`, `vN.yaml`, `index.json` | Các bản đã chốt |
 
-Tài liệu gửi tới Claude để đề xuất. Đừng đưa vào đây dữ liệu cá nhân của khách (CCCD, doanh thu thật).
+Tài liệu gửi tới nhà cung cấp model đã chọn để đề xuất. Đừng đưa vào đây dữ liệu cá nhân của khách (CCCD, doanh thu thật).
 
 ## Cho agent đọc ontology
 
