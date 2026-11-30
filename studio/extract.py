@@ -1,4 +1,4 @@
-"""Đề xuất ontology từ tài liệu bằng `claude -p` (dùng gói Claude đang đăng nhập trên máy, không cần API key).
+"""Đề xuất ontology từ tài liệu bằng model chọn trong `models` (mặc định `claude -p` với gói Claude trên máy).
 
 Máy chỉ được đề xuất; mỗi mục phải kèm câu trích nguyên văn. Mục có câu trích không tìm thấy trong tài liệu bị loại
 (chống bịa), quan hệ trỏ tới mã không có cũng bị loại. Mục qua được thì vào hàng chờ duyệt.
@@ -6,12 +6,10 @@ Máy chỉ được đề xuất; mỗi mục phải kèm câu trích nguyên v�
 from __future__ import annotations
 
 import json
-import os
 import re
-import subprocess
 from typing import Callable
 
-from . import sources, store
+from . import models, sources, store
 
 CHUNK_CHARS = 60_000
 _ID = re.compile(r"[^a-z0-9_]+")
@@ -44,18 +42,15 @@ def _clean_id(s: str) -> str:
     return _ID.sub("_", s).strip("_")[:60]
 
 
-def run_claude(prompt: str) -> str:
-    """Gọi claude CLI không công cụ, không MCP, trả chữ kết quả."""
-    cmd = ["claude", "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"]
-    if os.environ.get("ONTO_CLAUDE_MODEL"):
-        cmd += ["--model", os.environ["ONTO_CLAUDE_MODEL"]]
-    proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900, cwd=os.path.expanduser("~"))
-    if proc.returncode != 0:
-        raise RuntimeError(f"claude lỗi (mã {proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
-    out = json.loads(proc.stdout)
-    if out.get("is_error"):
-        raise RuntimeError(f"claude báo lỗi: {str(out.get('result'))[:400]}")
-    return out.get("result") or ""
+# Tên cũ, giữ để mã và test đang thay `extract.run_claude` vẫn chạy.
+run_claude = models.chay_claude_cli
+
+
+def _mac_dinh() -> Callable[[str], str]:
+    """Runner khi không truyền: `extract.run_claude` nếu đã bị thay (test), ngược lại theo ONTO_MODEL_PROVIDER."""
+    if run_claude is not models.chay_claude_cli:
+        return run_claude
+    return models.chon()
 
 
 def parse(text: str) -> list[dict]:
@@ -133,7 +128,8 @@ def verify(domain: str, raw: list[dict], names: list[str], known_ids: set[str]) 
         cert = r.get("certainty") if r.get("certainty") in store.CERTAINTY else "can_doi_chieu"
         item = {"id": iid, "kind": kind, "name": name, "definition": str(r.get("definition") or "").strip(),
                 "certainty": cert, "note": str(r.get("note") or "").strip(),
-                "source": {"file": file, "line": line, "quote": " ".join(quote.split())}, "proposed_by": "claude"}
+                "source": {"file": file, "line": line, "quote": " ".join(quote.split())},
+                "proposed_by": models.ten_hien_tai()}
         if kind == "quan_he":
             item["from"], item["to"] = _clean_id(r.get("from") or ""), _clean_id(r.get("to") or "")
         kept.append(item)
@@ -152,7 +148,7 @@ def verify(domain: str, raw: list[dict], names: list[str], known_ids: set[str]) 
 def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[str], str] | None = None,
             max_items: int = 60, progress: Callable[[str], None] = lambda s: None) -> dict:
     """Đọc tài liệu, đề xuất, kiểm câu trích, thêm vào hàng chờ duyệt."""
-    runner = runner or run_claude
+    runner = runner or _mac_dinh()
     names = names or [s["name"] for s in sources.listing(domain)]
     if not names:
         raise ValueError("Chưa có tài liệu nào.")
