@@ -87,3 +87,20 @@ def test_mcp_cmd(c):
     assert cmd.startswith("claude mcp add ontology-studio -- uv --directory ")
     assert str(config.ROOT) in cmd
     assert cmd.endswith(" run onto-mcp")
+
+
+def test_chua_chot_dem_thay_doi_agent_chua_thay(c):
+    store.create("dem", "Đếm")
+    item = lambda i, k="thuc_the", **kw: dict({"id": i, "kind": k, "name": i, "definition": "", "certainty": "chac",  # noqa: E731
+                                               "note": "", "source": {"file": "a.md", "line": 1, "quote": "q"}}, **kw)
+    store.add_items("dem", [item("a"), item("b"), item("c"), item("r", "quan_he", **{"from": "a", "to": "c"})])
+    assert c.get("/api/dem").json()["chua_chot"] == 0          # chưa có bản nào
+    store.decide("dem", "a", "dong_y", by="t")
+    store.freeze("dem", "", by="t")
+    assert c.get("/api/dem").json()["chua_chot"] == 0          # vừa chốt
+    store.decide("dem", "r", "dong_y", by="t")                  # quan hệ treo (c chưa duyệt): agent không bao giờ thấy
+    assert c.get("/api/dem").json()["chua_chot"] == 0
+    store.decide("dem", "b", "dong_y", by="t")                  # một mục duyệt sau bản 1
+    assert c.get("/api/dem").json()["chua_chot"] == 1
+    store.freeze("dem", "", by="t")
+    assert c.get("/api/dem").json()["chua_chot"] == 0

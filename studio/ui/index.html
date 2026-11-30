@@ -494,9 +494,9 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     }
     const pending = data.summary.de_xuat;
     const latest = v.length ? v.reduce((a, b) => (b.version > a.version ? b : a)) : null;
-    const stale = latest && (data.summary.da_duyet > latest.items || pending > 0);
+    const stale = latest && data.chua_chot > 0;
     const agentStatusHtml = latest
-      ? `<div class="agent-state${stale ? " warn" : ""}">${icon(stale ? "circle-alert" : "circle-check")}<span><strong style="font-weight:500; color:var(--text)">Agent đang đọc bản v${latest.version}</strong>${latest.note ? ` (${esc(latest.note)})` : ""}.${stale ? " Mục duyệt sau bản này agent chưa thấy cho tới khi chốt bản mới." : ""}</span></div>`
+      ? `<div class="agent-state${stale ? " warn" : ""}">${icon(stale ? "circle-alert" : "circle-check")}<span><strong style="font-weight:500; color:var(--text)">Agent đang đọc bản v${latest.version}</strong>${latest.note ? ` (${esc(latest.note)})` : ""}.${stale ? ` Có ${data.chua_chot} thay đổi đã duyệt sau bản này mà agent chưa thấy, cho tới khi chốt bản mới.` : ""}</span></div>`
       : `<div class="agent-state muted">${icon("info")}<span>Agent chưa đọc được gì: bộ này chưa chốt bản nào.</span></div>`;
     const misses = data.mcp_misses || [];
     const missesHtml = misses.length
