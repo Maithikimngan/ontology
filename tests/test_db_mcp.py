@@ -13,16 +13,20 @@ Bao phủ:
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 import re
 import sqlite3
 import sys
+import tempfile
 import time
 
 import anyio
+from mcp.client import session as mcp_session
 from mcp.client.session import ClientSession
 from mcp.client.stdio import stdio_client
+import mcp_types as types
 import pytest
 
 from studio import cau_truc, db_mcp, sources, store
@@ -95,6 +99,27 @@ def test_sql_co_dinh_chi_doc_bang_he_thong():
     assert "sqlite_master" in db_mcp.SQL["sqlite"][1] and "pragma_foreign_key_list" in db_mcp.SQL["sqlite"][1]
 
 
+def test_sql_postgres_doc_khoa_tu_pg_catalog_va_classoid_pg_description():
+    sql_cot, sql_kn = db_mcp.SQL["postgres"]
+    for cau in (sql_cot, sql_kn):
+        assert cau.lstrip().upper().startswith("SELECT")
+        assert ";" not in cau
+        thap = cau.lower()
+        assert "table_constraints" not in thap
+        assert "referential_constraints" not in thap
+        assert "key_column_usage" not in thap
+
+    cot_thap = sql_cot.lower()
+    assert "pg_constraint" in cot_thap
+    assert "'p'" in cot_thap
+    assert "conkey" in cot_thap
+    assert len(re.findall(r"classoid\s*=\s*'pg_class'::regclass", cot_thap)) >= 2
+
+    kn_thap = sql_kn.lower()
+    for thanh_phan in ("pg_constraint", "'f'", "conkey", "confkey", "pg_attribute", "pg_class", "pg_namespace"):
+        assert thanh_phan in kn_thap, f"SQL khoá ngoại Postgres thiếu {thanh_phan}"
+
+
 # ---------- Khai báo kết nối & danh_sach ----------
 
 def test_ket_noi_va_danh_sach_kiem_hop_le_khong_lo_gia_tri(data):
@@ -160,6 +185,37 @@ def test_ket_noi_va_danh_sach_kiem_hop_le_khong_lo_gia_tri(data):
     assert ds["loi"] == loi
     chuoi_ds = json.dumps(ds, ensure_ascii=False)
     assert "npx" not in chuoi_ds and "PG_URL" not in chuoi_ds and SDT not in chuoi_ds
+
+
+@pytest.mark.parametrize("ten_bien_cam", [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "DEEPSEEK_API_KEY",
+    "OPENAI_API_KEY",
+    "ONTO_DATA",
+    "ONTO_DB_SOURCES",
+    "LD_PRELOAD",
+    "LD_LIBRARY_PATH",
+    "DYLD_INSERT_LIBRARIES",
+    "NODE_OPTIONS",
+    "PYTHONPATH",
+    "PYTHONSTARTUP",
+])
+def test_tu_choi_bien_moi_truong_bi_mat_hoac_nguy_hiem(ten_bien_cam):
+    _ghi_nguon({
+        "kn-cam": {
+            "loai": "postgres",
+            "lenh": ["npx", "@mcp/postgres"],
+            "bien_moi_truong": ["PG_URL", ten_bien_cam],
+            "cong_cu": "query",
+            "tham_so_sql": "sql",
+        }
+    })
+    hop_le, loi = db_mcp.ket_noi()
+    assert "kn-cam" not in hop_le
+    assert len(loi) == 1
+    assert "kn-cam" in loi[0] and "bien_moi_truong" in loi[0]
+    assert ten_bien_cam not in loi[0]
 
 
 # ---------- (b) Các dạng kết quả hợp lệ & từ chối kết quả sai ----------
@@ -232,6 +288,65 @@ def test_doc_chap_nhan_bang_khong_co_khoa_ngoai(monkeypatch):
     assert len(ct.bang) == 2 and ct.khoa_ngoai == []
 
 
+def test_ket_qua_cot_rong_bao_loi_quyen_database(tmp_path, monkeypatch):
+    db_rong = tmp_path / "rong.sqlite"
+    sqlite3.connect(db_rong).close()
+    monkeypatch.setenv("GIA_SQLITE", str(db_rong))
+    _mot_ket_noi("sqlite-rong", loai="sqlite", bien=["GIA_SQLITE"])
+
+    with pytest.raises(ValueError) as exc_info:
+        db_mcp.doc("sqlite-rong")
+    assert str(exc_info.value) == "Không thấy bảng nào; kiểm tra quyền của tài khoản database."
+
+
+def test_structured_content_khong_ho_tro_thu_tiep_phan_chu(monkeypatch):
+    monkeypatch.setenv("GIA_DANG", "structured_la_kem_csv")
+    _mot_ket_noi("sc-fallback", loai="sqlserver", bien=["GIA_DANG"])
+
+    ct = db_mcp.doc("sc-fallback")
+    assert [b.ten for b in ct.bang] == ["hoa_don", "khach_hang"]
+    assert ct.khoa_ngoai == [cau_truc.KhoaNgoai("hoa_don", "ma_kh", "khach_hang", "ma_kh")]
+
+    kq_ca_hai_sai = types.CallToolResult(
+        content=[types.TextContent(type="text", text=f"không đọc được {SDT}")],
+        structured_content={"rowCount": 1, "mau": SDT},
+    )
+    with pytest.raises(ValueError, match="dạng chưa hỗ trợ") as exc_info:
+        db_mcp._doc_ket_qua(kq_ca_hai_sai, db_mcp.BI_DANH_COT)
+    assert SDT not in str(exc_info.value)
+
+
+@pytest.mark.parametrize("ky_tu_xau", [
+    "\u2028",
+    "\u2029",
+    "\x85",
+    "\v",
+    "\f",
+    "\x1c",
+    "\x1d",
+    "\x1e",
+    "\t",
+    "\x07",
+    "\x1b",
+    "\u200b",
+    "\u202e",
+    "\ufeff",
+    "\ue000",
+])
+def test_tu_choi_ten_dinh_danh_chua_splitlines_va_unicode_c(ky_tu_xau):
+    dong_cot = [{
+        "bang": f"hoa{ky_tu_xau}don",
+        "cot": "ma_hd",
+        "kieu": "int",
+        "cho_rong": 0,
+        "khoa_chinh": 1,
+        "chu_thich_bang": "",
+        "chu_thich_cot": "",
+    }]
+    with pytest.raises(ValueError):
+        db_mcp._dung_cau_truc("postgres", dong_cot, [])
+
+
 def test_tu_choi_dang_la(monkeypatch):
     monkeypatch.setenv("GIA_DANG", "la")
     _mot_ket_noi("ket-noi-la", bien=["GIA_DANG"])
@@ -271,16 +386,47 @@ def test_tu_choi_qua_co_gia_tri_xau_va_loi_cong_cu_khong_lo(monkeypatch, che_do)
     assert SDT not in str(exc_info.value)
 
 
-def test_khong_ro_ri_stdout_stderr_hay_log_khi_may_chu_in_rac(monkeypatch, capsys, caplog):
+def test_khong_ro_ri_stdout_stderr_hay_log_khi_may_chu_in_rac(monkeypatch, capfd, caplog):
     monkeypatch.setenv("GIA_CHE_DO", "rac_stdout_stderr")
     _mot_ket_noi("rac-io", bien=["GIA_CHE_DO"])
 
     with pytest.raises(RuntimeError) as exc_info:
         db_mcp.doc("rac-io")
-    da_in = capsys.readouterr()
+    da_in = capfd.readouterr()
     assert SDT not in str(exc_info.value)
     assert SDT not in da_in.out and SDT not in da_in.err
     assert SDT not in caplog.text
+
+
+def test_dong_rac_tren_fd1_khong_lot_vao_log_hay_man_hinh(monkeypatch, capfd, caplog):
+    """Máy chủ in thẳng dòng rác có số điện thoại ra fd 1 rồi mới trả lời. Bỏ biện pháp tắt log client thì
+    `mcp.client.stdio` ghi ngoại lệ kèm nguyên dòng đó vào log."""
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setenv("GIA_CHE_DO", "rac_fd1")
+    _mot_ket_noi("rac-fd1", bien=["GIA_CHE_DO"])
+
+    try:
+        db_mcp.doc("rac-fd1")
+    except (RuntimeError, ValueError) as e:
+        assert SDT not in str(e)
+    da_in = capfd.readouterr()
+    assert SDT not in da_in.out and SDT not in da_in.err
+    assert SDT not in caplog.text
+    for ban_ghi in caplog.records:
+        assert SDT not in str(ban_ghi.exc_info) and SDT not in ban_ghi.getMessage()
+
+
+def test_khoi_chay_qua_trinh_boc_chi_ten_bien_tren_argv(monkeypatch):
+    monkeypatch.setenv("DB_URL", "postgres://bi-mat@noi-bo/kho")
+    _mot_ket_noi("kiem-argv", bien=["DB_URL"])
+    kn = db_mcp.ket_noi()[0]["kiem-argv"]
+    ts = db_mcp._tham_so_stdio(kn)
+    assert ts.command == sys.executable
+    assert ts.args[:3] == ["-I", "-c", db_mcp.WRAPPER]
+    assert json.loads(ts.args[3]) == [*db_mcp.DANH_SACH_TRANG, "DB_URL"]
+    assert ts.args[4:] == [sys.executable, MAY_CHU_GIA]
+    assert "bi-mat" not in " ".join(ts.args)
+    assert ts.cwd == tempfile.gettempdir()
 
 
 def test_goi_doc_ben_trong_event_loop_dang_chay(monkeypatch):

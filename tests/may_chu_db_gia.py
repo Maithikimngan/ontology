@@ -1,11 +1,13 @@
 """Máy chủ MCP database giả chạy qua stdio (gói `mcp`) dùng cho kiểm thử và chạy mẫu SQLite.
 
 Biến môi trường điều khiển:
-- `GIA_DANG`: `json` (mặc định) | `rows` | `rows_dict` | `structured` | `csv` | `markdown` | `la`
+- `GIA_DANG`: `json` (mặc định) | `rows` | `rows_dict` | `structured` | `structured_la_kem_csv` | `csv` |
+  `markdown` | `la`
 - `GIA_LOG`: đường dẫn file ghi lại mỗi câu SQL nhận được (mỗi dòng một chuỗi JSON).
 - `GIA_SQLITE` (hoặc đối số dòng lệnh đầu tiên): đường dẫn file SQLite thật (mở chỉ đọc) để chạy câu SQL nhận được.
 - `GIA_CHE_DO`: chế độ lỗi/biên cho kiểm thử (`cot_thua`, `cot_thieu`, `30000_cot`, `qua_5mb`, `ten_qua_dai`,
-  `ten_xuong_dong`, `co_xau`, `loi_cong_cu`, `ngu`, `khong_khoa_ngoai`).
+  `ten_xuong_dong`, `co_xau`, `loi_cong_cu`, `ngu`, `khong_khoa_ngoai`, `rac_fd1`: in thẳng một dòng rác
+  ra fd 1 trước khi máy chủ MCP chạy).
 - `GIA_PID`: đường dẫn file ghi PID của tiến trình máy chủ (để kiểm thử dừng tiến trình khi quá giờ).
 """
 from __future__ import annotations
@@ -171,6 +173,11 @@ def _dinh_dang(ten_cot: list[str], hang: list[dict[str, Any]], dang: str):
             content=[types.TextContent(type="text", text=f"không phải json {SDT_GIA}")],
             structured_content={"columns": ten_cot, "rows": [[r[c] for c in ten_cot] for r in hang]},
         )
+    if dang == "structured_la_kem_csv":
+        return types.CallToolResult(
+            content=[types.TextContent(type="text", text=_dinh_dang(ten_cot, hang, "csv"))],
+            structured_content={"rowCount": len(hang), "mau": SDT_GIA},
+        )
     if dang == "csv":
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
@@ -200,6 +207,8 @@ def execute_sql(sql: str):
     che_do = os.environ.get("GIA_CHE_DO", "")
     if che_do == "ngu":
         time.sleep(5)
+    if che_do in ("rac_stdout_stderr", "rac_fd1"):
+        che_do = "" if che_do == "rac_fd1" else che_do
     if che_do == "rac_stdout_stderr":
         sys.stderr.write(f"STDERR RO RI {SDT_GIA}\n")
         sys.stderr.flush()
@@ -244,6 +253,10 @@ def in_moi_truong() -> dict[str, str]:
 
 
 def main() -> None:
+    if os.environ.get("GIA_CHE_DO") == "rac_fd1":
+        # Ghi thẳng ra fd 1 trước khi MCPServer chuyển stdout; client sẽ gặp một dòng không phải JSON-RPC.
+        os.write(1, f"RAC KHONG PHAI JSON {SDT_GIA}\n".encode())
+        os.write(2, f"STDERR RAC {SDT_GIA}\n".encode())
     mcp.run()
 
 

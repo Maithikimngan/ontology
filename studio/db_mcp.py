@@ -18,7 +18,10 @@ import logging
 import os
 from pathlib import Path
 import re
+import sys
+import tempfile
 from typing import Any
+import unicodedata
 
 import anyio
 from mcp.client.session import ClientSession
@@ -45,20 +48,21 @@ _RE_BIEN_MT = re.compile(r"^[A-Z_][A-Z0-9_]*\Z")
 _RE_NGAN_MD = re.compile(r"^:?-{1,}:?\Z")
 
 
-class _LocLogStdio(logging.Filter):
-    """Chặn `mcp.client.stdio` ghi ngoại lệ chứa dòng stdout thô của tiến trình con ra log hệ thống."""
+_RE_BIEN_CAM = re.compile(r"^(ANTHROPIC_|DEEPSEEK_|OPENAI_|ONTO_|LD_|DYLD_)")
+BIEN_CAM = frozenset({"NODE_OPTIONS", "PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME"})
 
-    def filter(self, record: logging.LogRecord) -> bool:
-        return "Failed to parse JSONRPC message" not in record.getMessage()
-
-
-def _cai_bo_loc_log() -> None:
-    lg = logging.getLogger("mcp.client.stdio")
-    if not any(isinstance(f, _LocLogStdio) for f in lg.filters):
-        lg.addFilter(_LocLogStdio())
+# Logger phía client của gói mcp. Các logger này ghi ngoại lệ kèm dòng stdout thô hoặc nội dung thông báo của máy
+# chủ MCP (có thể chứa dữ liệu khách), nên bị tắt hẳn lúc `doc()` chạy. Không đụng `mcp.server` (máy chủ MCP của app).
+LOGGER_IM_LANG = ("mcp.client", "client", "mcp.shared")
 
 
-_cai_bo_loc_log()
+def _tat_log_client() -> None:
+    for ten in LOGGER_IM_LANG:
+        logging.getLogger(ten).setLevel(logging.CRITICAL + 1)
+
+
+def _bien_bi_cam(ten: str) -> bool:
+    return ten in BIEN_CAM or bool(_RE_BIEN_CAM.match(ten))
 
 SQL: dict[str, tuple[str, str]] = {
     "sqlserver": (
@@ -129,16 +133,10 @@ ORDER BY kcu1.TABLE_SCHEMA, kcu1.TABLE_NAME, kcu1.ORDINAL_POSITION""",
     CASE WHEN c.is_nullable = 'YES' THEN 1 ELSE 0 END AS cho_rong,
     CASE WHEN EXISTS (
         SELECT 1
-        FROM information_schema.table_constraints tc
-        JOIN information_schema.key_column_usage kcu
-            ON tc.constraint_schema = kcu.constraint_schema
-            AND tc.constraint_name = kcu.constraint_name
-            AND tc.table_schema = kcu.table_schema
-            AND tc.table_name = kcu.table_name
-        WHERE tc.constraint_type = 'PRIMARY KEY'
-            AND kcu.table_schema = c.table_schema
-            AND kcu.table_name = c.table_name
-            AND kcu.column_name = c.column_name
+        FROM pg_catalog.pg_constraint pk
+        WHERE pk.conrelid = cls.oid
+            AND pk.contype = 'p'
+            AND att.attnum = ANY (pk.conkey)
     ) THEN 1 ELSE 0 END AS khoa_chinh,
     COALESCE(dt.description, '') AS chu_thich_bang,
     COALESCE(dc.description, '') AS chu_thich_cot
@@ -150,32 +148,34 @@ LEFT JOIN pg_catalog.pg_namespace n
 LEFT JOIN pg_catalog.pg_class cls
     ON cls.relnamespace = n.oid AND cls.relname = c.table_name
 LEFT JOIN pg_catalog.pg_description dt
-    ON dt.objoid = cls.oid AND dt.objsubid = 0
+    ON dt.objoid = cls.oid AND dt.classoid = 'pg_class'::regclass AND dt.objsubid = 0
 LEFT JOIN pg_catalog.pg_attribute att
     ON att.attrelid = cls.oid AND att.attname = c.column_name AND att.attnum > 0
 LEFT JOIN pg_catalog.pg_description dc
-    ON dc.objoid = cls.oid AND dc.objsubid = att.attnum
+    ON dc.objoid = cls.oid AND dc.classoid = 'pg_class'::regclass AND dc.objsubid = att.attnum
 WHERE t.table_type = 'BASE TABLE'
     AND c.table_schema NOT IN ('pg_catalog', 'information_schema')
     AND c.table_schema NOT LIKE 'pg_toast%'
 ORDER BY c.table_schema, c.table_name, c.ordinal_position""",
         """SELECT
-    CASE WHEN kcu1.table_schema = 'public' THEN kcu1.table_name
-         ELSE kcu1.table_schema || '.' || kcu1.table_name END AS bang,
-    kcu1.column_name AS cot,
-    CASE WHEN kcu2.table_schema = 'public' THEN kcu2.table_name
-         ELSE kcu2.table_schema || '.' || kcu2.table_name END AS toi_bang,
-    kcu2.column_name AS toi_cot
-FROM information_schema.referential_constraints rc
-JOIN information_schema.key_column_usage kcu1
-    ON kcu1.constraint_schema = rc.constraint_schema
-    AND kcu1.constraint_name = rc.constraint_name
-JOIN information_schema.key_column_usage kcu2
-    ON kcu2.constraint_schema = rc.unique_constraint_schema
-    AND kcu2.constraint_name = rc.unique_constraint_name
-    AND kcu2.ordinal_position = COALESCE(kcu1.position_in_unique_constraint, kcu1.ordinal_position)
-WHERE kcu1.table_schema NOT IN ('pg_catalog', 'information_schema')
-ORDER BY kcu1.table_schema, kcu1.table_name, kcu1.ordinal_position""",
+    CASE WHEN ns1.nspname = 'public' THEN c1.relname
+         ELSE ns1.nspname || '.' || c1.relname END AS bang,
+    a1.attname AS cot,
+    CASE WHEN ns2.nspname = 'public' THEN c2.relname
+         ELSE ns2.nspname || '.' || c2.relname END AS toi_bang,
+    a2.attname AS toi_cot
+FROM pg_catalog.pg_constraint con
+JOIN pg_catalog.pg_class c1 ON c1.oid = con.conrelid
+JOIN pg_catalog.pg_namespace ns1 ON ns1.oid = c1.relnamespace
+JOIN pg_catalog.pg_class c2 ON c2.oid = con.confrelid
+JOIN pg_catalog.pg_namespace ns2 ON ns2.oid = c2.relnamespace
+CROSS JOIN LATERAL pg_catalog.generate_subscripts(con.conkey, 1) AS k(i)
+JOIN pg_catalog.pg_attribute a1 ON a1.attrelid = con.conrelid AND a1.attnum = con.conkey[k.i]
+JOIN pg_catalog.pg_attribute a2 ON a2.attrelid = con.confrelid AND a2.attnum = con.confkey[k.i]
+WHERE con.contype = 'f'
+    AND ns1.nspname NOT IN ('pg_catalog', 'information_schema')
+    AND ns1.nspname NOT LIKE 'pg_toast%'
+ORDER BY ns1.nspname, c1.relname, con.conname, k.i""",
     ),
     "mysql": (
         """SELECT
@@ -301,7 +301,7 @@ def ket_noi() -> tuple[dict[str, dict], list[str]]:
             continue
         if "bien_moi_truong" in cfg:
             bmt = cfg["bien_moi_truong"]
-            if not isinstance(bmt, list) or not all(isinstance(x, str) and _RE_BIEN_MT.fullmatch(x) for x in bmt):
+            if not isinstance(bmt, list) or not all(isinstance(x, str) and _RE_BIEN_MT.fullmatch(x) and not _bien_bi_cam(x) for x in bmt):
                 loi.append(f"Kết nối '{ten}': trường 'bien_moi_truong' không hợp lệ.")
                 continue
         else:
@@ -324,21 +324,30 @@ def danh_sach() -> dict[str, Any]:
 
 # ---------- môi trường tiến trình con ----------
 
-class _MoiTruongChiDinh(dict):
-    """Ngăn `mcp.client.stdio.stdio_client` trộn `get_default_environment()` (`LOGNAME`, `SHELL`, `TERM`, ...)
-    của tiến trình cha qua biểu thức `get_default_environment() | (server.env or {})`."""
+# `stdio_client` luôn trộn `get_default_environment()` (`LOGNAME`, `SHELL`, `TERM`, ...) của tiến trình cha vào
+# env. Vì vậy máy chủ MCP được khởi chạy qua một trình bọc Python (`-I`: bỏ qua mọi biến PYTHON* và site của người
+# dùng): trình bọc nhận DANH SÁCH TÊN biến được phép trên argv (không bao giờ giá trị), lọc lại môi trường của nó rồi
+# `execvpe` sang lệnh thật.
+WRAPPER = (
+    "import json, os, sys\n"
+    "ten = json.loads(sys.argv[1])\n"
+    "lenh = sys.argv[2:]\n"
+    "env = {k: os.environ[k] for k in ten if k in os.environ and not os.environ[k].startswith('()')}\n"
+    "os.execvpe(lenh[0], lenh, env)\n"
+)
 
-    def __bool__(self) -> bool:
-        return True
 
-    def __ror__(self, _other: dict[str, str]) -> dict[str, str]:
-        return dict(self)
+def _ten_bien_cho_phep(kn: dict) -> list[str]:
+    ten = list(DANH_SACH_TRANG)
+    for k in kn.get("bien_moi_truong") or ():
+        if k not in ten and not _bien_bi_cam(k):
+            ten.append(k)
+    return ten
 
 
 def _moi_truong_con(kn: dict) -> dict[str, str]:
-    cho_phep = list(DANH_SACH_TRANG) + list(kn.get("bien_moi_truong") or ())
     env: dict[str, str] = {}
-    for k in cho_phep:
+    for k in _ten_bien_cho_phep(kn):
         v = os.environ.get(k)
         if v is not None and not v.startswith("()") and "\x00" not in v:
             env[k] = v
@@ -346,11 +355,12 @@ def _moi_truong_con(kn: dict) -> dict[str, str]:
 
 
 def _tham_so_stdio(kn: dict) -> StdioServerParameters:
-    lenh = kn["lenh"]
-    env = _moi_truong_con(kn)
-    tham_so = StdioServerParameters(command=lenh[0], args=list(lenh[1:]), env=env)
-    object.__setattr__(tham_so, "env", _MoiTruongChiDinh(env))
-    return tham_so
+    return StdioServerParameters(
+        command=sys.executable,
+        args=["-I", "-c", WRAPPER, json.dumps(_ten_bien_cho_phep(kn)), *kn["lenh"]],
+        env=_moi_truong_con(kn),
+        cwd=tempfile.gettempdir(),
+    )
 
 
 # ---------- đọc và kiểm kết quả ----------
@@ -507,14 +517,17 @@ def _doc_ket_qua(kq: Any, bi_danh: tuple[str, ...]) -> list[dict[str, Any]]:
     if max(co_chu, co_sc) > MAX_BYTES:
         raise ValueError("Kết quả từ máy chủ MCP vượt quá 5 MB.")
 
-    try:
-        if sc is not None:
+    if sc is not None:
+        try:
             if isinstance(sc, dict) and set(sc.keys()) == {"result"}:
                 inner = sc["result"]
                 if isinstance(inner, str):
                     return _tu_van_ban(inner, bi_danh)
                 return _tu_cau_truc_json(inner, bi_danh)
             return _tu_cau_truc_json(sc, bi_danh)
+        except _KhongKhopDang:
+            pass  # thử tiếp phần chữ
+    try:
         if not noi_dung_chu:
             raise _KhongKhopDang
         van_ban = noi_dung_chu[0] if len(noi_dung_chu) == 1 else "\n".join(noi_dung_chu)
@@ -525,8 +538,13 @@ def _doc_ket_qua(kq: Any, bi_danh: tuple[str, ...]) -> list[dict[str, Any]]:
 
 # ---------- kiểm giá trị từng trường & dựng CauTruc ----------
 
+def _ky_tu_cam(ch: str) -> bool:
+    """Ký tự điều khiển/định dạng/riêng (Unicode loại C) và mọi ký tự xuống dòng theo `str.splitlines()`."""
+    return unicodedata.category(ch) in ("Zl", "Zp") or unicodedata.category(ch).startswith("C")
+
+
 def _kiem_ten_dinh_danh(v: Any, cho_phep_rong: bool = False) -> str:
-    if not isinstance(v, str) or len(v) > MAX_TEN or "\n" in v or "\r" in v or "\x00" in v:
+    if not isinstance(v, str) or len(v) > MAX_TEN or any(_ky_tu_cam(ch) for ch in v):
         raise ValueError("Giá trị tên hoặc kiểu từ máy chủ MCP không hợp lệ.")
     s = v.strip()
     if not s and not cho_phep_rong:
@@ -606,7 +624,10 @@ def _dung_cau_truc(loai: str, dong_cot: list[dict[str, Any]], dong_kn: list[dict
 # ---------- giao tiếp MCP ----------
 
 def doc(ten: str, *, het_gio: float = 60) -> CauTruc:
-    """Đọc cấu trúc của kết nối `ten` qua máy chủ MCP stdio với hai câu SQL cố định."""
+    """Đọc cấu trúc của kết nối `ten` qua máy chủ MCP stdio với hai câu SQL cố định.
+
+    Hàm CHẶN luồng gọi tới khi xong hoặc hết `het_gio` giây. Route FastAPI gọi hàm này phải là `def` thường (chạy
+    trong threadpool), không được là `async def`, nếu không sẽ treo event loop của cả app."""
     if not isinstance(ten, str) or not _RE_TEN_KET_NOI.fullmatch(ten):
         raise ValueError("Tên kết nối không hợp lệ.")
     if het_gio <= 0:
@@ -616,6 +637,7 @@ def doc(ten: str, *, het_gio: float = 60) -> CauTruc:
         raise ValueError(f"Không có kết nối {ten}.")
 
     kn = ds[ten]
+    _tat_log_client()
     sql_cot, sql_kn = SQL[kn["loai"]]
     tham_so = _tham_so_stdio(kn)
     cong_cu = kn["cong_cu"]
@@ -651,5 +673,7 @@ def doc(ten: str, *, het_gio: float = 60) -> CauTruc:
         raise RuntimeError(f"Không đọc được cấu trúc từ máy chủ MCP của kết nối {ten}.") from None
 
     dong_cot = _doc_ket_qua(kq_cot, BI_DANH_COT)
+    if not dong_cot:
+        raise ValueError("Không thấy bảng nào; kiểm tra quyền của tài khoản database.")
     dong_kn = _doc_ket_qua(kq_kn, BI_DANH_KN)
     return _dung_cau_truc(kn["loai"], dong_cot, dong_kn)
