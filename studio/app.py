@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from . import config, jobs, mcp_log, query, sources, store
+from . import config, graph, jobs, mcp_log, query, sources, store
 
 app = FastAPI(title="Ontology Studio")
 _LOCAL = ("127.0.0.1", "localhost", "[::1]")
@@ -140,6 +141,17 @@ def freeze(request: Request, domain: str, body: Freeze) -> dict:
 def diff(request: Request, domain: str, a: int, b: int | None = None) -> dict:
     _local(request)
     return _guard(store.diff, domain, a, b)
+
+
+@app.get("/api/{domain}/graph")
+def get_graph(request: Request, domain: str, version: str | None = None, chua_duyet: bool = False) -> dict:
+    _local(request)
+    phien_ban: int | None = None
+    if version is not None:
+        if not re.fullmatch(r"[1-9]\d*", version):
+            raise HTTPException(400, "Phiên bản phải là số nguyên dương.")
+        phien_ban = int(version)
+    return _guard(graph.du_lieu, domain, phien_ban, chua_duyet)
 
 
 @app.get("/api/{domain}/export.yaml", response_class=PlainTextResponse)
