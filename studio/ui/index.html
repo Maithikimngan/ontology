@@ -715,11 +715,15 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     }[tab];
     const done = tab === "de_xuat" && !s.de_xuat && data.items.length;
     // Nút "Duyệt tất cả": chỉ ở thẻ Chờ duyệt, cho người có quyền duyệt; theo bộ lọc loại đang chọn.
-    const duocKem = items.filter((i) => i.certainty !== "mau_thuan");
-    const coTheDuyet = duocKem.length;
-    const soMauThuan = items.length - coTheDuyet;
+    // Danh sách mục được CHỐT một lần lúc bấm "Duyệt tất cả" (dtc.ids); vẽ lại màn hình sau đó (poll, mục mới) không
+    // thêm mục nào vào. Mục mâu thuẫn vẫn gửi đi để máy chủ bỏ qua và đếm.
     const hienDtc = tab === "de_xuat" && canDuyet();
-    if (hienDtc && dtc.hoi) dtc.ids = items.map((i) => i.id);  // máy chủ tự bỏ qua và đếm mục mâu thuẫn
+    if (hienDtc && dtc.hoi && !dtc.ids.length) dtc.ids = items.map((i) => i.id);
+    const chot = new Set(dtc.ids);
+    const phamVi = hienDtc && dtc.hoi ? items.filter((i) => chot.has(i.id)) : items;
+    const coTheDuyet = phamVi.filter((i) => i.certainty !== "mau_thuan").length;
+    const soMauThuan = phamVi.length - coTheDuyet;
+    if (dtc.hoi && !coTheDuyet) dtc = dtcMoi();  // hết mục để duyệt: đóng bước xác nhận, lần sau phải bấm lại từ đầu
     const ghiChuMT = soMauThuan ? ` ${soMauThuan} mục các nguồn nói khác nhau không được duyệt kèm, cần ghi căn cứ từng mục.` : "";
     const dtcHtml = hienDtc && coTheDuyet
       ? (dtc.hoi
@@ -1351,7 +1355,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         });
       }
     }
-    else if (b.dataset.edit) { editing = b.dataset.edit; render(); const f = document.getElementById("e-name"); if (f) f.focus(); }
+    else if (b.dataset.edit) { editing = b.dataset.edit; dtc = dtcMoi(); render(); const f = document.getElementById("e-name"); if (f) f.focus(); }
     else if (b.dataset.cancel !== undefined) { editing = null; render(); }
     else if (b.dataset.new !== undefined) createDomain();
     else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
