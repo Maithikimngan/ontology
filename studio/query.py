@@ -32,9 +32,14 @@ def chuan_hoa(s: str) -> str:
 
 
 def _bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
-    # Cùng quy tắc với store.bo_quan_he_treo: bỏ quan hệ có `from` hoặc `to` không nằm trong bản.
-    return {k: v for k, v in snap.items()
-            if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
+    # Bỏ quan hệ có `from` hoặc `to` không nằm trong bản. Lặp tới khi ổn định: quan hệ trỏ tới một quan hệ vừa bị bỏ
+    # cũng bị bỏ, nếu không thì `_dau` sẽ tra một mã không còn trong bản.
+    while True:
+        con = {k: v for k, v in snap.items()
+               if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
+        if len(con) == len(snap):
+            return con
+        snap = con
 
 
 def _thu_muc_bo(bo: str):
@@ -53,6 +58,8 @@ def ban_chot(bo: str, phien_ban: int | None = None) -> tuple[int, dict[str, dict
     co = [v["version"] for v in store.versions(bo)]
     if not co:
         raise KhongTraLoi("Bộ này chưa chốt phiên bản nào.")
+    if isinstance(phien_ban, bool):  # bool là lớp con của int: True không được hiểu là bản 1
+        raise KhongTraLoi(f"Không có phiên bản {phien_ban}.")
     n = max(co) if phien_ban is None else phien_ban
     f = d / "versions" / f"v{n}.json"
     if n not in co or not f.exists():

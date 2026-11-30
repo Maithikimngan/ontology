@@ -70,8 +70,9 @@ def test_tim_cac_chu_khong_lien_nhau(bo):
     r = res["ket_qua"][0]
     assert r == {"ma": "dai_ly_thue", "loai": "thuc_the", "ten": "Đại lý thuế",
                  "dinh_nghia": "Tổ chức làm thủ tục thuế thay cho hộ kinh doanh."}
-    # Khớp theo đầu từ, không theo chuỗi con thô: "ho" không khớp "thoi", "chon".
-    assert query.tim(bo, "oi")["ket_qua"] == []
+    # Khớp theo đầu từ, không theo chuỗi con thô: "inh" nằm giữa "kinh" (tên "Hộ kinh doanh") nhưng không khớp.
+    assert query.tim(bo, "inh")["ket_qua"] == []
+    assert query.tim(bo, "kinh")["ket_qua"] != []
 
 
 def test_tim_thu_tu_uu_tien(bo):
@@ -80,11 +81,13 @@ def test_tim_thu_tu_uu_tien(bo):
     snap = {
         "c": {"kind": "thuc_the", "name": "Chỉ trong định nghĩa", "definition": "nói về thuế"},
         "thue_ma": {"kind": "thuc_the", "name": "Khác", "definition": ""},
-        "b": {"kind": "thuc_the", "name": "Thuế môn bài", "definition": ""},
+        "am": {"kind": "thuc_the", "name": "Thuế môn bài", "definition": ""},
         "a": {"kind": "thuc_the", "name": "Thuế", "definition": ""},
+        "ap": {"kind": "thuc_the", "name": "Áp thuế", "definition": ""},
     }
     _viet_ban("xep", snap)
-    assert _ma(query.tim("xep", "thuế")) == ["a", "b", "thue_ma", "c"]
+    # "Áp thuế" xếp trước "Thuế" theo tên nhưng bậc 0 (trùng tên) vẫn thắng; cùng bậc 1 thì xếp theo tên.
+    assert _ma(query.tim("xep", "thuế")) == ["a", "ap", "am", "thue_ma", "c"]
 
 
 def test_tim_toi_da_10():
@@ -126,11 +129,39 @@ def test_quan_he_treo_trong_ban_cu():
                                "tu": {"ma": "ho_so", "ten": "Hồ sơ"}, "den": {"ma": "ho", "ten": "Hộ kinh doanh"},
                                "nguon": {"tep": "a.md", "dong": 4, "trich": "hồ sơ của hộ"}}]
     assert query.xem_muc("cu", "treo")["ket_qua"] == []
+    qh = query.xem_muc("cu", "ho_so_cua_ho")["ket_qua"]
+    assert qh["loai"] == "quan_he" and qh["ten"] == "Hồ sơ thuộc Hộ"
+    assert qh["tu"] == {"ma": "ho_so", "ten": "Hồ sơ"} and qh["den"] == {"ma": "ho", "ten": "Hộ kinh doanh"}
     assert _ma(query.tim("cu", "treo")) == []
     r = query.tim("cu", "hồ sơ thuộc")["ket_qua"][0]
     assert r["tu"] == {"ma": "ho_so", "ten": "Hồ sơ"} and r["den"] == {"ma": "ho", "ten": "Hộ kinh doanh"}
     lq = query.lien_quan("cu", "khong_co")
     assert lq["ket_qua"] == [] and lq["thong_bao"] == "Chưa có trong ontology bản v1."
+
+
+def test_quan_he_treo_day_chuyen():
+    # q1 treo vì trỏ tới mã không có; q2 trỏ tới q1 nên cũng phải bị ẩn.
+    snap = {"ho": {"kind": "thuc_the", "name": "Hộ", "definition": ""},
+            "q1": {"kind": "quan_he", "name": "Một", "definition": "", "from": "ho", "to": "khong_co"},
+            "q2": {"kind": "quan_he", "name": "Hai", "definition": "", "from": "ho", "to": "q1"}}
+    _viet_ban("chuoi", snap)
+    assert set(query.ban_chot("chuoi")[1]) == {"ho"}
+    assert query.lien_quan("chuoi", "ho")["ket_qua"] == []
+    assert query.tim("chuoi", "hai")["ket_qua"] == []
+    assert query.danh_sach_bo()["ket_qua"][0]["so_muc"] == 1
+
+
+def test_nhieu_phien_ban(bo):
+    assert query.con_truot(bo, "mục mới") is True
+    store.freeze(bo, "thêm mục mới", by="po")
+    assert query.tim(bo, "mục mới", 1)["ket_qua"] == []
+    assert query.xem_muc(bo, "moi", 1)["ket_qua"] == []
+    res = query.tim(bo, "mục mới")
+    assert res["phien_ban"] == 2 and _ma(res) == ["moi"]
+    assert query.xem_muc(bo, "moi")["ket_qua"]["ten"] == "Mục mới"
+    assert query.tim(bo, "mục mới", 2)["phien_ban"] == 2
+    assert query.con_truot(bo, "mục mới") is False
+    assert query.danh_sach_bo()["ket_qua"][0]["phien_ban"] == 2
 
 
 def test_ban_cu_thieu_certainty():
@@ -173,6 +204,9 @@ def test_tham_so_xau(bo, data):
                     lambda: query.lien_quan(bo, "ho", n), lambda: query.ban_chot(bo, n)):
             with pytest.raises(KhongTraLoi, match=f"^Không có phiên bản {n}.$"):
                 goi()
+    for n in (True, False):
+        with pytest.raises(KhongTraLoi, match=f"^Không có phiên bản {n}.$"):
+            query.tim(bo, "ho", n)
     assert query.tim(bo, "đại lý", 1)["phien_ban"] == 1
     # Bản chốt nằm ngoài ONTO_DATA không được đọc.
     ngoai = data.parent / "x"
