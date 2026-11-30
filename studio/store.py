@@ -167,12 +167,31 @@ def versions(domain: str) -> list[dict]:
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
+SNAPSHOT_FIELDS = ("kind", "name", "definition", "certainty", "note", "from", "to", "review_note", "source")
+
+
+def bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
+    """Bỏ quan hệ có đầu (from/to) không nằm trong ảnh chụp. Bản chốt cũ có thể còn quan hệ treo như vậy.
+    Lặp tới khi không bỏ thêm được gì: quan hệ trỏ tới một quan hệ vừa bị bỏ cũng thành treo."""
+    while True:
+        kept = {k: v for k, v in snap.items()
+                if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
+        if len(kept) == len(snap):
+            return kept
+        snap = kept
+
+
+def snapshot_of(doc: dict) -> dict[str, dict]:
+    """Ảnh chụp các mục đã duyệt, chỉ giữ SNAPSHOT_FIELDS; quan hệ chỉ giữ khi cả hai đầu cùng đã duyệt.
+    Dùng chung cho freeze và cho diff khi so với hiện tại, để hai nơi không lệch nhau."""
+    return bo_quan_he_treo({k: {f: v.get(f) for f in SNAPSHOT_FIELDS} for k, v in approved(doc).items()})
+
+
 def freeze(domain: str, note: str, by: str) -> dict:
     """Chốt phiên bản: chụp các mục đã duyệt. Không có gì đổi so với bản trước thì từ chối."""
     with _LOCK:
         doc = load(domain)
-        snap = {k: {f: v.get(f) for f in ("kind", "name", "definition", "from", "to", "review_note", "source")}
-                for k, v in approved(doc).items()}
+        snap = snapshot_of(doc)
         if not snap:
             raise ValueError("Chưa có mục nào được duyệt để chốt.")
         idx = versions(domain)
@@ -204,12 +223,8 @@ def version_yaml(domain: str, n: int) -> str:
 
 def diff(domain: str, a: int, b: Optional[int] = None) -> dict:
     """So bản a với bản b (bỏ trống b là so với hiện tại: các mục đang được duyệt)."""
-    old = _snapshot(domain, a)
-    if b is None:
-        new = {k: {f: v.get(f) for f in ("kind", "name", "definition", "from", "to", "review_note", "source")}
-               for k, v in approved(load(domain)).items()}
-    else:
-        new = _snapshot(domain, b)
+    old = bo_quan_he_treo(_snapshot(domain, a))
+    new = snapshot_of(load(domain)) if b is None else bo_quan_he_treo(_snapshot(domain, b))
     added = [dict(new[k], id=k) for k in new if k not in old]
     removed = [dict(old[k], id=k) for k in old if k not in new]
     changed = []

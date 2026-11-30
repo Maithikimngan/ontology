@@ -92,3 +92,78 @@ def test_versions_and_diff(bo):
     assert store.diff(bo, 1, 2)["added"][0]["id"] == "nguong"
     assert "Hộ cá thể" in store.version_yaml(bo, 2) and "Hộ cá thể" not in store.version_yaml(bo, 1)
     assert [v["version"] for v in store.versions(bo)] == [1, 2] and v2["note"] == "đợt 2"
+
+
+def _v1(data) -> dict:
+    import json
+    return json.loads((data / "thu" / "versions" / "v1.json").read_text(encoding="utf-8"))
+
+
+def test_snapshot_has_certainty_and_note(bo, data):
+    store.add_items(bo, [{"id": "ma_ho_so", "kind": "thuoc_tinh", "name": "Mã hồ sơ", "definition": "Số hiệu",
+                          "certainty": "can_doi_chieu", "note": "Thuộc Hồ sơ.",
+                          "source": {"file": "a.md", "line": 5, "quote": "q"}}])
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.decide(bo, "ma_ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    snap = _v1(data)
+    assert snap["ho_so"]["certainty"] == "chac" and snap["ho_so"]["note"] == ""
+    assert snap["ma_ho_so"]["certainty"] == "can_doi_chieu" and snap["ma_ho_so"]["note"] == "Thuộc Hồ sơ."
+
+
+def test_freeze_drops_dangling_relation(bo, data):
+    import json
+    # Thiếu đầu "to" (ho chưa duyệt).
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.decide(bo, "ho_so_cua_ho", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    assert "ho_so_cua_ho" not in _v1(data)
+    # Thiếu đầu "from" (ho_so bị bỏ, ho đã duyệt).
+    store.decide(bo, "ho_so", "bo", by="po")
+    store.decide(bo, "ho", "dong_y", by="po")
+    store.freeze(bo, "đợt 2", "po")
+    v2 = json.loads((data / "thu" / "versions" / "v2.json").read_text(encoding="utf-8"))
+    assert "ho_so_cua_ho" not in v2 and "ho" in v2
+    # Đối chứng: đủ hai đầu thì quan hệ vào bản chốt.
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 3", "po")
+    v3 = json.loads((data / "thu" / "versions" / "v3.json").read_text(encoding="utf-8"))
+    assert v3["ho_so_cua_ho"]["from"] == "ho_so" and v3["ho_so_cua_ho"]["to"] == "ho"
+
+
+def test_bo_quan_he_treo_fixed_point():
+    snap = {"ho_so": {"kind": "thuc_the"},
+            "q1": {"kind": "quan_he", "from": "ho_so", "to": "khong_co"},
+            "q2": {"kind": "quan_he", "from": "ho_so", "to": "q1"}}
+    assert store.bo_quan_he_treo(snap) == {"ho_so": {"kind": "thuc_the"}}
+
+
+def test_diff_old_versions_ignore_dangling(bo, data):
+    import json
+    vd = data / "thu" / "versions"
+    treo = {"kind": "quan_he", "name": "Hồ sơ thuộc Hộ", "definition": "", "from": "ho_so", "to": "ho",
+            "review_note": None, "source": {"file": "a.md", "line": 4, "quote": "q"}}
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    # Bản chốt cũ (trước khi lọc) có thể chứa quan hệ treo: viết tay vào v1.json.
+    snap = _v1(data)
+    snap["ho_so_cua_ho"] = treo
+    (vd / "v1.json").write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
+    store.decide(bo, "ho", "dong_y", by="po")
+    store.freeze(bo, "đợt 2", "po")
+    # Phía b: viết tay vào v2.json một quan hệ treo khác (đầu "to" không có trong bản).
+    v2 = json.loads((vd / "v2.json").read_text(encoding="utf-8"))
+    v2["treo_moi"] = dict(treo, to="khong_co")
+    (vd / "v2.json").write_text(json.dumps(v2, ensure_ascii=False), encoding="utf-8")
+    d = store.diff(bo, 1, 2)
+    assert "ho_so_cua_ho" not in [x["id"] for x in d["removed"]]
+    assert [x["id"] for x in d["added"]] == ["ho"]
+
+
+def test_diff_current_ignores_dangling_relation(bo):
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "đợt 1", "po")
+    store.decide(bo, "ho_so_cua_ho", "dong_y", by="po")
+    assert store.diff(bo, 1)["added"] == []
+    with pytest.raises(ValueError, match="Không có gì thay đổi so với bản trước."):
+        store.freeze(bo, "lại", "po")
