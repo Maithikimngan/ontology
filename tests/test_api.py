@@ -419,11 +419,14 @@ def test_duyet_tat_ca_api(c):
     store.add_items("dtc", [
         {"id": "a", "kind": "thuc_the", "name": "A", "quote": "a", "certainty": "chac"},
         {"id": "c", "kind": "luat", "name": "C", "quote": "c", "certainty": "mau_thuan"},
+        {"id": "moi", "kind": "luat", "name": "M", "quote": "m", "certainty": "chac"},
     ])
-    r = c.post("/api/dtc/duyet-tat-ca", json={}, headers=SAME)
+    r = c.post("/api/dtc/duyet-tat-ca", json={"ids": ["a", "c"]}, headers=SAME)
     assert r.status_code == 200
     assert r.json()["da_duyet"] == 1 and r.json()["bo_qua_mau_thuan"] == 1
-    assert r.json()["summary"]["de_xuat"] == 1 and r.json()["summary"]["da_duyet"] == 1
-    assert c.post("/api/dtc/duyet-tat-ca", json={"kind": "khong-co-loai"}, headers=SAME).status_code == 400
-    assert c.post("/api/khong-co/duyet-tat-ca", json={}, headers=SAME).status_code == 400
-    assert c.post("/api/dtc/duyet-tat-ca", json={}, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    assert r.json()["summary"] == {"de_xuat": 2, "da_duyet": 1, "da_bo": 0}
+    a = next(i for i in c.get("/api/dtc").json()["items"] if i["id"] == "a")
+    assert a["history"][-1]["by"] == "nguoi-duyet" and a["history"][-1]["note"] == "Duyệt tất cả"
+    assert c.post("/api/dtc/duyet-tat-ca", json={}, headers=SAME).status_code == 422  # phải gửi danh sách mục
+    assert c.post("/api/khong-co/duyet-tat-ca", json={"ids": []}, headers=SAME).status_code == 400
+    assert c.post("/api/dtc/duyet-tat-ca", json={"ids": ["moi"]}, headers={"sec-fetch-site": "cross-site"}).status_code == 403

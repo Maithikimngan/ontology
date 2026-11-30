@@ -120,22 +120,23 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         return item
 
 
-def duyet_tat_ca(domain: str, *, by: str, kind: Optional[str] = None) -> dict[str, int]:
-    """Đồng ý mọi mục đang chờ duyệt (chỉ loại `kind` nếu có), trong một lần ghi. Mục có độ chắc `mau_thuan` bị bỏ
-    qua vì phải ghi căn cứ từng mục; mục đã duyệt hay đã bỏ giữ nguyên."""
-    if kind is not None and kind not in KINDS:
-        raise ValueError(f"Loại không hợp lệ: {kind}.")
+def duyet_tat_ca(domain: str, ids: list[str], *, by: str) -> dict[str, int]:
+    """Đồng ý một lần các mục trong `ids` (đúng các mục người duyệt đang thấy trên màn hình), trong một lần ghi.
+    Chỉ đụng mục còn chờ duyệt: mục đã duyệt/đã bỏ, mục không có, hay mục mới phát sinh ngoài `ids` giữ nguyên.
+    Mục có độ chắc `mau_thuan` bị bỏ qua vì phải ghi căn cứ từng mục."""
+    can = set(ids)
+    luc = _now()
     with _LOCK:
         doc = load(domain)
         duyet = bo_qua = 0
         for item in doc["items"]:
-            if item.get("status", "de_xuat") != "de_xuat" or (kind and item.get("kind") != kind):
+            if item["id"] not in can or item.get("status", "de_xuat") != "de_xuat":
                 continue
             if item.get("certainty") == "mau_thuan":
                 bo_qua += 1
                 continue
             item["status"] = "da_duyet"
-            item.setdefault("history", []).append({"action": "dong_y", "by": by, "at": _now(), "note": "Duyệt tất cả"})
+            item.setdefault("history", []).append({"action": "dong_y", "by": by, "at": luc, "note": "Duyệt tất cả"})
             duyet += 1
         if duyet:
             _save(domain, doc)

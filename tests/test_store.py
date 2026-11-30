@@ -169,7 +169,7 @@ def test_diff_current_ignores_dangling_relation(bo):
         store.freeze(bo, "lại", "po")
 
 
-def test_duyet_tat_ca_bo_qua_mau_thuan_va_muc_da_quyet():
+def test_duyet_tat_ca_chi_muc_trong_ids_bo_qua_mau_thuan():
     store.create("dtc", "Duyệt tất cả")
     store.add_items("dtc", [
         {"id": "a", "kind": "thuc_the", "name": "A", "quote": "a", "certainty": "chac"},
@@ -177,25 +177,24 @@ def test_duyet_tat_ca_bo_qua_mau_thuan_va_muc_da_quyet():
         {"id": "c", "kind": "luat", "name": "C", "quote": "c", "certainty": "mau_thuan"},
         {"id": "d", "kind": "luat", "name": "D", "quote": "d", "certainty": "chac"},
         {"id": "e", "kind": "luat", "name": "E", "quote": "e", "certainty": "chac"},
+        {"id": "moi", "kind": "luat", "name": "Mới phát sinh", "quote": "m", "certainty": "chac"},
     ])
     store.decide("dtc", "e", "bo", by="x")
-    kq = store.duyet_tat_ca("dtc", by="nguoi-duyet")
-    assert kq == {"da_duyet": 3, "bo_qua_mau_thuan": 1}
+    store.decide("dtc", "d", "dong_y", by="x", note="đã xem")
+    kq = store.duyet_tat_ca("dtc", ["a", "b", "c", "d", "e", "khong-co"], by="nguoi-duyet")
+    assert kq == {"da_duyet": 2, "bo_qua_mau_thuan": 1}
     doc = store.load("dtc")
     st = {i["id"]: i["status"] for i in doc["items"]}
-    assert st == {"a": "da_duyet", "b": "da_duyet", "c": "de_xuat", "d": "da_duyet", "e": "da_bo"}
-    a = next(i for i in doc["items"] if i["id"] == "a")
-    assert a["history"][-1]["action"] == "dong_y" and a["history"][-1]["by"] == "nguoi-duyet"
-    assert a["history"][-1]["note"] == "Duyệt tất cả"
-    # lần hai: không còn gì để duyệt, mục mâu thuẫn vẫn chờ
-    assert store.duyet_tat_ca("dtc", by="nguoi-duyet") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
-
-
-def test_duyet_tat_ca_theo_loai():
-    store.create("dtl", "Theo loại")
-    store.add_items("dtl", [
-        {"id": "a", "kind": "thuc_the", "name": "A", "quote": "a", "certainty": "chac"},
-        {"id": "d", "kind": "luat", "name": "D", "quote": "d", "certainty": "chac"},
-    ])
-    assert store.duyet_tat_ca("dtl", by="x", kind="luat") == {"da_duyet": 1, "bo_qua_mau_thuan": 0}
-    assert {i["id"]: i["status"] for i in store.load("dtl")["items"]} == {"a": "de_xuat", "d": "da_duyet"}
+    # "moi" không nằm trong ids (người duyệt chưa thấy) nên vẫn chờ duyệt
+    assert st == {"a": "da_duyet", "b": "da_duyet", "c": "de_xuat", "d": "da_duyet", "e": "da_bo", "moi": "de_xuat"}
+    by_id = {i["id"]: i for i in doc["items"]}
+    cuoi = by_id["a"]["history"][-1]
+    assert {k: cuoi[k] for k in ("action", "by", "note")} == {"action": "dong_y", "by": "nguoi-duyet",
+                                                              "note": "Duyệt tất cả"}
+    assert cuoi["at"] == by_id["b"]["history"][-1]["at"]  # một mốc cho cả lần duyệt
+    so_a = len(by_id["a"]["history"])
+    assert by_id["d"]["history"][-1]["note"] == "đã xem"  # không ghi thêm vào mục đã duyệt
+    so_d = len(by_id["d"]["history"])
+    assert store.duyet_tat_ca("dtc", ["a", "b", "c", "d"], by="nguoi-duyet") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
+    sau = {i["id"]: i for i in store.load("dtc")["items"]}
+    assert len(sau["a"]["history"]) == so_a and len(sau["d"]["history"]) == so_d

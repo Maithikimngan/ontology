@@ -315,7 +315,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   let domains = [], domain = new URLSearchParams(location.search).get("bo") || "", data = null,
       view = "", tab = "de_xuat", kind = "", editing = null, flash = "", busy = "", diffOut = null, poll = null;
   let accounts = [], accLoading = false, accPwUser = null, accNotice = "";
-  let dtc = { hoi: false, ketQua: "" };  // "Duyệt tất cả": đang hỏi lại, và câu báo sau khi duyệt
+  let dtc = { hoi: false, ketQua: "", ids: [] };  // "Duyệt tất cả": đang hỏi lại, câu báo, các mục đang hiện
+  const dtcMoi = () => ({ hoi: false, ketQua: "", ids: [] });
   let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
   let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
@@ -714,17 +715,23 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     }[tab];
     const done = tab === "de_xuat" && !s.de_xuat && data.items.length;
     // Nút "Duyệt tất cả": chỉ ở thẻ Chờ duyệt, cho người có quyền duyệt; theo bộ lọc loại đang chọn.
-    const coTheDuyet = items.filter((i) => i.certainty !== "mau_thuan").length;
+    const duocKem = items.filter((i) => i.certainty !== "mau_thuan");
+    const coTheDuyet = duocKem.length;
     const soMauThuan = items.length - coTheDuyet;
+    const hienDtc = tab === "de_xuat" && canDuyet();
+    if (hienDtc && dtc.hoi) dtc.ids = items.map((i) => i.id);  // máy chủ tự bỏ qua và đếm mục mâu thuẫn
     const ghiChuMT = soMauThuan ? ` ${soMauThuan} mục các nguồn nói khác nhau không được duyệt kèm, cần ghi căn cứ từng mục.` : "";
-    const dtcHtml = tab === "de_xuat" && canDuyet() && coTheDuyet
+    const dtcHtml = hienDtc && coTheDuyet
       ? (dtc.hoi
         ? `<div class="spread" style="gap:8px"><button class="btn btn-primary" data-dtc="lam" ${busy ? "disabled" : ""}>${icon("check-check")}Bấm lần nữa để duyệt ${coTheDuyet} mục</button>
              <button class="btn btn-ghost" data-dtc="thoi" ${busy ? "disabled" : ""}>Thôi</button></div>`
         : `<button class="btn btn-secondary" data-dtc="hoi" ${busy ? "disabled" : ""}>${icon("check-check")}Duyệt tất cả${kind ? " " + esc(KIND[kind][0].toLowerCase()) : ""} (${coTheDuyet})</button>`)
       : "";
-    const dtcGhiChu = dtc.hoi && coTheDuyet
-      ? `<p class="t-faint" style="margin-top:-8px">Mọi mục đang hiện sẽ được đồng ý mà không cần đọc từng câu trích.${ghiChuMT}</p>` : "";
+    const dtcGhiChu = !hienDtc ? ""
+      : dtc.hoi && coTheDuyet
+        ? `<p class="t-faint" style="margin-top:-8px">${coTheDuyet} mục đang hiện sẽ được đồng ý mà không cần đọc từng câu trích. Mục máy đề xuất thêm sau lúc này không bị duyệt kèm.${ghiChuMT}</p>`
+        : !coTheDuyet && soMauThuan && !dtc.ketQua
+          ? `<p class="t-faint" style="margin-top:-8px">Các mục còn lại đều là các nguồn nói khác nhau, không duyệt hàng loạt được: ghi căn cứ rồi đồng ý từng mục.</p>` : "";
     const dtcKetQua = dtc.ketQua
       ? `<div class="agent-state">${icon("circle-check")}<span>${esc(dtc.ketQua)}</span></div>` : "";
     const list = groups.length
@@ -1282,7 +1289,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   }
   function selectDomain(d) {
     domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null; resetGraph();
-    cauTruc = ctMoi(); dtc = { hoi: false, ketQua: "" };
+    cauTruc = ctMoi(); dtc = dtcMoi();
     history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
   }
   function upload(fileList) {
@@ -1320,24 +1327,29 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const b = ev.target.closest("button"); if (!b || !root.contains(b)) return;
     if (b.dataset.view) {
       view = b.dataset.view === "back" ? (data ? "docs" : "") : b.dataset.view;
-      flash = "";
+      flash = ""; dtc = dtcMoi();
       if (view === "review") tab = "de_xuat";
       if (view === "graph" && !graph.data && !graph.loading) { loadGraph(); return; }
       render();
       if (view === "docs") loadKetNoi();
     }
     else if (b.dataset.dismiss !== undefined) { flash = ""; render(); }
-    else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; dtc = { hoi: false, ketQua: "" }; render(); }
-    else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; dtc.hoi = false; render(); }
+    else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; dtc = dtcMoi(); render(); }
+    else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; dtc = dtcMoi(); render(); }
     else if (b.dataset.dtc !== undefined) {
-      if (b.dataset.dtc === "hoi") { dtc = { hoi: true, ketQua: "" }; render(); }
-      else if (b.dataset.dtc === "thoi") { dtc.hoi = false; render(); }
-      else act("dtc", async () => {
-        const r = await post(D() + "/duyet-tat-ca", { kind: kind || null });
-        dtc = { hoi: false, ketQua: `Đã duyệt ${r.da_duyet} mục.` + (r.bo_qua_mau_thuan
-          ? ` Còn ${r.bo_qua_mau_thuan} mục các nguồn nói khác nhau: ghi căn cứ rồi đồng ý từng mục.` : "") };
-        invalidateGraph();
-      });
+      if (b.dataset.dtc === "hoi") { dtc = dtcMoi(); dtc.hoi = true; render(); }
+      else if (b.dataset.dtc === "thoi") { dtc = dtcMoi(); render(); }
+      else {
+        // Chỉ gửi đúng các mục người duyệt đang thấy lúc bấm, để mục mới phát sinh sau đó không bị duyệt kèm.
+        const ids = dtc.ids.slice();
+        act("dtc", async () => {
+          const r = await post(D() + "/duyet-tat-ca", { ids });
+          dtc = dtcMoi();
+          dtc.ketQua = `Đã duyệt ${r.da_duyet} mục.` + (r.bo_qua_mau_thuan
+            ? ` Còn ${r.bo_qua_mau_thuan} mục các nguồn nói khác nhau: ghi căn cứ rồi đồng ý từng mục.` : "");
+          invalidateGraph();
+        });
+      }
     }
     else if (b.dataset.edit) { editing = b.dataset.edit; render(); const f = document.getElementById("e-name"); if (f) f.focus(); }
     else if (b.dataset.cancel !== undefined) { editing = null; render(); }
@@ -1364,9 +1376,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.save) {
       const changes = { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
             note = document.getElementById("e-note").value;
+      dtc = dtcMoi();
       act("save", async () => { await post(D() + "/decide", { item_id: b.dataset.save, action: "sua", changes, note }); editing = null; invalidateGraph(); });
     } else if (b.dataset.act) {
       const id = b.dataset.id, note = drafts[id] || "";
+      dtc = dtcMoi();
       act("decide", async () => { await post(D() + "/decide", { item_id: id, action: b.dataset.act, note }); delete drafts[id]; invalidateGraph(); });
     } else if (b.dataset.freeze !== undefined) {
       act("freeze", async () => { await post(D() + "/versions", { note: drafts.freeze || "" }); drafts.freeze = ""; invalidateGraph(); });

@@ -409,12 +409,12 @@ def decide(request: Request, domain: str, body: Decision) -> dict:
 
 
 class DuyetTatCa(BaseModel):
-    kind: str | None = None
+    ids: list[str] = Field(max_length=20_000)  # đúng các mục đang hiện trên màn hình người duyệt
 
 
 @app.post("/api/{domain}/duyet-tat-ca")
 def duyet_tat_ca(request: Request, domain: str, body: DuyetTatCa) -> dict:
-    kq = _guard(store.duyet_tat_ca, domain, by=_nguoi(request).ten, kind=body.kind or None)
+    kq = _guard(store.duyet_tat_ca, domain, body.ids, by=_nguoi(request).ten)
     return {**kq, "summary": store.summary(domain)}
 
 
