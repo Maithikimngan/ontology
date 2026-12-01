@@ -63,8 +63,11 @@ def start(domain: str, names: list[str] | None = None, runner=None, by: str = "n
             final["started_at"] = _STATE[domain]["started_at"]
             final["by"] = by
             final["finished_at"] = _now()
-            _STATE.pop(domain, None)
+        # Ghi kết quả ra tệp rồi mới bỏ trạng thái đang chạy: bỏ trước thì có một khoảng `status` đọc phải tệp của lần
+        # chạy trước (hoặc chưa có tệp).
         atomic_write(domain_dir(domain) / "last_job.json", json.dumps(final, ensure_ascii=False, indent=2))
+        with _LOCK:
+            _STATE.pop(domain, None)
 
     t = threading.Thread(target=work, daemon=True, name=f"propose-{domain}")
     t.start()
