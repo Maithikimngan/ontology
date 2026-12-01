@@ -1,0 +1,178 @@
+{
+  "de_xuat": {
+    "them": 150,
+    "trung_ma": 0,
+    "so_khoi": 4,
+    "bi_loai": [],
+    "co_mau_thuan": 3
+  },
+  "muc_mau_thuan_trong_khoi": [
+    "luat_tam_ngung_khong_lap_to_khai",
+    "qh_to_khai_bo_sung_sua_chinh_thuc"
+  ],
+  "co": [
+    {
+      "muc": "luat_han_gui_hoa_don",
+      "ten_muc": "Hạn gửi hoá đơn ngày 10",
+      "ghi_chu": "Mục đã có ghi hạn gửi hoá đơn là ngày 10 của tháng sau kỳ khai; tài liệu này ghi ngày 5.",
+      "nguon": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 13,
+        "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 5 của tháng sau kỳ khai.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      }
+    },
+    {
+      "muc": "tam_ngung",
+      "ten_muc": "Tạm ngưng",
+      "ghi_chu": "Mục đã có định nghĩa Tạm ngưng là do nợ phí dịch vụ quá hai kỳ khai liên tiếp, kéo dài tới khi thanh toán; tài liệu này định nghĩa là do hộ thông báo tạm ngừng kinh doanh. Khác điều kiện vào trạng thái (liên quan cả luat_no_phi_tam_ngung).",
+      "nguon": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 29,
+        "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      }
+    },
+    {
+      "muc": "to_khai_bo_sung",
+      "ten_muc": "Tờ khai bổ sung",
+      "ghi_chu": "Mục đã có định nghĩa tờ khai bổ sung là tờ khai đưa hoá đơn gửi sau hạn vào kỳ khai kế tiếp; tài liệu này định nghĩa là tờ khai sửa một tờ khai chính thức đã nộp (lập khi bị cơ quan thuế trả lại). Khác mục đích và điều kiện lập.",
+      "nguon": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      }
+    }
+  ],
+  "may_cham": {
+    "da_cham": 150,
+    "nghi_ngo": 2,
+    "khong_tra_loi": 0,
+    "model": "haiku",
+    "nghi_ngo_chi_tiet": [
+      {
+        "muc": "luat_dong_khieu_nai",
+        "ten_muc": "Trưởng nhóm đóng khiếu nại",
+        "ly_do": "Tài liệu chỉ nói khiếu nại được trưởng nhóm đóng. Không có câu nào nói kế toán phụ trách không được tự đóng; vế đó là suy diễn thêm."
+      },
+      {
+        "muc": "hop_dong_dich_vu",
+        "ten_muc": "Hợp đồng dịch vụ kê khai thuế",
+        "ly_do": "Câu trích chỉ nêu phạm vi áp dụng. Tài liệu không nói việc ký hợp đồng là điểm bắt đầu quy trình; bước 1 của mục 4 bắt đầu khi chủ hộ gửi yêu cầu và nhân viên tiếp nhận mở hồ sơ."
+      }
+    ]
+  },
+  "lech_nguon": [],
+  "loi_goi": [
+    {
+      "nhan": "de_xuat",
+      "model": [
+        "claude-fable-5-2"
+      ],
+      "chi_phi_usd": 0.5598418000000001,
+      "giay": 82.5,
+      "ky_tu_prompt": 3316
+    },
+    {
+      "nhan": "de_xuat",
+      "model": [
+        "claude-fable-5-2"
+      ],
+      "chi_phi_usd": 0.43808040000000004,
+      "giay": 55.8,
+      "ky_tu_prompt": 9777
+    },
+    {
+      "nhan": "de_xuat",
+      "model": [
+        "claude-fable-5-2"
+      ],
+      "chi_phi_usd": 0.2693684,
+      "giay": 21.5,
+      "ky_tu_prompt": 11666
+    },
+    {
+      "nhan": "de_xuat",
+      "model": [
+        "claude-fable-5-2"
+      ],
+      "chi_phi_usd": 1.0066724,
+      "giay": 143.8,
+      "ky_tu_prompt": 16226
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00364949,
+      "giay": 12.9,
+      "ky_tu_prompt": 8403
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00310468,
+      "giay": 12.4,
+      "ky_tu_prompt": 8550
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00337718,
+      "giay": 12.3,
+      "ky_tu_prompt": 10213
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00265718,
+      "giay": 9.1,
+      "ky_tu_prompt": 7275
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.0038476799999999996,
+      "giay": 15.0,
+      "ky_tu_prompt": 10710
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00310458,
+      "giay": 11.9,
+      "ky_tu_prompt": 9365
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00327938,
+      "giay": 10.5,
+      "ky_tu_prompt": 12373
+    },
+    {
+      "nhan": "cham",
+      "model": [
+        "claude-haiku-5-5"
+      ],
+      "chi_phi_usd": 0.00199478,
+      "giay": 6.3,
+      "ky_tu_prompt": 6692
+    }
+  ],
+  "tong_chi_phi_usd": 2.3
+}

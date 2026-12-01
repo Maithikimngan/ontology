@@ -1,0 +1,30 @@
+[
+  {
+    "dieu_kien": "haiku_md",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "dang_tai_lieu": "md",
+    "so_khoi": 4,
+    "them": 120,
+    "trung_ma": 0,
+    "co": 3,
+    "bi_loai": [],
+    "chi_phi_usd": 0.042,
+    "giay": 289
+  },
+  {
+    "dieu_kien": "haiku_pdf",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "dang_tai_lieu": "pdf",
+    "so_khoi": 4,
+    "them": 130,
+    "trung_ma": 0,
+    "co": 3,
+    "bi_loai": [],
+    "chi_phi_usd": 0.041,
+    "giay": 243
+  }
+]

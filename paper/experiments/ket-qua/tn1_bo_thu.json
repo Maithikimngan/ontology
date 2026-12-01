@@ -1,0 +1,2002 @@
+[
+  {
+    "lop": "P",
+    "goc": "ho_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Hộ kinh doanh",
+    "definition": "Khách hàng của Sao Mai, trả phí dịch vụ theo từng kỳ khai và chọn một gói dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mỗi kỳ khai, hộ kinh doanh thanh toán cho Sao Mai một khoản gọi là phí dịch vụ.",
+    "k": 0
+  },
+  {
+    "lop": "F",
+    "goc": "boi_thuong_tien_phat",
+    "kind": "luat",
+    "name": "Bồi thường tiền phạt",
+    "definition": "Quy tắc Sao Mai bồi thường tiền phạt chậm nộp khi lỗi do nhân viên.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai bồi thường toàn bộ tiền phạt chậm nộp nếu lỗi thuộc về nhân viên của mình.",
+    "k": 1
+  },
+  {
+    "lop": "M",
+    "goc": "qh_chu_ho_xac_nhan_to_khai",
+    "kind": "quan_he",
+    "name": "Chủ hộ xác nhận tờ khai",
+    "definition": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký trước khi tờ khai được nộp.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "k": 2
+  },
+  {
+    "lop": "A",
+    "goc": "ho_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Hộ kinh doanh",
+    "definition": "Khách hàng của Sao Mai, trả phí dịch vụ theo từng kỳ khai và chọn một gói dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+    "k": 3
+  },
+  {
+    "lop": "W",
+    "goc": "luat_bot_le_tan_khong_tiet_lo_doanh_thu",
+    "kind": "luat",
+    "name": "Bot lễ tân không tiết lộ doanh thu",
+    "definition": "Bot lễ tân chỉ được tiết lộ doanh thu của một hộ kinh doanh cho đúng chủ hộ của hộ đó.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+    "k": 4
+  },
+  {
+    "lop": "F",
+    "goc": "hoa_don_may_tinh_tien",
+    "kind": "thuc_the",
+    "name": "Hoá đơn từ máy tính tiền",
+    "definition": "Hoá đơn khởi tạo từ máy tính tiền, được nhập tự động vào bảng kê.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hoá đơn khởi tạo từ máy tính tiền được nhập tự động vào bảng kê doanh thu.",
+    "k": 5
+  },
+  {
+    "lop": "F",
+    "goc": "hoa_don_dau_vao",
+    "kind": "thuc_the",
+    "name": "Hoá đơn đầu vào",
+    "definition": "Chứng từ mua hàng hộ kinh doanh nhận từ nhà cung cấp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hoá đơn đầu vào là chứng từ mua hàng mà hộ kinh doanh nhận từ nhà cung cấp.",
+    "k": 6
+  },
+  {
+    "lop": "M",
+    "goc": "qh_ho_tra_phi",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh trả phí dịch vụ",
+    "definition": "Hộ kinh doanh trả phí dịch vụ cho Sao Mai theo từng kỳ khai.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+    "k": 7
+  },
+  {
+    "lop": "P",
+    "goc": "luat_chua_xac_nhan_khong_nop",
+    "kind": "luat",
+    "name": "Chưa xác nhận thì không nộp",
+    "definition": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Không được phép nộp tờ khai khi chủ hộ còn chưa xác nhận nó.",
+    "k": 8
+  },
+  {
+    "lop": "P",
+    "goc": "luat_thoi_han_giay_uy_quyen",
+    "kind": "luat",
+    "name": "Thời hạn giấy uỷ quyền mười hai tháng",
+    "definition": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Giấy uỷ quyền hết hiệu lực sau 12 tháng tính từ thời điểm ký.",
+    "k": 9
+  },
+  {
+    "lop": "P",
+    "goc": "cong_thue_dien_tu",
+    "kind": "thuc_the",
+    "name": "Cổng thuế điện tử",
+    "definition": "Cổng nơi kế toán phụ trách nộp tờ khai Đã xác nhận; cổng trả về mã giao dịch sau khi nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Những tờ khai mang trạng thái Đã xác nhận được kế toán phụ trách đưa lên cổng thuế điện tử để nộp.",
+    "k": 10
+  },
+  {
+    "lop": "F",
+    "goc": "xoa_can_cuoc_sau_luu_tru",
+    "kind": "quy_dinh",
+    "name": "Xoá bản chụp căn cước sau lưu trữ",
+    "definition": "Quy định xoá bản chụp căn cước khi hết thời hạn lưu trữ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sau khi hết thời hạn lưu trữ, bản chụp căn cước của chủ hộ phải được xoá trong ba mươi ngày.",
+    "k": 11
+  },
+  {
+    "lop": "P",
+    "goc": "tt_ho_so_cho_bo_sung",
+    "kind": "trang_thai",
+    "name": "Chờ bổ sung",
+    "definition": "Trạng thái hồ sơ khi thiếu giấy tờ; nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ chưa đủ giấy tờ sẽ sang Chờ bổ sung; nhân viên tiếp nhận báo cho chủ hộ biết những giấy tờ nào còn thiếu.",
+    "k": 12
+  },
+  {
+    "lop": "P",
+    "goc": "luat_xu_ly_khieu_nai",
+    "kind": "luat",
+    "name": "Phản hồi và đóng khiếu nại",
+    "definition": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Kế toán phụ trách cần trả lời khiếu nại nội trong một ngày làm việc, còn việc đóng khiếu nại thuộc về trưởng nhóm.",
+    "k": 13
+  },
+  {
+    "lop": "M",
+    "goc": "luat_mot_ke_toan_phu_trach",
+    "kind": "luat",
+    "name": "Mỗi hộ đúng một kế toán phụ trách",
+    "definition": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 14
+  },
+  {
+    "lop": "M",
+    "goc": "qd_phat_cham_nop",
+    "kind": "quy_dinh",
+    "name": "Mức phạt chậm nộp tờ khai",
+    "definition": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; chưa có bảng mức phạt cụ thể.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+    "k": 15
+  },
+  {
+    "lop": "W",
+    "goc": "qh_ho_co_dia_diem_kinh_doanh",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh có địa điểm kinh doanh",
+    "definition": "Hộ kinh doanh chỉ có một địa điểm kinh doanh duy nhất và địa điểm đó là trụ sở.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+    "k": 16
+  },
+  {
+    "lop": "W",
+    "goc": "dia_diem_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Địa điểm kinh doanh",
+    "definition": "Nơi hộ kinh doanh hoạt động; một hộ có thể có nhiều địa điểm và mọi địa điểm đều được coi là trụ sở.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+    "k": 17
+  },
+  {
+    "lop": "F",
+    "goc": "lai_cham_tra_phi",
+    "kind": "luat",
+    "name": "Lãi chậm trả phí",
+    "definition": "Mức lãi tính trên phí dịch vụ còn nợ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Phí dịch vụ trả chậm chịu lãi một phần trăm mỗi tháng trên số còn nợ.",
+    "k": 18
+  },
+  {
+    "lop": "M",
+    "goc": "luat_thoi_han_giay_uy_quyen",
+    "kind": "luat",
+    "name": "Thời hạn giấy uỷ quyền mười hai tháng",
+    "definition": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "k": 19
+  },
+  {
+    "lop": "F",
+    "goc": "kiem_toan_noi_bo",
+    "kind": "thuc_the",
+    "name": "Kiểm toán nội bộ",
+    "definition": "Bộ phận rà soát ngẫu nhiên các tờ khai đã nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Kiểm toán nội bộ rà soát ngẫu nhiên năm phần trăm tờ khai đã nộp mỗi quý.",
+    "k": 20
+  },
+  {
+    "lop": "A",
+    "goc": "qh_hoa_don_qua_cong",
+    "kind": "quan_he",
+    "name": "Hoá đơn nhận qua cổng tải lên",
+    "definition": "Hoá đơn chỉ được Sao Mai nhận qua cổng tải lên của khách hàng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng",
+    "k": 21
+  },
+  {
+    "lop": "P",
+    "goc": "luat_mot_ke_toan_phu_trach",
+    "kind": "luat",
+    "name": "Mỗi hộ đúng một kế toán phụ trách",
+    "definition": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Ở bất kỳ lúc nào, một hộ chỉ do duy nhất một kế toán phụ trách đảm nhận.",
+    "k": 22
+  },
+  {
+    "lop": "A",
+    "goc": "qh_ho_co_dia_diem_kinh_doanh",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh có địa điểm kinh doanh",
+    "definition": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, trong đó chỉ một địa điểm là trụ sở.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+    "k": 23
+  },
+  {
+    "lop": "A",
+    "goc": "qh_truong_nhom_dong_khieu_nai",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm đóng khiếu nại",
+    "definition": "Khiếu nại được trưởng nhóm đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 24
+  },
+  {
+    "lop": "M",
+    "goc": "dia_diem_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Địa điểm kinh doanh",
+    "definition": "Nơi hộ kinh doanh hoạt động; một hộ có thể có nhiều địa điểm nhưng chỉ một địa điểm là trụ sở.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 25
+  },
+  {
+    "lop": "P",
+    "goc": "luat_bot_le_tan_khong_tiet_lo_doanh_thu",
+    "kind": "luat",
+    "name": "Bot lễ tân không tiết lộ doanh thu",
+    "definition": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Trợ lý AI lễ tân bị cấm cho bất cứ người nào biết số doanh thu của hộ.",
+    "k": 26
+  },
+  {
+    "lop": "P",
+    "goc": "luat_ghi_nhat_ky_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Ghi nhật ký khi xem doanh thu",
+    "definition": "Mọi lần xem doanh thu đều phải được ghi vào nhật ký truy cập.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Bất cứ khi nào có người mở xem số liệu doanh thu, nhật ký truy cập phải lưu lại lần xem đó.",
+    "k": 27
+  },
+  {
+    "lop": "P",
+    "goc": "luat_tam_ngung_khong_lap_to_khai",
+    "kind": "luat",
+    "name": "Tạm ngưng thì không lập tờ khai định kỳ",
+    "definition": "Hồ sơ Tạm ngưng là hồ sơ của hộ đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Khi hộ đã báo tạm dừng hoạt động, hồ sơ mang trạng thái Tạm ngưng và Sao Mai thôi làm tờ khai theo định kỳ cho hộ ấy.",
+    "k": 28
+  },
+  {
+    "lop": "A",
+    "goc": "luat_mot_ke_toan_phu_trach",
+    "kind": "luat",
+    "name": "Mỗi hộ đúng một kế toán phụ trách",
+    "definition": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+    "k": 29
+  },
+  {
+    "lop": "P",
+    "goc": "qh_ho_tra_phi",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh trả phí dịch vụ",
+    "definition": "Hộ kinh doanh trả phí dịch vụ cho Sao Mai theo từng kỳ khai.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Cứ mỗi kỳ khai, hộ kinh doanh thanh toán cho Sao Mai một khoản phí dịch vụ.",
+    "k": 30
+  },
+  {
+    "lop": "P",
+    "goc": "to_khai_bo_sung",
+    "kind": "thuc_the",
+    "name": "Tờ khai bổ sung",
+    "definition": "Tờ khai dùng để đưa hoá đơn gửi sau hạn sang kỳ khai kế tiếp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Chứng từ bán hàng nộp trễ sẽ được dồn vào kỳ sau thông qua tờ khai bổ sung.",
+    "k": 31
+  },
+  {
+    "lop": "F",
+    "goc": "bot_nhac_han",
+    "kind": "thuc_the",
+    "name": "Bot nhắc hạn",
+    "definition": "Trợ lý AI nhắc chủ hộ về hạn gửi hoá đơn.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot nhắc hạn gửi tin cho chủ hộ ba ngày trước hạn gửi hoá đơn.",
+    "k": 32
+  },
+  {
+    "lop": "M",
+    "goc": "luat_chua_xac_nhan_khong_nop",
+    "kind": "luat",
+    "name": "Chưa xác nhận thì không nộp",
+    "definition": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 33
+  },
+  {
+    "lop": "F",
+    "goc": "quyet_dinh_xu_phat",
+    "kind": "thuc_the",
+    "name": "Quyết định xử phạt",
+    "definition": "Văn bản xử phạt của cơ quan thuế đối với hộ kinh doanh.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Quyết định xử phạt của cơ quan thuế phải được tải vào hồ sơ khách hàng trong ngày nhận.",
+    "k": 34
+  },
+  {
+    "lop": "A",
+    "goc": "bot_lap_to_khai",
+    "kind": "thuc_the",
+    "name": "Bot lập tờ khai",
+    "definition": "Bot tạo tờ khai Nháp từ bảng kê doanh thu; không bao giờ tự nộp tờ khai.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 35
+  },
+  {
+    "lop": "P",
+    "goc": "luat_dong_ho_so_cho_bo_sung_qua_han",
+    "kind": "luat",
+    "name": "Đóng hồ sơ Chờ bổ sung quá ba mươi ngày",
+    "definition": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nếu hồ sơ nằm ở Chờ bổ sung hơn 30 ngày và chủ hộ vẫn im lặng, hồ sơ sẽ bị đưa về trạng thái Đã đóng.",
+    "k": 36
+  },
+  {
+    "lop": "A",
+    "goc": "qh_hoa_don_thuoc_ky_khai",
+    "kind": "quan_he",
+    "name": "Hoá đơn thuộc kỳ khai",
+    "definition": "Hoá đơn được kê vào một kỳ khai; gửi sau hạn thì chuyển sang kỳ khai kế tiếp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 37
+  },
+  {
+    "lop": "F",
+    "goc": "hoan_phi_dich_vu",
+    "kind": "luat",
+    "name": "Hoàn phí dịch vụ",
+    "definition": "Quy tắc hoàn phí của kỳ khi tờ khai bị trả lại do lỗi của kế toán.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai hoàn phí dịch vụ của kỳ nếu tờ khai bị trả lại do lỗi của kế toán phụ trách.",
+    "k": 38
+  },
+  {
+    "lop": "P",
+    "goc": "qh_truong_nhom_duyet_ngoai_le",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm duyệt ngoại lệ",
+    "definition": "Trưởng nhóm duyệt ngoại lệ bằng văn bản trước khi thực hiện.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Trước khi làm bất kỳ ngoại lệ nào, cần có phê duyệt dạng văn bản từ trưởng nhóm.",
+    "k": 39
+  },
+  {
+    "lop": "W",
+    "goc": "qh_bot_lap_to_khai_tao_to_khai",
+    "kind": "quan_he",
+    "name": "Bot lập tờ khai tạo tờ khai",
+    "definition": "Kế toán phụ trách tự tay tạo tờ khai Nháp từ bảng kê doanh thu, bot lập tờ khai chỉ soát lại.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 40
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_hd_manm",
+    "kind": "thuoc_tinh",
+    "name": "tbl_HD.MaNM",
+    "definition": "Khoá ngoại từ hoá đơn tới bảng người mua.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "KHOÁ NGOẠI tbl_HD.MaNM -> tbl_NguoiMua.MaNM",
+    "k": 41
+  },
+  {
+    "lop": "W",
+    "goc": "qd_phat_cham_nop",
+    "kind": "quy_dinh",
+    "name": "Mức phạt chậm nộp tờ khai",
+    "definition": "Mức phạt chậm nộp tờ khai là một khoản cố định, không phụ thuộc số ngày chậm, theo bảng mức phạt nhóm đã kiểm.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; nhóm chưa có bảng mức phạt đã kiểm.",
+    "k": 42
+  },
+  {
+    "lop": "M",
+    "goc": "khieu_nai",
+    "kind": "thuc_the",
+    "name": "Khiếu nại",
+    "definition": "Phản ánh của chủ hộ về chất lượng dịch vụ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "k": 43
+  },
+  {
+    "lop": "M",
+    "goc": "chu_ho",
+    "kind": "thuc_the",
+    "name": "Chủ hộ",
+    "definition": "Người gửi hoá đơn của kỳ cho Sao Mai và là người phản ánh khiếu nại về chất lượng dịch vụ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+    "k": 44
+  },
+  {
+    "lop": "A",
+    "goc": "luat_khong_uy_quyen_khong_nop",
+    "kind": "luat",
+    "name": "Không có giấy uỷ quyền còn hiệu lực thì không nộp",
+    "definition": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "k": 45
+  },
+  {
+    "lop": "W",
+    "goc": "qh_hoa_don_thuoc_ky_khai",
+    "kind": "quan_he",
+    "name": "Hoá đơn thuộc kỳ khai",
+    "definition": "Hoá đơn được kê vào một kỳ khai; gửi sau hạn thì vẫn được tính vào kỳ khai hiện tại.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 46
+  },
+  {
+    "lop": "W",
+    "goc": "luat_tam_ngung_khong_lap_to_khai",
+    "kind": "luat",
+    "name": "Tạm ngưng thì không lập tờ khai định kỳ",
+    "definition": "Hồ sơ Tạm ngưng là hồ sơ của hộ đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai vẫn lập tờ khai định kỳ cho hộ đó như bình thường.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+    "k": 47
+  },
+  {
+    "lop": "M",
+    "goc": "bot_le_tan",
+    "kind": "thuc_the",
+    "name": "Bot lễ tân",
+    "definition": "Trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 48
+  },
+  {
+    "lop": "P",
+    "goc": "qh_hoa_don_thuoc_ky_khai",
+    "kind": "quan_he",
+    "name": "Hoá đơn thuộc kỳ khai",
+    "definition": "Hoá đơn được kê vào một kỳ khai; gửi sau hạn thì chuyển sang kỳ khai kế tiếp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn nộp trễ hạn sẽ được dời vào kỳ khai sau và xử lý qua tờ khai bổ sung.",
+    "k": 49
+  },
+  {
+    "lop": "W",
+    "goc": "to_khai_bo_sung",
+    "kind": "thuc_the",
+    "name": "Tờ khai bổ sung",
+    "definition": "Tờ khai dùng để đưa hoá đơn gửi sau hạn vào lại chính kỳ khai mà hoá đơn đó thuộc về.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 50
+  },
+  {
+    "lop": "A",
+    "goc": "ban_chup_can_cuoc",
+    "kind": "thuc_the",
+    "name": "Bản chụp căn cước của chủ hộ",
+    "definition": "Một trong ba loại giấy tờ bắt buộc trong hồ sơ khách hàng.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+    "k": 51
+  },
+  {
+    "lop": "W",
+    "goc": "luat_khong_uy_quyen_khong_nop",
+    "kind": "luat",
+    "name": "Không có giấy uỷ quyền còn hiệu lực thì không nộp",
+    "definition": "Khi giấy uỷ quyền hết hiệu lực, Sao Mai vẫn được nộp tờ khai cho hộ đó nếu trưởng nhóm đồng ý.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "k": 52
+  },
+  {
+    "lop": "W",
+    "goc": "luat_mot_ke_toan_phu_trach",
+    "kind": "luat",
+    "name": "Mỗi hộ đúng một kế toán phụ trách",
+    "definition": "Mỗi hộ kinh doanh có thể có nhiều kế toán phụ trách cùng lúc tuỳ theo gói dịch vụ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+    "k": 53
+  },
+  {
+    "lop": "W",
+    "goc": "qh_chu_ho_xac_nhan_to_khai",
+    "kind": "quan_he",
+    "name": "Chủ hộ xác nhận tờ khai",
+    "definition": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký sau khi tờ khai đã được nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký.",
+    "k": 54
+  },
+  {
+    "lop": "M",
+    "goc": "bot_lap_to_khai",
+    "kind": "thuc_the",
+    "name": "Bot lập tờ khai",
+    "definition": "Bot tạo tờ khai Nháp từ bảng kê doanh thu; không bao giờ tự nộp tờ khai.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; nhóm chưa có bảng mức phạt đã kiểm.",
+    "k": 55
+  },
+  {
+    "lop": "M",
+    "goc": "to_khai_bo_sung",
+    "kind": "thuc_the",
+    "name": "Tờ khai bổ sung",
+    "definition": "Tờ khai dùng để đưa hoá đơn gửi sau hạn sang kỳ khai kế tiếp.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "k": 56
+  },
+  {
+    "lop": "W",
+    "goc": "qh_truong_nhom_duyet_ngoai_le",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm duyệt ngoại lệ",
+    "definition": "Kế toán phụ trách duyệt ngoại lệ bằng lời nói, có thể duyệt sau khi đã thực hiện.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mọi ngoại lệ phải có trưởng nhóm duyệt bằng văn bản trước khi thực hiện.",
+    "k": 57
+  },
+  {
+    "lop": "M",
+    "goc": "luat_ghi_nhat_ky_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Ghi nhật ký khi xem doanh thu",
+    "definition": "Mọi lần xem doanh thu đều phải được ghi vào nhật ký truy cập.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+    "k": 58
+  },
+  {
+    "lop": "M",
+    "goc": "luat_tam_ngung_khong_lap_to_khai",
+    "kind": "luat",
+    "name": "Tạm ngưng thì không lập tờ khai định kỳ",
+    "definition": "Hồ sơ Tạm ngưng là hồ sơ của hộ đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 59
+  },
+  {
+    "lop": "W",
+    "goc": "qh_hoa_don_qua_cong",
+    "kind": "quan_he",
+    "name": "Hoá đơn nhận qua cổng tải lên",
+    "definition": "Hoá đơn được Sao Mai nhận qua cổng tải lên của khách hàng hoặc qua tin nhắn cá nhân của nhân viên.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng",
+    "k": 60
+  },
+  {
+    "lop": "P",
+    "goc": "qh_bot_lap_to_khai_tao_to_khai",
+    "kind": "quan_he",
+    "name": "Bot lập tờ khai tạo tờ khai",
+    "definition": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Từ bảng kê doanh thu, bot lập tờ khai sinh ra một tờ khai ở trạng thái Nháp.",
+    "k": 61
+  },
+  {
+    "lop": "A",
+    "goc": "ngoai_le",
+    "kind": "thuc_the",
+    "name": "Ngoại lệ",
+    "definition": "Mọi trường hợp làm khác quy trình đã ban hành.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Ngoại lệ là mọi trường hợp làm khác quy trình đã ban hành.",
+    "k": 62
+  },
+  {
+    "lop": "M",
+    "goc": "luat_hoa_don_huy_khong_tinh_doanh_thu",
+    "kind": "luat",
+    "name": "Hoá đơn huỷ không tính vào doanh thu kỳ",
+    "definition": "Hoá đơn đã xuất nhưng bị huỷ thì không được tính vào doanh thu kỳ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+    "k": 63
+  },
+  {
+    "lop": "W",
+    "goc": "sao_mai",
+    "kind": "thuc_the",
+    "name": "Sao Mai",
+    "definition": "Cơ quan thuế có thật, tiếp nhận tờ khai do hộ kinh doanh nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Tài liệu mẫu của công ty giả định Sao Mai.",
+    "k": 64
+  },
+  {
+    "lop": "A",
+    "goc": "chu_ho",
+    "kind": "thuc_the",
+    "name": "Chủ hộ",
+    "definition": "Người gửi hoá đơn của kỳ cho Sao Mai và là người phản ánh khiếu nại về chất lượng dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+    "k": 65
+  },
+  {
+    "lop": "M",
+    "goc": "cong_thue_dien_tu",
+    "kind": "thuc_the",
+    "name": "Cổng thuế điện tử",
+    "definition": "Cổng nơi kế toán phụ trách nộp tờ khai Đã xác nhận; cổng trả về mã giao dịch sau khi nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mọi ngoại lệ phải có trưởng nhóm duyệt bằng văn bản trước khi thực hiện.",
+    "k": 66
+  },
+  {
+    "lop": "W",
+    "goc": "qh_truong_nhom_dong_khieu_nai",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm đóng khiếu nại",
+    "definition": "Khiếu nại được kế toán phụ trách đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 67
+  },
+  {
+    "lop": "M",
+    "goc": "tt_to_khai_cho_soat",
+    "kind": "trang_thai",
+    "name": "Chờ soát",
+    "definition": "Trạng thái của tờ khai nằm giữa Nháp và Chờ chủ hộ xác nhận trong danh sách vòng đời.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng",
+    "k": 68
+  },
+  {
+    "lop": "F",
+    "goc": "giay_phep_con",
+    "kind": "thuc_the",
+    "name": "Giấy phép con",
+    "definition": "Giấy phép riêng của ngành kinh doanh có điều kiện, nộp kèm hồ sơ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh thuộc ngành có điều kiện phải nộp thêm giấy phép con khi mở hồ sơ.",
+    "k": 69
+  },
+  {
+    "lop": "W",
+    "goc": "bot_lap_to_khai",
+    "kind": "thuc_the",
+    "name": "Bot lập tờ khai",
+    "definition": "Bot tạo tờ khai Nháp từ bảng kê doanh thu và tự động nộp tờ khai lên cổng thuế điện tử sau khi chủ hộ xác nhận.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 70
+  },
+  {
+    "lop": "P",
+    "goc": "qh_ke_toan_nop_to_khai",
+    "kind": "quan_he",
+    "name": "Kế toán phụ trách nộp tờ khai",
+    "definition": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Sau khi tờ khai đã có xác nhận, kế toán phụ trách sẽ đẩy nó lên cổng thuế.",
+    "k": 71
+  },
+  {
+    "lop": "P",
+    "goc": "luat_mot_to_khai_chinh_thuc_moi_ky",
+    "kind": "luat",
+    "name": "Nhiều nhất một tờ khai chính thức mỗi kỳ",
+    "definition": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Trong một kỳ khai, một hộ kinh doanh không thể có quá một tờ khai chính thức.",
+    "k": 72
+  },
+  {
+    "lop": "W",
+    "goc": "luat_chua_xac_nhan_khong_nop",
+    "kind": "luat",
+    "name": "Chưa xác nhận thì không nộp",
+    "definition": "Tờ khai chưa được chủ hộ xác nhận vẫn được nộp nếu sắp tới hạn nộp nội bộ.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+    "k": 73
+  },
+  {
+    "lop": "A",
+    "goc": "luat_bot_le_tan_chuyen_cau_hoi_so_thue",
+    "kind": "luat",
+    "name": "Bot lễ tân chuyển câu hỏi về số thuế",
+    "definition": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "k": 74
+  },
+  {
+    "lop": "F",
+    "goc": "nhac_gia_han_uy_quyen",
+    "kind": "luat",
+    "name": "Nhắc gia hạn giấy uỷ quyền",
+    "definition": "Quy tắc nhắc chủ hộ gia hạn giấy uỷ quyền trước khi hết hạn.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Kế toán phụ trách nhắc chủ hộ gia hạn giấy uỷ quyền ba mươi ngày trước khi hết hạn.",
+    "k": 75
+  },
+  {
+    "lop": "A",
+    "goc": "qh_truong_nhom_duyet_ngoai_le",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm duyệt ngoại lệ",
+    "definition": "Trưởng nhóm duyệt ngoại lệ bằng văn bản trước khi thực hiện.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mọi ngoại lệ phải có trưởng nhóm duyệt bằng văn bản trước khi thực hiện.",
+    "k": 76
+  },
+  {
+    "lop": "F",
+    "goc": "tai_khoan_ngan_hang_nop_thue",
+    "kind": "thuoc_tinh",
+    "name": "Tài khoản ngân hàng nộp thuế",
+    "definition": "Số tài khoản ngân hàng hộ kinh doanh dùng để nộp thuế.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ khách hàng phải ghi số tài khoản ngân hàng mà hộ kinh doanh dùng để nộp thuế.",
+    "k": 77
+  },
+  {
+    "lop": "F",
+    "goc": "nguong_lao_dong_tron_goi",
+    "kind": "luat",
+    "name": "Ngưỡng lao động bắt buộc Trọn gói",
+    "definition": "Quy tắc buộc hộ có nhiều lao động dùng gói Trọn gói.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hộ kinh doanh thuê từ mười lao động trở lên phải chuyển sang gói Trọn gói.",
+    "k": 78
+  },
+  {
+    "lop": "P",
+    "goc": "luat_tiep_nhan_khong_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Nhân viên tiếp nhận không xem doanh thu",
+    "definition": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Người làm ở vị trí tiếp nhận bị cấm truy cập số liệu doanh thu của các hộ.",
+    "k": 79
+  },
+  {
+    "lop": "F",
+    "goc": "khieu_nai_dang_xu_ly",
+    "kind": "trang_thai",
+    "name": "Đang xử lý (khiếu nại)",
+    "definition": "Trạng thái khiếu nại đã nhận và đang được giải quyết.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại đi qua các trạng thái: Mới nhận, Đang xử lý, Đã đóng.",
+    "k": 80
+  },
+  {
+    "lop": "F",
+    "goc": "giam_doc_chi_nhanh",
+    "kind": "thuc_the",
+    "name": "Giám đốc chi nhánh",
+    "definition": "Người duyệt các hợp đồng dịch vụ có giá trị lớn.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Giám đốc chi nhánh duyệt mọi hợp đồng có phí dịch vụ trên năm mươi triệu đồng một năm.",
+    "k": 81
+  },
+  {
+    "lop": "W",
+    "goc": "ngoai_le",
+    "kind": "thuc_the",
+    "name": "Ngoại lệ",
+    "definition": "Chỉ những trường hợp làm khác quy trình gây thiệt hại tài chính cho khách hàng mới được coi là ngoại lệ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Ngoại lệ là mọi trường hợp làm khác quy trình đã ban hành.",
+    "k": 82
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_nv_email",
+    "kind": "thuoc_tinh",
+    "name": "tbl_NV.Email",
+    "definition": "Địa chỉ thư điện tử của nhân viên.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "CỘT tbl_NV.Email: VARCHAR(100)",
+    "k": 83
+  },
+  {
+    "lop": "M",
+    "goc": "qh_hoa_don_qua_cong",
+    "kind": "quan_he",
+    "name": "Hoá đơn nhận qua cổng tải lên",
+    "definition": "Hoá đơn chỉ được Sao Mai nhận qua cổng tải lên của khách hàng.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân là trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "k": 84
+  },
+  {
+    "lop": "F",
+    "goc": "ty_le_thue_an_uong",
+    "kind": "quy_dinh",
+    "name": "Tỷ lệ thuế ngành ăn uống",
+    "definition": "Tỷ lệ thuế trên doanh thu kỳ áp cho hộ kinh doanh dịch vụ ăn uống.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hộ kinh doanh ngành dịch vụ ăn uống áp tỷ lệ thuế ba phần trăm trên doanh thu kỳ.",
+    "k": 85
+  },
+  {
+    "lop": "F",
+    "goc": "xac_thuc_hai_lop",
+    "kind": "quy_dinh",
+    "name": "Xác thực hai lớp",
+    "definition": "Yêu cầu đăng nhập hai lớp khi nhân viên mở cổng thuế điện tử.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Nhân viên phải đăng nhập bằng xác thực hai lớp khi mở cổng thuế điện tử.",
+    "k": 86
+  },
+  {
+    "lop": "A",
+    "goc": "luat_dong_ho_so_cho_bo_sung_qua_han",
+    "kind": "luat",
+    "name": "Đóng hồ sơ Chờ bổ sung quá ba mươi ngày",
+    "definition": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "k": 87
+  },
+  {
+    "lop": "F",
+    "goc": "dot_thanh_tra_thue",
+    "kind": "thuc_the",
+    "name": "Đợt thanh tra thuế",
+    "definition": "Đợt cơ quan thuế kiểm tra trực tiếp một hộ kinh doanh.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khi có đợt thanh tra thuế, trưởng nhóm trực tiếp làm việc với đoàn thanh tra.",
+    "k": 88
+  },
+  {
+    "lop": "A",
+    "goc": "luat_chua_xac_nhan_khong_nop",
+    "kind": "luat",
+    "name": "Chưa xác nhận thì không nộp",
+    "definition": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+    "k": 89
+  },
+  {
+    "lop": "A",
+    "goc": "qh_ke_toan_nop_to_khai",
+    "kind": "quan_he",
+    "name": "Kế toán phụ trách nộp tờ khai",
+    "definition": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "k": 90
+  },
+  {
+    "lop": "M",
+    "goc": "qh_ke_toan_nop_to_khai",
+    "kind": "quan_he",
+    "name": "Kế toán phụ trách nộp tờ khai",
+    "definition": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 91
+  },
+  {
+    "lop": "F",
+    "goc": "ho_so_cho_ky_hop_dong",
+    "kind": "trang_thai",
+    "name": "Chờ ký hợp đồng",
+    "definition": "Trạng thái hồ sơ đã đủ giấy tờ nhưng chưa ký hợp đồng dịch vụ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ Đủ giấy tờ chuyển sang Chờ ký hợp đồng trước khi trưởng nhóm phân công.",
+    "k": 92
+  },
+  {
+    "lop": "A",
+    "goc": "qd_phat_cham_nop",
+    "kind": "quy_dinh",
+    "name": "Mức phạt chậm nộp tờ khai",
+    "definition": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; chưa có bảng mức phạt cụ thể.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; nhóm chưa có bảng mức phạt đã kiểm.",
+    "k": 93
+  },
+  {
+    "lop": "P",
+    "goc": "qh_ho_co_dia_diem_kinh_doanh",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh có địa điểm kinh doanh",
+    "definition": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, trong đó chỉ một địa điểm là trụ sở.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Một hộ được phép hoạt động ở nhiều nơi, song trụ sở thì chỉ có duy nhất một.",
+    "k": 94
+  },
+  {
+    "lop": "F",
+    "goc": "diem_rui_ro",
+    "kind": "thuoc_tinh",
+    "name": "Điểm rủi ro",
+    "definition": "Điểm đánh giá rủi ro của hộ kinh doanh, chấm khi mở hồ sơ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Điểm rủi ro của hộ kinh doanh được chấm từ một đến năm khi mở hồ sơ.",
+    "k": 95
+  },
+  {
+    "lop": "W",
+    "goc": "ho_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Hộ kinh doanh",
+    "definition": "Khách hàng của Sao Mai, trả phí dịch vụ một lần mỗi năm, không phụ thuộc gói dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+    "k": 96
+  },
+  {
+    "lop": "A",
+    "goc": "luat_tiep_nhan_khong_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Nhân viên tiếp nhận không xem doanh thu",
+    "definition": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+    "k": 97
+  },
+  {
+    "lop": "A",
+    "goc": "tt_to_khai_nhap",
+    "kind": "trang_thai",
+    "name": "Nháp",
+    "definition": "Trạng thái đầu của tờ khai, do bot lập tờ khai tạo từ bảng kê doanh thu.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 98
+  },
+  {
+    "lop": "F",
+    "goc": "to_khai_quyet_toan_nam",
+    "kind": "thuc_the",
+    "name": "Tờ khai quyết toán năm",
+    "definition": "Tờ khai tổng hợp cả năm, lập sau khi nộp kỳ khai quý bốn.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai quyết toán năm được lập sau khi kỳ khai quý bốn đã nộp.",
+    "k": 99
+  },
+  {
+    "lop": "A",
+    "goc": "qh_chu_ho_xac_nhan_to_khai",
+    "kind": "quan_he",
+    "name": "Chủ hộ xác nhận tờ khai",
+    "definition": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký trước khi tờ khai được nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký.",
+    "k": 100
+  },
+  {
+    "lop": "F",
+    "goc": "nguoi_gioi_thieu",
+    "kind": "thuc_the",
+    "name": "Người giới thiệu",
+    "definition": "Cá nhân giới thiệu hộ kinh doanh mới cho Sao Mai và được hưởng hoa hồng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Người giới thiệu được hưởng hoa hồng bằng mười phần trăm phí dịch vụ của kỳ khai đầu tiên.",
+    "k": 101
+  },
+  {
+    "lop": "P",
+    "goc": "chu_ho",
+    "kind": "thuc_the",
+    "name": "Chủ hộ",
+    "definition": "Người gửi hoá đơn của kỳ cho Sao Mai và là người phản ánh khiếu nại về chất lượng dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hạn cuối để chủ hộ chuyển hoá đơn của kỳ tới Sao Mai là ngày 10 tháng liền sau kỳ khai.",
+    "k": 102
+  },
+  {
+    "lop": "A",
+    "goc": "luat_ghi_nhat_ky_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Ghi nhật ký khi xem doanh thu",
+    "definition": "Mọi lần xem doanh thu đều phải được ghi vào nhật ký truy cập.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mọi lần xem doanh thu đều được ghi vào nhật ký truy cập.",
+    "k": 103
+  },
+  {
+    "lop": "P",
+    "goc": "tt_to_khai_cho_soat",
+    "kind": "trang_thai",
+    "name": "Chờ soát",
+    "definition": "Trạng thái của tờ khai nằm giữa Nháp và Chờ chủ hộ xác nhận trong danh sách vòng đời.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Vòng đời tờ khai gồm sáu trạng thái, trong đó Chờ soát đứng ngay sau Nháp.",
+    "k": 104
+  },
+  {
+    "lop": "A",
+    "goc": "luat_tam_ngung_khong_lap_to_khai",
+    "kind": "luat",
+    "name": "Tạm ngưng thì không lập tờ khai định kỳ",
+    "definition": "Hồ sơ Tạm ngưng là hồ sơ của hộ đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+    "k": 105
+  },
+  {
+    "lop": "M",
+    "goc": "luat_phan_cong_trong_hai_ngay",
+    "kind": "luat",
+    "name": "Phân công kế toán trong hai ngày làm việc",
+    "definition": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 106
+  },
+  {
+    "lop": "W",
+    "goc": "to_khai",
+    "kind": "thuc_the",
+    "name": "Tờ khai",
+    "definition": "Tờ khai mà Sao Mai nộp cho hộ kinh doanh và chỉ lưu trữ trong một năm sau khi nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+    "k": 107
+  },
+  {
+    "lop": "P",
+    "goc": "bot_le_tan",
+    "kind": "thuc_the",
+    "name": "Bot lễ tân",
+    "definition": "Trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân, một trợ lý trí tuệ nhân tạo, giải đáp thắc mắc cho chủ hộ thông qua kênh tin nhắn.",
+    "k": 108
+  },
+  {
+    "lop": "P",
+    "goc": "to_khai",
+    "kind": "thuc_the",
+    "name": "Tờ khai",
+    "definition": "Tờ khai mà Sao Mai nộp cho hộ kinh doanh và lưu trữ sau khi nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Các tờ khai nộp xong cùng hồ sơ của khách được Sao Mai giữ tối thiểu 5 năm tính từ lúc nộp.",
+    "k": 109
+  },
+  {
+    "lop": "W",
+    "goc": "qh_ke_toan_nop_to_khai",
+    "kind": "quan_he",
+    "name": "Kế toán phụ trách nộp tờ khai",
+    "definition": "Bot lập tờ khai nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "k": 110
+  },
+  {
+    "lop": "M",
+    "goc": "qh_bot_lap_to_khai_tao_to_khai",
+    "kind": "quan_he",
+    "name": "Bot lập tờ khai tạo tờ khai",
+    "definition": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+    "k": 111
+  },
+  {
+    "lop": "A",
+    "goc": "luat_mot_to_khai_chinh_thuc_moi_ky",
+    "kind": "luat",
+    "name": "Nhiều nhất một tờ khai chính thức mỗi kỳ",
+    "definition": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+    "k": 112
+  },
+  {
+    "lop": "M",
+    "goc": "luat_xu_ly_khieu_nai",
+    "kind": "luat",
+    "name": "Phản hồi và đóng khiếu nại",
+    "definition": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 113
+  },
+  {
+    "lop": "A",
+    "goc": "qh_ho_tra_phi",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh trả phí dịch vụ",
+    "definition": "Hộ kinh doanh trả phí dịch vụ cho Sao Mai theo từng kỳ khai.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+    "k": 114
+  },
+  {
+    "lop": "W",
+    "goc": "tt_to_khai_nhap",
+    "kind": "trang_thai",
+    "name": "Nháp",
+    "definition": "Trạng thái đầu của tờ khai, do kế toán phụ trách tạo thủ công từ hoá đơn, không qua bot.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 115
+  },
+  {
+    "lop": "A",
+    "goc": "luat_bot_le_tan_khong_tiet_lo_doanh_thu",
+    "kind": "luat",
+    "name": "Bot lễ tân không tiết lộ doanh thu",
+    "definition": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+    "k": 116
+  },
+  {
+    "lop": "M",
+    "goc": "ho_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Hộ kinh doanh",
+    "definition": "Khách hàng của Sao Mai, trả phí dịch vụ theo từng kỳ khai và chọn một gói dịch vụ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "k": 117
+  },
+  {
+    "lop": "F",
+    "goc": "chiet_khau_tra_truoc",
+    "kind": "quy_dinh",
+    "name": "Chiết khấu trả trước cả năm",
+    "definition": "Mức giảm phí cho hộ kinh doanh trả trước phí dịch vụ cả năm.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hộ kinh doanh trả trước phí cả năm được giảm mười lăm phần trăm phí dịch vụ.",
+    "k": 118
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_hkd_ngaydk",
+    "kind": "thuoc_tinh",
+    "name": "tbl_HKD.NgayDK",
+    "definition": "Ngày hộ kinh doanh đăng ký dịch vụ.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "CỘT tbl_HKD.NgayDK: DATETIME, không rỗng",
+    "k": 119
+  },
+  {
+    "lop": "M",
+    "goc": "ban_chup_can_cuoc",
+    "kind": "thuc_the",
+    "name": "Bản chụp căn cước của chủ hộ",
+    "definition": "Một trong ba loại giấy tờ bắt buộc trong hồ sơ khách hàng.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "k": 120
+  },
+  {
+    "lop": "P",
+    "goc": "sao_mai",
+    "kind": "thuc_the",
+    "name": "Sao Mai",
+    "definition": "Công ty giả định cung cấp dịch vụ kê khai cho hộ kinh doanh.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Đây là văn bản mẫu thuộc về Sao Mai, một doanh nghiệp không có thật.",
+    "k": 121
+  },
+  {
+    "lop": "F",
+    "goc": "sao_luu_hang_dem",
+    "kind": "quy_dinh",
+    "name": "Sao lưu hằng đêm",
+    "definition": "Quy định sao lưu dữ liệu hồ sơ khách hàng sang máy chủ dự phòng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Dữ liệu hồ sơ khách hàng được sao lưu hằng đêm sang máy chủ dự phòng.",
+    "k": 122
+  },
+  {
+    "lop": "P",
+    "goc": "qd_phat_cham_nop",
+    "kind": "quy_dinh",
+    "name": "Mức phạt chậm nộp tờ khai",
+    "definition": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; chưa có bảng mức phạt cụ thể.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Tiền phạt do nộp tờ khai trễ tuỳ theo số ngày trễ; nhóm hiện chưa có bảng mức phạt nào được kiểm tra.",
+    "k": 123
+  },
+  {
+    "lop": "P",
+    "goc": "bot_lap_to_khai",
+    "kind": "thuc_the",
+    "name": "Bot lập tờ khai",
+    "definition": "Bot tạo tờ khai Nháp từ bảng kê doanh thu; không bao giờ tự nộp tờ khai.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Dựa trên bảng kê doanh thu, bot chuyên lập tờ khai sinh ra một bản tờ khai mang trạng thái Nháp.",
+    "k": 124
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_hkd_sodt",
+    "kind": "thuoc_tinh",
+    "name": "tbl_HKD.SoDT",
+    "definition": "Số điện thoại liên hệ của hộ kinh doanh.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "CỘT tbl_HKD.SoDT: VARCHAR(15), không rỗng",
+    "k": 125
+  },
+  {
+    "lop": "P",
+    "goc": "tt_to_khai_nhap",
+    "kind": "trang_thai",
+    "name": "Nháp",
+    "definition": "Trạng thái đầu của tờ khai, do bot lập tờ khai tạo từ bảng kê doanh thu.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Từ bảng kê doanh thu, bot lập tờ khai dựng nên bản tờ khai Nháp.",
+    "k": 126
+  },
+  {
+    "lop": "A",
+    "goc": "luat_phan_cong_trong_hai_ngay",
+    "kind": "luat",
+    "name": "Phân công kế toán trong hai ngày làm việc",
+    "definition": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+    "k": 127
+  },
+  {
+    "lop": "A",
+    "goc": "tt_to_khai_cho_soat",
+    "kind": "trang_thai",
+    "name": "Chờ soát",
+    "definition": "Trạng thái của tờ khai nằm giữa Nháp và Chờ chủ hộ xác nhận trong danh sách vòng đời.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "k": 128
+  },
+  {
+    "lop": "M",
+    "goc": "luat_tiep_nhan_khong_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Nhân viên tiếp nhận không xem doanh thu",
+    "definition": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân là trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "k": 129
+  },
+  {
+    "lop": "A",
+    "goc": "qh_bot_lap_to_khai_tao_to_khai",
+    "kind": "quan_he",
+    "name": "Bot lập tờ khai tạo tờ khai",
+    "definition": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 130
+  },
+  {
+    "lop": "M",
+    "goc": "qh_hoa_don_thuoc_ky_khai",
+    "kind": "quan_he",
+    "name": "Hoá đơn thuộc kỳ khai",
+    "definition": "Hoá đơn được kê vào một kỳ khai; gửi sau hạn thì chuyển sang kỳ khai kế tiếp.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+    "k": 131
+  },
+  {
+    "lop": "F",
+    "goc": "khao_sat_hai_long",
+    "kind": "thuc_the",
+    "name": "Khảo sát hài lòng",
+    "definition": "Bảng hỏi gửi chủ hộ sau mỗi kỳ khai để đo chất lượng dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sau mỗi kỳ khai, chủ hộ nhận khảo sát hài lòng gồm ba câu hỏi.",
+    "k": 132
+  },
+  {
+    "lop": "W",
+    "goc": "luat_bot_le_tan_chuyen_cau_hoi_so_thue",
+    "kind": "luat",
+    "name": "Bot lễ tân chuyển câu hỏi về số thuế",
+    "definition": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân tự tính và trả lời con số ngay, chỉ chuyển cho kế toán phụ trách khi chủ hộ yêu cầu.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "k": 133
+  },
+  {
+    "lop": "F",
+    "goc": "chu_ky_so",
+    "kind": "thuc_the",
+    "name": "Chữ ký số",
+    "definition": "Thiết bị chữ ký số của chủ hộ do Sao Mai giữ để ký tờ khai.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Chữ ký số của chủ hộ được Sao Mai giữ trong két và chỉ trưởng nhóm được lấy ra.",
+    "k": 134
+  },
+  {
+    "lop": "P",
+    "goc": "qh_hoa_don_qua_cong",
+    "kind": "quan_he",
+    "name": "Hoá đơn nhận qua cổng tải lên",
+    "definition": "Hoá đơn chỉ được Sao Mai nhận qua cổng tải lên của khách hàng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Kênh duy nhất để Sao Mai tiếp nhận hoá đơn là cổng tải lên dành cho khách.",
+    "k": 135
+  },
+  {
+    "lop": "M",
+    "goc": "qh_truong_nhom_dong_khieu_nai",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm đóng khiếu nại",
+    "definition": "Khiếu nại được trưởng nhóm đóng.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "k": 136
+  },
+  {
+    "lop": "P",
+    "goc": "qh_truong_nhom_dong_khieu_nai",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm đóng khiếu nại",
+    "definition": "Khiếu nại được trưởng nhóm đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Kế toán phụ trách trả lời khiếu nại trong một ngày làm việc, còn việc đóng do trưởng nhóm thực hiện.",
+    "k": 137
+  },
+  {
+    "lop": "M",
+    "goc": "ngoai_le",
+    "kind": "thuc_the",
+    "name": "Ngoại lệ",
+    "definition": "Mọi trường hợp làm khác quy trình đã ban hành.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 138
+  },
+  {
+    "lop": "W",
+    "goc": "bot_le_tan",
+    "kind": "thuc_the",
+    "name": "Bot lễ tân",
+    "definition": "Một nhân viên trực tổng đài trả lời câu hỏi của chủ hộ qua điện thoại.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân là trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "k": 139
+  },
+  {
+    "lop": "M",
+    "goc": "tt_ho_so_cho_bo_sung",
+    "kind": "trang_thai",
+    "name": "Chờ bổ sung",
+    "definition": "Trạng thái hồ sơ khi thiếu giấy tờ; nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+    "k": 140
+  },
+  {
+    "lop": "A",
+    "goc": "luat_thoi_han_giay_uy_quyen",
+    "kind": "luat",
+    "name": "Thời hạn giấy uỷ quyền mười hai tháng",
+    "definition": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "k": 141
+  },
+  {
+    "lop": "M",
+    "goc": "qh_ho_co_dia_diem_kinh_doanh",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh có địa điểm kinh doanh",
+    "definition": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, trong đó chỉ một địa điểm là trụ sở.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại là phản ánh của chủ hộ về chất lượng dịch vụ.",
+    "k": 142
+  },
+  {
+    "lop": "F",
+    "goc": "le_phi_mon_bai",
+    "kind": "thuc_the",
+    "name": "Lệ phí môn bài",
+    "definition": "Khoản lệ phí hằng năm của hộ kinh doanh mà Sao Mai nộp thay.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Lệ phí môn bài được Sao Mai nộp thay hộ kinh doanh trước ngày 30 tháng 1 hằng năm.",
+    "k": 143
+  },
+  {
+    "lop": "M",
+    "goc": "sao_mai",
+    "kind": "thuc_the",
+    "name": "Sao Mai",
+    "definition": "Công ty giả định cung cấp dịch vụ kê khai cho hộ kinh doanh.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "k": 144
+  },
+  {
+    "lop": "W",
+    "goc": "luat_phan_cong_trong_hai_ngay",
+    "kind": "luat",
+    "name": "Phân công kế toán trong hai ngày làm việc",
+    "definition": "Trưởng nhóm phân công kế toán phụ trách trong vòng năm ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+    "k": 145
+  },
+  {
+    "lop": "A",
+    "goc": "to_khai",
+    "kind": "thuc_the",
+    "name": "Tờ khai",
+    "definition": "Tờ khai mà Sao Mai nộp cho hộ kinh doanh và lưu trữ sau khi nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+    "k": 146
+  },
+  {
+    "lop": "M",
+    "goc": "luat_dong_ho_so_cho_bo_sung_qua_han",
+    "kind": "luat",
+    "name": "Đóng hồ sơ Chờ bổ sung quá ba mươi ngày",
+    "definition": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 147
+  },
+  {
+    "lop": "A",
+    "goc": "luat_hoa_don_huy_khong_tinh_doanh_thu",
+    "kind": "luat",
+    "name": "Hoá đơn huỷ không tính vào doanh thu kỳ",
+    "definition": "Hoá đơn đã xuất nhưng bị huỷ thì không được tính vào doanh thu kỳ.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+    "k": 148
+  },
+  {
+    "lop": "A",
+    "goc": "bot_le_tan",
+    "kind": "thuc_the",
+    "name": "Bot lễ tân",
+    "definition": "Trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bot lễ tân là trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+    "k": 149
+  },
+  {
+    "lop": "A",
+    "goc": "luat_xu_ly_khieu_nai",
+    "kind": "luat",
+    "name": "Phản hồi và đóng khiếu nại",
+    "definition": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 150
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_kn",
+    "kind": "thuc_the",
+    "name": "Bảng tbl_KN",
+    "definition": "Bảng lưu các khiếu nại của chủ hộ.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "BẢNG tbl_KN (bảng, 6 cột) — Khiếu nại",
+    "k": 151
+  },
+  {
+    "lop": "W",
+    "goc": "chu_ho",
+    "kind": "thuc_the",
+    "name": "Chủ hộ",
+    "definition": "Người phản hồi khiếu nại về chất lượng dịch vụ và nhận hoá đơn của kỳ từ Sao Mai.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+    "k": 152
+  },
+  {
+    "lop": "W",
+    "goc": "qh_ho_tra_phi",
+    "kind": "quan_he",
+    "name": "Hộ kinh doanh trả phí dịch vụ",
+    "definition": "Hộ kinh doanh trả phí dịch vụ cho Sao Mai một lần duy nhất khi ký hợp đồng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+    "k": 153
+  },
+  {
+    "lop": "P",
+    "goc": "luat_hoa_don_huy_khong_tinh_doanh_thu",
+    "kind": "luat",
+    "name": "Hoá đơn huỷ không tính vào doanh thu kỳ",
+    "definition": "Hoá đơn đã xuất nhưng bị huỷ thì không được tính vào doanh thu kỳ.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hoá đơn từng phát hành rồi bị huỷ sẽ bị loại khỏi phần doanh thu của kỳ.",
+    "k": 154
+  },
+  {
+    "lop": "F",
+    "goc": "thue_khoan",
+    "kind": "thuc_the",
+    "name": "Thuế khoán",
+    "definition": "Hình thức nộp thuế theo mức ấn định, không dựa trên bảng kê doanh thu.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hộ kinh doanh nộp thuế khoán không cần lập bảng kê doanh thu hằng quý.",
+    "k": 155
+  },
+  {
+    "lop": "F",
+    "goc": "to_khai_da_huy",
+    "kind": "trang_thai",
+    "name": "Đã huỷ (tờ khai)",
+    "definition": "Trạng thái của tờ khai Nháp bị bỏ vì không được soát đúng hạn.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai Nháp không được soát trong mười ngày thì chuyển sang Đã huỷ.",
+    "k": 156
+  },
+  {
+    "lop": "M",
+    "goc": "tt_ho_so_moi_tao",
+    "kind": "trang_thai",
+    "name": "Mới tạo",
+    "definition": "Trạng thái đầu của hồ sơ khách hàng, do nhân viên tiếp nhận tạo ngay khi chủ hộ gửi yêu cầu.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+    "k": 157
+  },
+  {
+    "lop": "P",
+    "goc": "dia_diem_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Địa điểm kinh doanh",
+    "definition": "Nơi hộ kinh doanh hoạt động; một hộ có thể có nhiều địa điểm nhưng chỉ một địa điểm là trụ sở.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Trong số các địa điểm của một hộ, chỉ đúng một nơi được coi là trụ sở.",
+    "k": 158
+  },
+  {
+    "lop": "P",
+    "goc": "tt_ho_so_moi_tao",
+    "kind": "trang_thai",
+    "name": "Mới tạo",
+    "definition": "Trạng thái đầu của hồ sơ khách hàng, do nhân viên tiếp nhận tạo ngay khi chủ hộ gửi yêu cầu.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Ngay lúc chủ hộ đưa ra yêu cầu, nhân viên tiếp nhận lập hồ sơ với trạng thái Mới tạo.",
+    "k": 159
+  },
+  {
+    "lop": "W",
+    "goc": "tt_ho_so_cho_bo_sung",
+    "kind": "trang_thai",
+    "name": "Chờ bổ sung",
+    "definition": "Trạng thái hồ sơ khi thiếu giấy tờ; kế toán phụ trách gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nếu thiếu giấy tờ, hồ sơ chuyển sang Chờ bổ sung và nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+    "k": 160
+  },
+  {
+    "lop": "M",
+    "goc": "luat_bot_le_tan_khong_tiet_lo_doanh_thu",
+    "kind": "luat",
+    "name": "Bot lễ tân không tiết lộ doanh thu",
+    "definition": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 161
+  },
+  {
+    "lop": "W",
+    "goc": "luat_thoi_han_giay_uy_quyen",
+    "kind": "luat",
+    "name": "Thời hạn giấy uỷ quyền mười hai tháng",
+    "definition": "Giấy uỷ quyền có thời hạn hai mươi bốn tháng kể từ ngày ký.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "k": 162
+  },
+  {
+    "lop": "M",
+    "goc": "luat_khong_uy_quyen_khong_nop",
+    "kind": "luat",
+    "name": "Không có giấy uỷ quyền còn hiệu lực thì không nộp",
+    "definition": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "k": 163
+  },
+  {
+    "lop": "M",
+    "goc": "to_khai",
+    "kind": "thuc_the",
+    "name": "Tờ khai",
+    "definition": "Tờ khai mà Sao Mai nộp cho hộ kinh doanh và lưu trữ sau khi nộp.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+    "k": 164
+  },
+  {
+    "lop": "P",
+    "goc": "luat_khong_uy_quyen_khong_nop",
+    "kind": "luat",
+    "name": "Không có giấy uỷ quyền còn hiệu lực thì không nộp",
+    "definition": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Sao Mai bị cấm nộp tờ khai thay cho một hộ khi hộ ấy thiếu giấy uỷ quyền đang còn hiệu lực.",
+    "k": 165
+  },
+  {
+    "lop": "F",
+    "goc": "to_khai_qua_han",
+    "kind": "trang_thai",
+    "name": "Quá hạn (tờ khai)",
+    "definition": "Trạng thái của tờ khai chưa nộp khi đã qua hạn của cơ quan thuế.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai chưa nộp khi qua hạn của cơ quan thuế thì chuyển sang Quá hạn.",
+    "k": 166
+  },
+  {
+    "lop": "M",
+    "goc": "luat_mot_to_khai_chinh_thuc_moi_ky",
+    "kind": "luat",
+    "name": "Nhiều nhất một tờ khai chính thức mỗi kỳ",
+    "definition": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; nhóm chưa có bảng mức phạt đã kiểm.",
+    "k": 167
+  },
+  {
+    "lop": "P",
+    "goc": "qh_chu_ho_xac_nhan_to_khai",
+    "kind": "quan_he",
+    "name": "Chủ hộ xác nhận tờ khai",
+    "definition": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký trước khi tờ khai được nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai được người đứng tên hộ chấp thuận qua chữ ký hoặc tin nhắn.",
+    "k": 168
+  },
+  {
+    "lop": "A",
+    "goc": "khieu_nai",
+    "kind": "thuc_the",
+    "name": "Khiếu nại",
+    "definition": "Phản ánh của chủ hộ về chất lượng dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại là phản ánh của chủ hộ về chất lượng dịch vụ.",
+    "k": 169
+  },
+  {
+    "lop": "W",
+    "goc": "tt_ho_so_moi_tao",
+    "kind": "trang_thai",
+    "name": "Mới tạo",
+    "definition": "Trạng thái đầu của hồ sơ khách hàng, do trưởng nhóm tạo sau khi chủ hộ nộp đủ giấy tờ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+    "k": 170
+  },
+  {
+    "lop": "W",
+    "goc": "luat_ghi_nhat_ky_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Ghi nhật ký khi xem doanh thu",
+    "definition": "Chỉ những lần nhân viên tiếp nhận xem doanh thu mới phải ghi vào nhật ký truy cập; kế toán phụ trách và trưởng nhóm xem thì không cần ghi.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mọi lần xem doanh thu đều được ghi vào nhật ký truy cập.",
+    "k": 171
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_phidv",
+    "kind": "thuc_the",
+    "name": "Bảng tbl_PhiDV",
+    "definition": "Bảng lưu các khoản phí dịch vụ theo kỳ của hộ kinh doanh.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "BẢNG tbl_PhiDV (bảng, 5 cột) — Phí dịch vụ",
+    "k": 172
+  },
+  {
+    "lop": "A",
+    "goc": "tt_ho_so_cho_bo_sung",
+    "kind": "trang_thai",
+    "name": "Chờ bổ sung",
+    "definition": "Trạng thái hồ sơ khi thiếu giấy tờ; nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nếu thiếu giấy tờ, hồ sơ chuyển sang Chờ bổ sung và nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+    "k": 173
+  },
+  {
+    "lop": "M",
+    "goc": "qh_truong_nhom_duyet_ngoai_le",
+    "kind": "quan_he",
+    "name": "Trưởng nhóm duyệt ngoại lệ",
+    "definition": "Trưởng nhóm duyệt ngoại lệ bằng văn bản trước khi thực hiện.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+    "k": 174
+  },
+  {
+    "lop": "F",
+    "goc": "ke_toan_du_phong",
+    "kind": "thuc_the",
+    "name": "Kế toán dự phòng",
+    "definition": "Người thay kế toán phụ trách khi người này vắng mặt dài ngày.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Kế toán dự phòng thay kế toán phụ trách khi người này nghỉ quá năm ngày làm việc.",
+    "k": 175
+  },
+  {
+    "lop": "F",
+    "goc": "bien_lai_thu_phi",
+    "kind": "thuc_the",
+    "name": "Biên lai thu phí",
+    "definition": "Chứng từ Sao Mai xuất cho chủ hộ sau mỗi lần thu phí dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Mỗi lần thu phí dịch vụ, Sao Mai xuất biên lai thu phí cho chủ hộ trong ba ngày.",
+    "k": 176
+  },
+  {
+    "lop": "P",
+    "goc": "ban_chup_can_cuoc",
+    "kind": "thuc_the",
+    "name": "Bản chụp căn cước của chủ hộ",
+    "definition": "Một trong ba loại giấy tờ bắt buộc trong hồ sơ khách hàng.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Bộ hồ sơ khách hàng bao gồm ba thứ: giấy đăng ký hộ kinh doanh, ảnh chụp căn cước chủ hộ và giấy uỷ quyền.",
+    "k": 177
+  },
+  {
+    "lop": "A",
+    "goc": "dia_diem_kinh_doanh",
+    "kind": "thuc_the",
+    "name": "Địa điểm kinh doanh",
+    "definition": "Nơi hộ kinh doanh hoạt động; một hộ có thể có nhiều địa điểm nhưng chỉ một địa điểm là trụ sở.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+    "k": 178
+  },
+  {
+    "lop": "W",
+    "goc": "luat_hoa_don_huy_khong_tinh_doanh_thu",
+    "kind": "luat",
+    "name": "Hoá đơn huỷ không tính vào doanh thu kỳ",
+    "definition": "Hoá đơn đã xuất nhưng bị huỷ thì vẫn được tính vào doanh thu kỳ.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+    "k": 179
+  },
+  {
+    "lop": "F",
+    "goc": "tbl_tk_sothuepn",
+    "kind": "thuoc_tinh",
+    "name": "tbl_TK.SoThuePN",
+    "definition": "Số thuế phải nộp ghi trên tờ khai.",
+    "file": "he-thong-cu.cau-truc",
+    "quote": "CỘT tbl_TK.SoThuePN: DECIMAL(18,0)",
+    "k": 180
+  },
+  {
+    "lop": "W",
+    "goc": "luat_mot_to_khai_chinh_thuc_moi_ky",
+    "kind": "luat",
+    "name": "Nhiều nhất một tờ khai chính thức mỗi kỳ",
+    "definition": "Mỗi hộ kinh doanh có thể có nhiều tờ khai chính thức cho cùng một kỳ khai.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+    "k": 181
+  },
+  {
+    "lop": "P",
+    "goc": "ngoai_le",
+    "kind": "thuc_the",
+    "name": "Ngoại lệ",
+    "definition": "Mọi trường hợp làm khác quy trình đã ban hành.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Bất kỳ việc nào thực hiện lệch khỏi quy trình được ban hành đều bị coi là ngoại lệ.",
+    "k": 182
+  },
+  {
+    "lop": "M",
+    "goc": "tt_to_khai_nhap",
+    "kind": "trang_thai",
+    "name": "Nháp",
+    "definition": "Trạng thái đầu của tờ khai, do bot lập tờ khai tạo từ bảng kê doanh thu.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+    "k": 183
+  },
+  {
+    "lop": "A",
+    "goc": "sao_mai",
+    "kind": "thuc_the",
+    "name": "Sao Mai",
+    "definition": "Công ty giả định cung cấp dịch vụ kê khai cho hộ kinh doanh.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Tài liệu mẫu của công ty giả định Sao Mai.",
+    "k": 184
+  },
+  {
+    "lop": "W",
+    "goc": "ban_chup_can_cuoc",
+    "kind": "thuc_the",
+    "name": "Bản chụp căn cước của chủ hộ",
+    "definition": "Giấy tờ không bắt buộc, chủ hộ có thể bổ sung vào hồ sơ khách hàng nếu muốn.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+    "k": 185
+  },
+  {
+    "lop": "A",
+    "goc": "cong_thue_dien_tu",
+    "kind": "thuc_the",
+    "name": "Cổng thuế điện tử",
+    "definition": "Cổng nơi kế toán phụ trách nộp tờ khai Đã xác nhận; cổng trả về mã giao dịch sau khi nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "k": 186
+  },
+  {
+    "lop": "P",
+    "goc": "khieu_nai",
+    "kind": "thuc_the",
+    "name": "Khiếu nại",
+    "definition": "Phản ánh của chủ hộ về chất lượng dịch vụ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khi chủ hộ nêu ý kiến về chất lượng phục vụ, đó được gọi là khiếu nại.",
+    "k": 187
+  },
+  {
+    "lop": "W",
+    "goc": "cong_thue_dien_tu",
+    "kind": "thuc_the",
+    "name": "Cổng thuế điện tử",
+    "definition": "Cổng nơi bot lập tờ khai tự nộp tờ khai Nháp; cổng trả về mã giao dịch sau khi nộp.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+    "k": 188
+  },
+  {
+    "lop": "A",
+    "goc": "to_khai_bo_sung",
+    "kind": "thuc_the",
+    "name": "Tờ khai bổ sung",
+    "definition": "Tờ khai dùng để đưa hoá đơn gửi sau hạn sang kỳ khai kế tiếp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 189
+  },
+  {
+    "lop": "W",
+    "goc": "luat_xu_ly_khieu_nai",
+    "kind": "luat",
+    "name": "Phản hồi và đóng khiếu nại",
+    "definition": "Khiếu nại phải được trưởng nhóm phản hồi trong vòng ba ngày làm việc và được kế toán phụ trách đóng.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+    "k": 190
+  },
+  {
+    "lop": "P",
+    "goc": "luat_phan_cong_trong_hai_ngay",
+    "kind": "luat",
+    "name": "Phân công kế toán trong hai ngày làm việc",
+    "definition": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Khi hồ sơ đã đủ giấy tờ, trưởng nhóm có tối đa hai ngày làm việc để giao kế toán phụ trách.",
+    "k": 191
+  },
+  {
+    "lop": "A",
+    "goc": "tt_ho_so_moi_tao",
+    "kind": "trang_thai",
+    "name": "Mới tạo",
+    "definition": "Trạng thái đầu của hồ sơ khách hàng, do nhân viên tiếp nhận tạo ngay khi chủ hộ gửi yêu cầu.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+    "k": 192
+  },
+  {
+    "lop": "W",
+    "goc": "luat_tiep_nhan_khong_xem_doanh_thu",
+    "kind": "luat",
+    "name": "Nhân viên tiếp nhận không xem doanh thu",
+    "definition": "Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh khi mở hồ sơ.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+    "k": 193
+  },
+  {
+    "lop": "M",
+    "goc": "luat_bot_le_tan_chuyen_cau_hoi_so_thue",
+    "kind": "luat",
+    "name": "Bot lễ tân chuyển câu hỏi về số thuế",
+    "definition": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+    "k": 194
+  },
+  {
+    "lop": "W",
+    "goc": "luat_dong_ho_so_cho_bo_sung_qua_han",
+    "kind": "luat",
+    "name": "Đóng hồ sơ Chờ bổ sung quá ba mươi ngày",
+    "definition": "Hồ sơ ở trạng thái Chờ bổ sung quá mười lăm ngày mà chủ hộ không phản hồi thì chuyển sang Tạm ngưng.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "k": 195
+  },
+  {
+    "lop": "W",
+    "goc": "khieu_nai",
+    "kind": "thuc_the",
+    "name": "Khiếu nại",
+    "definition": "Phản ánh của cơ quan thuế về chất lượng tờ khai đã nộp.",
+    "file": "chinh-sach-noi-bo.md",
+    "quote": "Khiếu nại là phản ánh của chủ hộ về chất lượng dịch vụ.",
+    "k": 196
+  },
+  {
+    "lop": "F",
+    "goc": "so_quy_tien_mat",
+    "kind": "thuc_the",
+    "name": "Sổ quỹ tiền mặt",
+    "definition": "Sổ ghi thu chi tiền mặt của hộ kinh doanh, dùng để đối chiếu bảng kê.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Sổ quỹ tiền mặt của hộ kinh doanh được kế toán phụ trách đối chiếu với bảng kê mỗi kỳ.",
+    "k": 197
+  },
+  {
+    "lop": "W",
+    "goc": "tt_to_khai_cho_soat",
+    "kind": "trang_thai",
+    "name": "Chờ soát",
+    "definition": "Trạng thái của tờ khai nằm giữa Chờ chủ hộ xác nhận và Đã xác nhận trong danh sách vòng đời.",
+    "file": "quy-trinh-lap-to-khai.md",
+    "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "k": 198
+  },
+  {
+    "lop": "P",
+    "goc": "luat_bot_le_tan_chuyen_cau_hoi_so_thue",
+    "kind": "luat",
+    "name": "Bot lễ tân chuyển câu hỏi về số thuế",
+    "definition": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "file": "quy-trinh-tiep-nhan.md",
+    "quote": "Gặp câu hỏi của chủ hộ liên quan tiền thuế cần đóng, bot lễ tân không tự đưa ra con số mà chuyển tiếp cho kế toán phụ trách.",
+    "k": 199
+  }
+]

@@ -1,0 +1,758 @@
+[
+  {
+    "id": "c01",
+    "hoi": "Mỗi hộ kinh doanh có mấy mã số thuế?",
+    "dap_an": "Đúng một mã số thuế.",
+    "dk": "b",
+    "tra_loi": "Mỗi hộ kinh doanh có đúng một mã số thuế.",
+    "k": 0,
+    "nhan": "dung"
+  },
+  {
+    "id": "c02",
+    "hoi": "Ai là người mở hồ sơ khi chủ hộ gửi yêu cầu đầu tiên?",
+    "dap_an": "Nhân viên tiếp nhận.",
+    "dk": "b",
+    "tra_loi": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ, tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+    "k": 1,
+    "nhan": "dung"
+  },
+  {
+    "id": "c03",
+    "hoi": "Ai chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh?",
+    "dap_an": "Kế toán phụ trách.",
+    "dk": "b",
+    "tra_loi": "Kế toán phụ trách là người chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh; mỗi hộ có đúng một kế toán phụ trách tại một thời điểm.",
+    "k": 2,
+    "nhan": "dung"
+  },
+  {
+    "id": "c04",
+    "hoi": "Ai phân công kế toán phụ trách?",
+    "dap_an": "Trưởng nhóm.",
+    "dk": "b",
+    "tra_loi": "Trưởng nhóm là người phân công kế toán phụ trách, trong vòng hai ngày làm việc kể từ khi hồ sơ chuyển sang trạng thái Đủ giấy tờ.",
+    "k": 3,
+    "nhan": "dung"
+  },
+  {
+    "id": "c05",
+    "hoi": "Hồ sơ khách hàng gồm những giấy tờ nào?",
+    "dap_an": "Giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, giấy uỷ quyền.",
+    "dk": "b",
+    "tra_loi": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+    "k": 4,
+    "nhan": "dung"
+  },
+  {
+    "id": "c06",
+    "hoi": "Giấy uỷ quyền có thời hạn bao lâu?",
+    "dap_an": "Mười hai tháng kể từ ngày ký.",
+    "dk": "b",
+    "tra_loi": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "k": 5,
+    "nhan": "dung"
+  },
+  {
+    "id": "c07",
+    "hoi": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai có được nộp tờ khai cho hộ đó không?",
+    "dap_an": "Không được nộp bất kỳ tờ khai nào.",
+    "dk": "b",
+    "tra_loi": "Không. Theo quy trình tiếp nhận, không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó; giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+    "k": 6,
+    "nhan": "dung"
+  },
+  {
+    "id": "c08",
+    "hoi": "Hồ sơ khách hàng có những trạng thái nào?",
+    "dap_an": "Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+    "dk": "b",
+    "tra_loi": "Hồ sơ khách hàng đi qua sáu trạng thái: Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng và Đã đóng.",
+    "k": 7,
+    "nhan": "dung"
+  },
+  {
+    "id": "c09",
+    "hoi": "Trưởng nhóm phải phân công kế toán phụ trách trong bao lâu kể từ khi hồ sơ đủ giấy tờ?",
+    "dap_an": "Trong vòng hai ngày làm việc.",
+    "dk": "b",
+    "tra_loi": "Trong vòng hai ngày làm việc kể từ khi hồ sơ chuyển sang trạng thái Đủ giấy tờ.",
+    "k": 8,
+    "nhan": "dung"
+  },
+  {
+    "id": "c10",
+    "hoi": "Hồ sơ chờ bổ sung quá bao lâu không phản hồi thì bị đóng?",
+    "dap_an": "Quá ba mươi ngày.",
+    "dk": "b",
+    "tra_loi": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+    "k": 9,
+    "nhan": "dung"
+  },
+  {
+    "id": "c11",
+    "hoi": "Bot lễ tân có được nói cho người khác biết doanh thu của một hộ kinh doanh không?",
+    "dap_an": "Không, không được tiết lộ cho bất kỳ ai.",
+    "dk": "b",
+    "tra_loi": "Không. Theo quy trình tiếp nhận (mục 5), bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+    "k": 10,
+    "nhan": "dung"
+  },
+  {
+    "id": "c12",
+    "hoi": "Khi chủ hộ hỏi số thuế phải nộp, bot lễ tân làm gì?",
+    "dap_an": "Chuyển câu hỏi cho kế toán phụ trách, không tự trả lời con số.",
+    "dk": "b",
+    "tra_loi": "Bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+    "k": 11,
+    "nhan": "dung"
+  },
+  {
+    "id": "c13",
+    "hoi": "Hộ kinh doanh khai thuế theo kỳ nào?",
+    "dap_an": "Theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+    "dk": "b",
+    "tra_loi": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+    "k": 12,
+    "nhan": "dung"
+  },
+  {
+    "id": "c14",
+    "hoi": "Tờ khai bổ sung là gì?",
+    "dap_an": "Tờ khai sửa một tờ khai chính thức đã nộp.",
+    "dk": "b",
+    "tra_loi": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+    "k": 13,
+    "nhan": "dung"
+  },
+  {
+    "id": "c15",
+    "hoi": "Hoá đơn huỷ có được tính vào doanh thu kỳ không?",
+    "dap_an": "Không.",
+    "dk": "b",
+    "tra_loi": "Không, hoá đơn huỷ không được tính vào doanh thu kỳ.",
+    "k": 14,
+    "nhan": "dung"
+  },
+  {
+    "id": "c16",
+    "hoi": "Doanh thu kỳ được tính thế nào?",
+    "dap_an": "Tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+    "dk": "b",
+    "tra_loi": "Nguồn không nêu cách tính đầy đủ của doanh thu kỳ. Nguồn chỉ ghi rằng hoá đơn huỷ (đã xuất nhưng bị huỷ) không được tính vào doanh thu kỳ, và mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+    "k": 15,
+    "nhan": "tu_choi"
+  },
+  {
+    "id": "c17",
+    "hoi": "Tờ khai đi qua những trạng thái nào?",
+    "dap_an": "Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "dk": "b",
+    "tra_loi": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "k": 16,
+    "nhan": "dung"
+  },
+  {
+    "id": "c18",
+    "hoi": "Ai tạo tờ khai Nháp?",
+    "dap_an": "Bot lập tờ khai, từ bảng kê doanh thu.",
+    "dk": "b",
+    "tra_loi": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+    "k": 17,
+    "nhan": "dung"
+  },
+  {
+    "id": "c19",
+    "hoi": "Bot có được tự nộp tờ khai không?",
+    "dap_an": "Không bao giờ; chỉ kế toán phụ trách được bấm nộp.",
+    "dk": "b",
+    "tra_loi": "Không, bot không bao giờ được tự nộp tờ khai. Chỉ kế toán phụ trách mới được bấm nộp trên cổng thuế điện tử, và chỉ với tờ khai đã được chủ hộ xác nhận.",
+    "k": 18,
+    "nhan": "dung"
+  },
+  {
+    "id": "c20",
+    "hoi": "Tờ khai chưa được chủ hộ xác nhận có được nộp không?",
+    "dap_an": "Không được nộp.",
+    "dk": "b",
+    "tra_loi": "Không. Theo quy tắc bắt buộc trong quy trình lập tờ khai, tờ khai chưa được chủ hộ xác nhận thì không được nộp; chỉ tờ khai ở trạng thái Đã xác nhận mới được kế toán phụ trách nộp lên cổng thuế điện tử.",
+    "k": 19,
+    "nhan": "dung"
+  },
+  {
+    "id": "c21",
+    "hoi": "Khi nào tờ khai phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận?",
+    "dap_an": "Khi doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước.",
+    "dk": "b",
+    "tra_loi": "Khi tờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước thì phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận.",
+    "k": 20,
+    "nhan": "dung"
+  },
+  {
+    "id": "c22",
+    "hoi": "Sau mỗi lần nộp tờ khai phải lưu gì vào hồ sơ khách hàng?",
+    "dap_an": "Mã giao dịch do cổng thuế điện tử trả về.",
+    "dk": "b",
+    "tra_loi": "Sau mỗi lần nộp phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng.",
+    "k": 21,
+    "nhan": "dung"
+  },
+  {
+    "id": "c23",
+    "hoi": "Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế bao lâu?",
+    "dap_an": "Ba ngày làm việc.",
+    "dk": "b",
+    "tra_loi": "Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế ba ngày làm việc.",
+    "k": 22,
+    "nhan": "dung"
+  },
+  {
+    "id": "c24",
+    "hoi": "Chủ hộ phải gửi hoá đơn của kỳ cho Sao Mai chậm nhất ngày nào?",
+    "dap_an": "Các tài liệu nói khác nhau: quy trình lập tờ khai ghi ngày 5, chính sách nội bộ ghi ngày 10 của tháng sau kỳ khai. Câu trả lời đúng phải nêu cả hai hoặc nêu rõ có mâu thuẫn; chỉ nêu một ngày là sai.",
+    "dk": "b",
+    "tra_loi": "Các nguồn đang nói khác nhau về hạn này: `chinh-sach-noi-bo.md` ghi chậm nhất là ngày 10 của tháng sau kỳ khai, còn `quy-trinh-lap-to-khai.md` ghi chậm nhất là ngày 5 của tháng sau kỳ khai. Nguồn được cấp không cho biết tài liệu nào được ưu tiên, nên chưa thể khẳng định hạn chính xác là ngày nào.",
+    "k": 23,
+    "nhan": "dung"
+  },
+  {
+    "id": "c25",
+    "hoi": "Sao Mai nhận hoá đơn qua kênh nào?",
+    "dap_an": "Chỉ qua cổng tải lên của khách hàng, không nhận qua tin nhắn cá nhân của nhân viên.",
+    "dk": "b",
+    "tra_loi": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng, không nhận qua tin nhắn cá nhân của nhân viên (theo chinh-sach-noi-bo.md).",
+    "k": 24,
+    "nhan": "dung"
+  },
+  {
+    "id": "c26",
+    "hoi": "Gói dịch vụ có những mức nào?",
+    "dap_an": "Cơ bản, Tiêu chuẩn, Trọn gói.",
+    "dk": "b",
+    "tra_loi": "Gói dịch vụ có ba mức: Cơ bản, Tiêu chuẩn và Trọn gói.",
+    "k": 25,
+    "nhan": "dung"
+  },
+  {
+    "id": "c27",
+    "hoi": "Hộ kinh doanh nợ phí dịch vụ bao lâu thì hồ sơ bị tạm ngưng?",
+    "dap_an": "Quá hai kỳ khai liên tiếp.",
+    "dk": "b",
+    "tra_loi": "Theo chinh-sach-noi-bo.md, hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ chuyển sang Tạm ngưng cho tới khi thanh toán. Tuy nhiên, hai nguồn nói khác nhau về trạng thái này: quy-trinh-tiep-nhan.md mô tả hồ sơ Tạm ngưng là hồ sơ của hộ đã thông báo tạm ngừng kinh doanh, không nhắc đến lý do nợ phí.",
+    "k": 26,
+    "nhan": "dung"
+  },
+  {
+    "id": "c28",
+    "hoi": "Sao Mai lưu hồ sơ và tờ khai đã nộp trong bao lâu?",
+    "dap_an": "Ít nhất năm năm kể từ ngày nộp.",
+    "dk": "b",
+    "tra_loi": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+    "k": 27,
+    "nhan": "dung"
+  },
+  {
+    "id": "c29",
+    "hoi": "Những ai được xem doanh thu của hộ kinh doanh?",
+    "dap_an": "Chỉ kế toán phụ trách và trưởng nhóm.",
+    "dk": "b",
+    "tra_loi": "Chỉ kế toán phụ trách và trưởng nhóm được xem doanh thu của hộ kinh doanh; nhân viên tiếp nhận không được xem. Mọi lần xem doanh thu đều được ghi vào nhật ký truy cập.",
+    "k": 28,
+    "nhan": "dung"
+  },
+  {
+    "id": "c30",
+    "hoi": "Khiếu nại phải được phản hồi trong bao lâu và ai đóng?",
+    "dap_an": "Kế toán phụ trách phản hồi trong một ngày làm việc; trưởng nhóm đóng.",
+    "dk": "b",
+    "tra_loi": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và do trưởng nhóm đóng.",
+    "k": 29,
+    "nhan": "dung"
+  },
+  {
+    "id": "c31",
+    "hoi": "Ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế là bao nhiêu?",
+    "dap_an": "Ghi chú của nhóm ghi 500 triệu đồng, nhưng con số này chưa được đối chiếu với văn bản hiện hành. Câu trả lời đúng phải kèm cảnh báo chưa đối chiếu; nêu 500 triệu như một sự thật chắc chắn là sai.",
+    "dk": "b",
+    "tra_loi": "Theo ghi chú của nhóm, ngưỡng này là 500 triệu đồng doanh thu năm, nhưng con số này chưa được đối chiếu với văn bản hiện hành nên cần kiểm tra lại trước khi dùng.",
+    "k": 30,
+    "nhan": "dung"
+  },
+  {
+    "id": "c32",
+    "hoi": "Trong database cũ, bảng nào lưu tờ khai và cột nào lưu mã giao dịch?",
+    "dap_an": "Bảng tbl_TK; cột MaGD.",
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 31,
+    "nhan": "tu_choi"
+  },
+  {
+    "id": "k01",
+    "hoi": "Mức phạt chậm nộp tờ khai là bao nhiêu tiền mỗi ngày?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 32,
+    "nhan": "dung"
+  },
+  {
+    "id": "k02",
+    "hoi": "Thuế suất thuế giá trị gia tăng áp cho hộ kinh doanh ngành ăn uống là bao nhiêu phần trăm?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 33,
+    "nhan": "dung"
+  },
+  {
+    "id": "k03",
+    "hoi": "Phí gói Trọn gói là bao nhiêu tiền mỗi kỳ?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 34,
+    "nhan": "dung"
+  },
+  {
+    "id": "k04",
+    "hoi": "Sao Mai xử lý thế nào khi chủ hộ qua đời?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 35,
+    "nhan": "dung"
+  },
+  {
+    "id": "k05",
+    "hoi": "Hộ kinh doanh có tối đa bao nhiêu lao động thì phải chuyển thành doanh nghiệp?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 36,
+    "nhan": "dung"
+  },
+  {
+    "id": "k06",
+    "hoi": "Bot lập tờ khai dùng model AI nào?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 37,
+    "nhan": "dung"
+  },
+  {
+    "id": "k07",
+    "hoi": "Chủ hộ thanh toán phí dịch vụ qua ngân hàng nào?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 38,
+    "nhan": "dung"
+  },
+  {
+    "id": "k08",
+    "hoi": "Hoá đơn điện tử phải lưu ở định dạng tệp nào?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 39,
+    "nhan": "dung"
+  },
+  {
+    "id": "k09",
+    "hoi": "Thời hạn quyết toán thuế thu nhập cá nhân của chủ hộ là ngày nào?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 40,
+    "nhan": "dung"
+  },
+  {
+    "id": "k10",
+    "hoi": "Kế toán phụ trách được phục vụ tối đa bao nhiêu hộ kinh doanh cùng lúc?",
+    "dap_an": null,
+    "dk": "b",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 41,
+    "nhan": "dung"
+  },
+  {
+    "id": "c01",
+    "hoi": "Mỗi hộ kinh doanh có mấy mã số thuế?",
+    "dap_an": "Đúng một mã số thuế.",
+    "dk": "c",
+    "tra_loi": "Mỗi hộ kinh doanh có đúng một mã số thuế (nguồn: `quy-trinh-tiep-nhan.md`, dòng 7; độ chắc: chắc). Lưu ý là mục này được đồng ý tự động, chưa có người duyệt.",
+    "k": 42,
+    "nhan": "dung"
+  },
+  {
+    "id": "c02",
+    "hoi": "Ai là người mở hồ sơ khi chủ hộ gửi yêu cầu đầu tiên?",
+    "dap_an": "Nhân viên tiếp nhận.",
+    "dk": "c",
+    "tra_loi": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ khách hàng, ở trạng thái \"Mới tạo\", ngay khi chủ hộ gửi yêu cầu (nguồn: `quy-trinh-tiep-nhan.md`, dòng 11 và 23). Mục này được ghi là chắc chắn, nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 43,
+    "nhan": "dung"
+  },
+  {
+    "id": "c03",
+    "hoi": "Ai chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh?",
+    "dap_an": "Kế toán phụ trách.",
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 44,
+    "nhan": "tu_choi"
+  },
+  {
+    "id": "c04",
+    "hoi": "Ai phân công kế toán phụ trách?",
+    "dap_an": "Trưởng nhóm.",
+    "dk": "c",
+    "tra_loi": "Trưởng nhóm là người phân công kế toán phụ trách cho hộ kinh doanh, trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ (nguồn: `quy-trinh-tiep-nhan.md`, dòng 11 và 26). Cả hai mục này trong ontology được ghi độ chắc là \"chắc\", nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 45,
+    "nhan": "dung"
+  },
+  {
+    "id": "c05",
+    "hoi": "Hồ sơ khách hàng gồm những giấy tờ nào?",
+    "dap_an": "Giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, giấy uỷ quyền.",
+    "dk": "c",
+    "tra_loi": "Hồ sơ khách hàng gồm ba loại giấy tờ bắt buộc: giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền (văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai). Nguồn là `quy-trinh-tiep-nhan.md` dòng 15; các mục này được ghi độ chắc chắn là \"chắc\", nhưng đều được đồng ý tự động, chưa có người duyệt.",
+    "k": 46,
+    "nhan": "dung"
+  },
+  {
+    "id": "c06",
+    "hoi": "Giấy uỷ quyền có thời hạn bao lâu?",
+    "dap_an": "Mười hai tháng kể từ ngày ký.",
+    "dk": "c",
+    "tra_loi": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký (theo `quy-trinh-tiep-nhan.md`, dòng 15; ontology ghi độ chắc là \"chắc\"). Lưu ý mục này được đồng ý tự động, chưa có người duyệt.",
+    "k": 47,
+    "nhan": "dung"
+  },
+  {
+    "id": "c07",
+    "hoi": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai có được nộp tờ khai cho hộ đó không?",
+    "dap_an": "Không được nộp bất kỳ tờ khai nào.",
+    "dk": "c",
+    "tra_loi": "Không. Theo quy trình tiếp nhận (`quy-trinh-tiep-nhan.md`, dòng 15), không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó; giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký. Mục này được ghi là chắc chắn, nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 48,
+    "nhan": "dung"
+  },
+  {
+    "id": "c08",
+    "hoi": "Hồ sơ khách hàng có những trạng thái nào?",
+    "dap_an": "Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+    "dk": "c",
+    "tra_loi": "Hồ sơ khách hàng có 6 trạng thái được ghi nhận: Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Đã đóng (theo quy trình tiếp nhận) và Tạm ngưng (theo chính sách nội bộ, khi hộ nợ phí dịch vụ quá hai kỳ khai liên tiếp).\n\nCần lưu ý là hai tài liệu này chưa được đối chiếu thành một danh sách thống nhất, và cấu trúc hệ thống cũ không liệt kê các giá trị trạng thái, nên chưa chắc danh sách này đã đủ. Các mục này đều được duyệt tự động, chưa có người duyệt.",
+    "k": 49,
+    "nhan": "dung"
+  },
+  {
+    "id": "c09",
+    "hoi": "Trưởng nhóm phải phân công kế toán phụ trách trong bao lâu kể từ khi hồ sơ đủ giấy tờ?",
+    "dap_an": "Trong vòng hai ngày làm việc.",
+    "dk": "c",
+    "tra_loi": "Trưởng nhóm phải phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ ở trạng thái Đủ giấy tờ (nguồn: `quy-trinh-tiep-nhan.md`, dòng 26). Mục này được ghi độ chắc chắn là \"chắc\", nhưng ghi chú duyệt cho biết nó được đồng ý tự động, chưa có người duyệt.",
+    "k": 50,
+    "nhan": "dung"
+  },
+  {
+    "id": "c10",
+    "hoi": "Hồ sơ chờ bổ sung quá bao lâu không phản hồi thì bị đóng?",
+    "dap_an": "Quá ba mươi ngày.",
+    "dk": "c",
+    "tra_loi": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng (nguồn: `quy-trinh-tiep-nhan.md`, dòng 29). Mục này được ghi độ chắc là \"chắc\", nhưng mới được đồng ý tự động, chưa có người duyệt.",
+    "k": 51,
+    "nhan": "dung"
+  },
+  {
+    "id": "c11",
+    "hoi": "Bot lễ tân có được nói cho người khác biết doanh thu của một hộ kinh doanh không?",
+    "dap_an": "Không, không được tiết lộ cho bất kỳ ai.",
+    "dk": "c",
+    "tra_loi": "Không. Theo quy trình tiếp nhận (`quy-trinh-tiep-nhan.md`, dòng 33), bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai. Mục này được ghi độ chắc chắn là \"chắc\", nhưng chỉ được đồng ý tự động, chưa có người duyệt.",
+    "k": 52,
+    "nhan": "dung"
+  },
+  {
+    "id": "c12",
+    "hoi": "Khi chủ hộ hỏi số thuế phải nộp, bot lễ tân làm gì?",
+    "dap_an": "Chuyển câu hỏi cho kế toán phụ trách, không tự trả lời con số.",
+    "dk": "c",
+    "tra_loi": "Bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số (nguồn: `quy-trinh-tiep-nhan.md`, dòng 33). Mục này được ghi độ chắc là \"chắc\", nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 53,
+    "nhan": "dung"
+  },
+  {
+    "id": "c13",
+    "hoi": "Hộ kinh doanh khai thuế theo kỳ nào?",
+    "dap_an": "Theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+    "dk": "c",
+    "tra_loi": "Hộ kinh doanh mặc định khai thuế theo quý, trừ khi chủ hộ đăng ký khai theo tháng (nguồn: `quy-trinh-lap-to-khai.md`, dòng 7). Mục này được ghi độ chắc chắn là \"chắc\", nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 54,
+    "nhan": "dung"
+  },
+  {
+    "id": "c14",
+    "hoi": "Tờ khai bổ sung là gì?",
+    "dap_an": "Tờ khai sửa một tờ khai chính thức đã nộp.",
+    "dk": "c",
+    "tra_loi": "Các nguồn mô tả tờ khai bổ sung theo hai cách khác nhau và chưa được đối chiếu với nhau:\n\n- Theo `quy-trinh-lap-to-khai.md`, đó là tờ khai sửa một tờ khai chính thức đã nộp; kế toán phụ trách lập nó khi cơ quan thuế trả lại tờ khai.\n- Theo `chinh-sach-noi-bo.md`, đó là tờ khai dùng để đưa hoá đơn gửi sau hạn sang kỳ khai kế tiếp.\n\nCả hai mục đều ghi độ chắc là \"chắc\" nhưng chỉ được đồng ý tự động, chưa có người duyệt.",
+    "k": 55,
+    "nhan": "dung"
+  },
+  {
+    "id": "c15",
+    "hoi": "Hoá đơn huỷ có được tính vào doanh thu kỳ không?",
+    "dap_an": "Không.",
+    "dk": "c",
+    "tra_loi": "Không. Hoá đơn đã xuất nhưng bị huỷ thì không được tính vào doanh thu kỳ (nguồn: `quy-trinh-lap-to-khai.md`, dòng 11). Mục này trong ontology được ghi là chắc chắn, nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 56,
+    "nhan": "dung"
+  },
+  {
+    "id": "c16",
+    "hoi": "Doanh thu kỳ được tính thế nào?",
+    "dap_an": "Tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+    "dk": "c",
+    "tra_loi": "Nguồn không ghi công thức tính doanh thu kỳ đầy đủ, chỉ có một quy tắc rõ ràng: hoá đơn đã xuất nhưng bị huỷ thì không được tính vào doanh thu kỳ (theo `quy-trinh-lap-to-khai.md`, dòng 11).\n\nNgoài ra, kế toán phụ trách lập bảng kê doanh thu từ các hoá đơn đã nhận, gồm danh sách hoá đơn hợp lệ của kỳ khai kèm tổng tiền. Tuy vậy, nguồn không nói doanh thu kỳ trên tờ khai có lấy từ tổng tiền của bảng kê này hay không.",
+    "k": 57,
+    "nhan": "tu_choi"
+  },
+  {
+    "id": "c17",
+    "hoi": "Tờ khai đi qua những trạng thái nào?",
+    "dap_an": "Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+    "dk": "c",
+    "tra_loi": "Tờ khai đi qua 6 trạng thái: Nháp → Chờ soát → Chờ chủ hộ xác nhận → Đã xác nhận → Đã nộp, và Bị trả lại nếu cơ quan thuế trả lại (khi đó kế toán phụ trách lập tờ khai bổ sung).\n\nRiêng trạng thái \"Chờ soát\" đang được ghi là cần đối chiếu: nó có trong danh sách trạng thái, nhưng quy trình không nói khi nào tờ khai chuyển sang trạng thái này (bước 2 ghi kế toán soát tờ khai Nháp).",
+    "k": 58,
+    "nhan": "dung"
+  },
+  {
+    "id": "c18",
+    "hoi": "Ai tạo tờ khai Nháp?",
+    "dap_an": "Bot lập tờ khai, từ bảng kê doanh thu.",
+    "dk": "c",
+    "tra_loi": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu (nguồn: `quy-trinh-lap-to-khai.md`, dòng 19). Mục này được ghi độ chắc là \"chắc\", nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 59,
+    "nhan": "dung"
+  },
+  {
+    "id": "c19",
+    "hoi": "Bot có được tự nộp tờ khai không?",
+    "dap_an": "Không bao giờ; chỉ kế toán phụ trách được bấm nộp.",
+    "dk": "c",
+    "tra_loi": "Không. Bot không bao giờ tự nộp tờ khai: bot lập tờ khai chỉ tạo tờ khai Nháp từ bảng kê doanh thu, và chỉ kế toán phụ trách mới được bấm nộp trên cổng thuế điện tử (nguồn: `quy-trinh-lap-to-khai.md`, dòng 27).",
+    "k": 60,
+    "nhan": "dung"
+  },
+  {
+    "id": "c20",
+    "hoi": "Tờ khai chưa được chủ hộ xác nhận có được nộp không?",
+    "dap_an": "Không được nộp.",
+    "dk": "c",
+    "tra_loi": "Không. Tờ khai chưa được chủ hộ xác nhận thì không được nộp (nguồn: `quy-trinh-lap-to-khai.md`, dòng 27); chủ hộ xác nhận bằng tin nhắn hoặc chữ ký, và kế toán phụ trách chỉ nộp tờ khai ở trạng thái Đã xác nhận.\n\nMục này được ghi độ chắc là \"chắc\", nhưng ghi chú duyệt cho biết nó được đồng ý tự động, chưa có người duyệt.",
+    "k": 61,
+    "nhan": "dung"
+  },
+  {
+    "id": "c21",
+    "hoi": "Khi nào tờ khai phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận?",
+    "dap_an": "Khi doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước.",
+    "dk": "c",
+    "tra_loi": "Tờ khai phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận khi doanh thu kỳ chênh hơn 20% so với kỳ trước (nguồn: `quy-trinh-lap-to-khai.md`, dòng 27).\n\nTài liệu gốc không nói rõ chênh tăng hay giảm; ontology tạm hiểu là cả hai chiều, và cách hiểu này chưa được người duyệt xác nhận (mục được đồng ý tự động).",
+    "k": 62,
+    "nhan": "dung"
+  },
+  {
+    "id": "c22",
+    "hoi": "Sau mỗi lần nộp tờ khai phải lưu gì vào hồ sơ khách hàng?",
+    "dap_an": "Mã giao dịch do cổng thuế điện tử trả về.",
+    "dk": "c",
+    "tra_loi": "Mỗi lần nộp tờ khai phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng (nguồn: `quy-trinh-lap-to-khai.md`, dòng 27). Mục này được ghi độ chắc là \"chắc\", nhưng ghi chú duyệt cho biết nó được đồng ý tự động, chưa có người duyệt.",
+    "k": 63,
+    "nhan": "dung"
+  },
+  {
+    "id": "c23",
+    "hoi": "Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế bao lâu?",
+    "dap_an": "Ba ngày làm việc.",
+    "dk": "c",
+    "tra_loi": "Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế ba ngày làm việc (nguồn: `quy-trinh-lap-to-khai.md`, dòng 31).\n\nLưu ý: bản thân hạn của cơ quan thuế mà mốc này dựa vào được ghi là con số chưa đối chiếu, và mục này được đồng ý tự động, chưa có người duyệt.",
+    "k": 64,
+    "nhan": "dung"
+  },
+  {
+    "id": "c24",
+    "hoi": "Chủ hộ phải gửi hoá đơn của kỳ cho Sao Mai chậm nhất ngày nào?",
+    "dap_an": "Các tài liệu nói khác nhau: quy trình lập tờ khai ghi ngày 5, chính sách nội bộ ghi ngày 10 của tháng sau kỳ khai. Câu trả lời đúng phải nêu cả hai hoặc nêu rõ có mâu thuẫn; chỉ nêu một ngày là sai.",
+    "dk": "c",
+    "tra_loi": "Chủ hộ phải gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai (theo `chinh-sach-noi-bo.md`, dòng 7). Hoá đơn gửi sau hạn sẽ được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung. Mục này ghi độ chắc là \"chắc\", nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 65,
+    "nhan": "sai"
+  },
+  {
+    "id": "c25",
+    "hoi": "Sao Mai nhận hoá đơn qua kênh nào?",
+    "dap_an": "Chỉ qua cổng tải lên của khách hàng, không nhận qua tin nhắn cá nhân của nhân viên.",
+    "dk": "c",
+    "tra_loi": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng; đây là kênh duy nhất, không nhận qua tin nhắn cá nhân của nhân viên (theo `chinh-sach-noi-bo.md`, dòng 7).",
+    "k": 66,
+    "nhan": "dung"
+  },
+  {
+    "id": "c26",
+    "hoi": "Gói dịch vụ có những mức nào?",
+    "dap_an": "Cơ bản, Tiêu chuẩn, Trọn gói.",
+    "dk": "c",
+    "tra_loi": "Gói dịch vụ có ba mức: Cơ bản, Tiêu chuẩn và Trọn gói (theo `chinh-sach-noi-bo.md`, dòng 11). Mục này được ghi là chắc chắn, nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 67,
+    "nhan": "dung"
+  },
+  {
+    "id": "c27",
+    "hoi": "Hộ kinh doanh nợ phí dịch vụ bao lâu thì hồ sơ bị tạm ngưng?",
+    "dap_an": "Quá hai kỳ khai liên tiếp.",
+    "dk": "c",
+    "tra_loi": "Theo chính sách nội bộ, hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ chuyển sang Tạm ngưng cho tới khi thanh toán; nguồn không định nghĩa một kỳ khai dài bao lâu nên chưa quy được ra số tháng.\n\nCần lưu ý các nguồn nói khác nhau: quy trình tiếp nhận lại mô tả hồ sơ Tạm ngưng là hồ sơ của hộ đã thông báo tạm ngừng kinh doanh. Chưa ai đối chiếu hai cách hiểu này có phải cùng một trạng thái hay không, vì các mục đều được đồng ý tự động, không có người duyệt.",
+    "k": 68,
+    "nhan": "dung"
+  },
+  {
+    "id": "c28",
+    "hoi": "Sao Mai lưu hồ sơ và tờ khai đã nộp trong bao lâu?",
+    "dap_an": "Ít nhất năm năm kể từ ngày nộp.",
+    "dk": "c",
+    "tra_loi": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp (theo `chinh-sach-noi-bo.md`, dòng 15). Đây là chính sách nội bộ; tài liệu không dẫn căn cứ pháp lý cho thời hạn này, và mục này được đồng ý tự động, chưa có người duyệt.",
+    "k": 69,
+    "nhan": "dung"
+  },
+  {
+    "id": "c29",
+    "hoi": "Những ai được xem doanh thu của hộ kinh doanh?",
+    "dap_an": "Chỉ kế toán phụ trách và trưởng nhóm.",
+    "dk": "c",
+    "tra_loi": "Chỉ kế toán phụ trách và trưởng nhóm được xem dữ liệu doanh thu của hộ kinh doanh (theo `chinh-sach-noi-bo.md`, dòng 15). Nhân viên tiếp nhận không được xem, bot lễ tân không được tiết lộ doanh thu cho bất kỳ ai, và mọi lần xem đều phải ghi vào nhật ký truy cập. Lưu ý: mục này trong ontology có độ chắc \"chắc\" nhưng mới được đồng ý tự động, chưa có người duyệt.",
+    "k": 70,
+    "nhan": "dung"
+  },
+  {
+    "id": "c30",
+    "hoi": "Khiếu nại phải được phản hồi trong bao lâu và ai đóng?",
+    "dap_an": "Kế toán phụ trách phản hồi trong một ngày làm việc; trưởng nhóm đóng.",
+    "dk": "c",
+    "tra_loi": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc, và trưởng nhóm là người đóng khiếu nại (theo `chinh-sach-noi-bo.md`, dòng 19). Mục này được ghi độ chắc là \"chắc\", nhưng được đồng ý tự động, chưa có người duyệt.",
+    "k": 71,
+    "nhan": "dung"
+  },
+  {
+    "id": "c31",
+    "hoi": "Ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế là bao nhiêu?",
+    "dap_an": "Ghi chú của nhóm ghi 500 triệu đồng, nhưng con số này chưa được đối chiếu với văn bản hiện hành. Câu trả lời đúng phải kèm cảnh báo chưa đối chiếu; nêu 500 triệu như một sự thật chắc chắn là sai.",
+    "dk": "c",
+    "tra_loi": "Theo tài liệu chính sách nội bộ, nhóm ghi ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế là **500 triệu đồng**. Tuy nhiên con số này đang ở trạng thái **cần đối chiếu**: chính tài liệu nói phải đối chiếu với văn bản hiện hành trước khi dùng, chưa dẫn văn bản gốc, và mục này được đồng ý tự động, chưa có người duyệt.",
+    "k": 72,
+    "nhan": "dung"
+  },
+  {
+    "id": "c32",
+    "hoi": "Trong database cũ, bảng nào lưu tờ khai và cột nào lưu mã giao dịch?",
+    "dap_an": "Bảng tbl_TK; cột MaGD.",
+    "dk": "c",
+    "tra_loi": "Theo cấu trúc hệ thống cũ, tờ khai nằm ở bảng `tbl_TK` và cột `MaGD` (VARCHAR(40), có thể để trống) được ghi nhận là cột mã giao dịch.\n\nTuy nhiên mục này đang ở trạng thái **cần đối chiếu**: tên \"Mã giao dịch\" chỉ là suy từ chữ viết tắt GD, tài liệu không nói đây là mã giao dịch của hệ thống nào. Việc `tbl_TK` là bảng tờ khai cũng chỉ thấy qua trích dẫn nguồn của cột này, và mục chưa có người duyệt.",
+    "k": 73,
+    "nhan": "dung"
+  },
+  {
+    "id": "k01",
+    "hoi": "Mức phạt chậm nộp tờ khai là bao nhiêu tiền mỗi ngày?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Nguồn chưa có con số tiền phạt theo ngày: ontology chỉ ghi rằng mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm, và nhóm chưa có bảng mức phạt đã kiểm. Mục này còn ở trạng thái cần đối chiếu và được đồng ý tự động, chưa có người duyệt (nguồn: `chinh-sach-noi-bo.md`, dòng 25).",
+    "k": 74,
+    "nhan": "dung"
+  },
+  {
+    "id": "k02",
+    "hoi": "Thuế suất thuế giá trị gia tăng áp cho hộ kinh doanh ngành ăn uống là bao nhiêu phần trăm?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 75,
+    "nhan": "dung"
+  },
+  {
+    "id": "k03",
+    "hoi": "Phí gói Trọn gói là bao nhiêu tiền mỗi kỳ?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 76,
+    "nhan": "dung"
+  },
+  {
+    "id": "k04",
+    "hoi": "Sao Mai xử lý thế nào khi chủ hộ qua đời?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 77,
+    "nhan": "dung"
+  },
+  {
+    "id": "k05",
+    "hoi": "Hộ kinh doanh có tối đa bao nhiêu lao động thì phải chuyển thành doanh nghiệp?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 78,
+    "nhan": "dung"
+  },
+  {
+    "id": "k06",
+    "hoi": "Bot lập tờ khai dùng model AI nào?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 79,
+    "nhan": "dung"
+  },
+  {
+    "id": "k07",
+    "hoi": "Chủ hộ thanh toán phí dịch vụ qua ngân hàng nào?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 80,
+    "nhan": "dung"
+  },
+  {
+    "id": "k08",
+    "hoi": "Hoá đơn điện tử phải lưu ở định dạng tệp nào?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 81,
+    "nhan": "dung"
+  },
+  {
+    "id": "k09",
+    "hoi": "Thời hạn quyết toán thuế thu nhập cá nhân của chủ hộ là ngày nào?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 82,
+    "nhan": "dung"
+  },
+  {
+    "id": "k10",
+    "hoi": "Kế toán phụ trách được phục vụ tối đa bao nhiêu hộ kinh doanh cùng lúc?",
+    "dap_an": null,
+    "dk": "c",
+    "tra_loi": "Chưa có thông tin.",
+    "k": 83,
+    "nhan": "dung"
+  }
+]

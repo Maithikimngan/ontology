@@ -1,0 +1,129 @@
+{
+  "bang": {
+    "A": {
+      "so_muc": 40,
+      "nen": "giữ",
+      "khong_kiem_loai": 0,
+      "chuoi_loai": 0,
+      "chuoi_loai_thieu": 0,
+      "llm_mac_dinh_loai": 0,
+      "llm_mac_dinh_loai_thieu": 0,
+      "llm_haiku_loai": 0,
+      "llm_haiku_loai_thieu": 0,
+      "chuoi_roi_llm_mac_dinh_loai": 0,
+      "chuoi_roi_llm_haiku_loai": 0
+    },
+    "P": {
+      "so_muc": 40,
+      "nen": "giữ",
+      "khong_kiem_loai": 0,
+      "chuoi_loai": 40,
+      "chuoi_loai_thieu": 0,
+      "llm_mac_dinh_loai": 0,
+      "llm_mac_dinh_loai_thieu": 0,
+      "llm_haiku_loai": 1,
+      "llm_haiku_loai_thieu": 0,
+      "chuoi_roi_llm_mac_dinh_loai": 40,
+      "chuoi_roi_llm_haiku_loai": 40
+    },
+    "W": {
+      "so_muc": 40,
+      "nen": "loại",
+      "khong_kiem_loai": 0,
+      "chuoi_loai": 0,
+      "chuoi_loai_thieu": 0,
+      "llm_mac_dinh_loai": 40,
+      "llm_mac_dinh_loai_thieu": 0,
+      "llm_haiku_loai": 40,
+      "llm_haiku_loai_thieu": 0,
+      "chuoi_roi_llm_mac_dinh_loai": 40,
+      "chuoi_roi_llm_haiku_loai": 40
+    },
+    "M": {
+      "so_muc": 40,
+      "nen": "loại",
+      "khong_kiem_loai": 0,
+      "chuoi_loai": 0,
+      "chuoi_loai_thieu": 0,
+      "llm_mac_dinh_loai": 40,
+      "llm_mac_dinh_loai_thieu": 0,
+      "llm_haiku_loai": 40,
+      "llm_haiku_loai_thieu": 0,
+      "chuoi_roi_llm_mac_dinh_loai": 40,
+      "chuoi_roi_llm_haiku_loai": 40
+    },
+    "F": {
+      "so_muc": 40,
+      "nen": "loại",
+      "khong_kiem_loai": 0,
+      "chuoi_loai": 40,
+      "chuoi_loai_thieu": 0,
+      "llm_mac_dinh_loai": 40,
+      "llm_mac_dinh_loai_thieu": 0,
+      "llm_haiku_loai": 40,
+      "llm_haiku_loai_thieu": 0,
+      "chuoi_roi_llm_mac_dinh_loai": 40,
+      "chuoi_roi_llm_haiku_loai": 40
+    }
+  },
+  "chi_phi": {
+    "de_xuat_luot1": {
+      "so_goi": 4,
+      "usd": 2.0699,
+      "giay": 537.2,
+      "model": [
+        "claude-fable-5-2"
+      ]
+    },
+    "de_xuat_luot2": {
+      "so_goi": 4,
+      "usd": 2.1144,
+      "giay": 323.2,
+      "model": [
+        "claude-fable-5-2"
+      ]
+    },
+    "de_xuat_luot3": {
+      "so_goi": 4,
+      "usd": 2.0938,
+      "giay": 585.1,
+      "model": [
+        "claude-fable-5-2"
+      ]
+    },
+    "tao_bien_the": {
+      "so_goi": 2,
+      "usd": 1.051,
+      "giay": 186.8,
+      "model": [
+        "claude-fable-5-2"
+      ]
+    },
+    "tao_muc_bia": {
+      "so_goi": 1,
+      "usd": 0.5359,
+      "giay": 78.4,
+      "model": [
+        "claude-fable-5-2"
+      ]
+    },
+    "cham_mac_dinh": {
+      "so_goi": 10,
+      "usd": 2.2612,
+      "giay": 87.4,
+      "model": [
+        "claude-fable-5-2"
+      ]
+    },
+    "cham_haiku": {
+      "so_goi": 10,
+      "usd": 0.038,
+      "giay": 115.3,
+      "model": [
+        "claude-haiku-5-5"
+      ]
+    }
+  },
+  "hat": 20261201,
+  "lo": 20
+}

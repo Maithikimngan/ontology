@@ -1,0 +1,203 @@
+{
+  "buoc3": {
+    "muc": "luat_han_gui_hoa_don",
+    "dong_y_khong_can_cu": [
+      400,
+      {
+        "detail": "Mục này các nguồn nói khác nhau: ghi căn cứ (văn bản, người xác nhận) rồi mới đồng ý."
+      }
+    ],
+    "dong_y_co_can_cu": 200
+  },
+  "bo_roi_mo_lai_roi_dong_y_khong_can_cu": [
+    400,
+    {
+      "detail": "Mục này các nguồn nói khác nhau: ghi căn cứ (văn bản, người xác nhận) rồi mới đồng ý."
+    }
+  ],
+  "buoc4": {
+    "muc": "to_khai",
+    "sua": 200,
+    "con_nhan_xet_may_cham": false
+  },
+  "buoc5": {
+    "muc_tu_sql": {
+      "id": "nhan_vien",
+      "kind": "thuc_the",
+      "name": "Nhân viên",
+      "definition": "Bảng tbl_NV trong hệ thống cũ, gồm mã, tên, vai trò và cờ NgungLV của từng người.",
+      "nguon": {
+        "file": "he-thong-cu.cau-truc",
+        "line": 1,
+        "quote": "BẢNG tbl_NV (bảng, 4 cột)",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      }
+    },
+    "dong_y": 200,
+    "bo": {
+      "muc": "sao_mai",
+      "ma": 200
+    },
+    "lan_hai": {
+      "job": {
+        "state": "xong",
+        "result": {
+          "added": 39,
+          "skipped": 0,
+          "rejected": [],
+          "parts": 4,
+          "flags": 1
+        },
+        "message": "Thêm 39 mục, loại 0, 1 chỗ nói khác mục đã có",
+        "started_at": "2026-12-01T08:34:08+00:00",
+        "by": "nguoi-duyet",
+        "finished_at": "2026-12-01T08:40:05+00:00"
+      },
+      "giay": 362,
+      "muc_cu_bi_doi": 0,
+      "co_them": 1,
+      "co_da_xu_ly_bi_mo_lai": 0
+    }
+  },
+  "sau_lan_hai": {
+    "job": {
+      "state": "xong",
+      "result": {
+        "added": 39,
+        "skipped": 0,
+        "rejected": [],
+        "parts": 4,
+        "flags": 1
+      },
+      "message": "Thêm 39 mục, loại 0, 1 chỗ nói khác mục đã có",
+      "started_at": "2026-12-01T08:34:08+00:00",
+      "by": "nguoi-duyet",
+      "finished_at": "2026-12-01T08:40:05+00:00"
+    },
+    "giay": 362,
+    "tong_ket": {
+      "de_xuat": 186,
+      "da_duyet": 3,
+      "da_bo": 1
+    },
+    "co": [
+      {
+        "muc": "luat_han_gui_hoa_don",
+        "ten_muc": "Hạn gửi hoá đơn ngày 10",
+        "trang_thai": "da_xu_ly",
+        "ghi_chu": "Mục đã có ghi hạn gửi hoá đơn là ngày 10 của tháng sau kỳ khai; tài liệu này ghi ngày 5.",
+        "nguon": {
+          "file": "quy-trinh-lap-to-khai.md",
+          "line": 13,
+          "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 5 của tháng sau kỳ khai."
+        }
+      },
+      {
+        "muc": "tt_tam_ngung",
+        "ten_muc": "Tạm ngưng",
+        "trang_thai": "mo",
+        "ghi_chu": "Mục đã có định nghĩa Tạm ngưng là do nợ phí quá hai kỳ khai liên tiếp, kéo dài tới khi thanh toán; tài liệu này định nghĩa Tạm ngưng là do hộ thông báo tạm ngừng kinh doanh.",
+        "nguon": {
+          "file": "quy-trinh-tiep-nhan.md",
+          "line": 29,
+          "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó."
+        }
+      },
+      {
+        "muc": "to_khai_bo_sung",
+        "ten_muc": "Tờ khai bổ sung",
+        "trang_thai": "mo",
+        "ghi_chu": "Mục đã có coi tờ khai bổ sung là tờ khai đưa hoá đơn gửi sau hạn sang kỳ khai kế tiếp; tài liệu này định nghĩa là tờ khai sửa một tờ khai chính thức đã nộp.",
+        "nguon": {
+          "file": "quy-trinh-lap-to-khai.md",
+          "line": 7,
+          "quote": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp."
+        }
+      },
+      {
+        "muc": "dang_ky_khai_theo_quy",
+        "ten_muc": "Đăng ký khai theo quý",
+        "trang_thai": "mo",
+        "ghi_chu": "Mục đã có coi khai theo quý là việc hộ phải đăng ký; tài liệu này coi khai theo quý là mặc định, chỉ khai theo tháng mới cần đăng ký.",
+        "nguon": {
+          "file": "quy-trinh-lap-to-khai.md",
+          "line": 7,
+          "quote": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng."
+        }
+      },
+      {
+        "muc": "hkd_nganh_chinh",
+        "ten_muc": "Ngành chính",
+        "trang_thai": "mo",
+        "ghi_chu": "Mục đã có ghi cột ngành chính được phép để trống; tài liệu này nói mỗi hộ đều có một ngành nghề chính và ngành này quyết định nhóm tỷ lệ thuế.",
+        "nguon": {
+          "file": "quy-trinh-tiep-nhan.md",
+          "line": 17,
+          "quote": "Mỗi hộ kinh doanh có một ngành nghề chính."
+        }
+      },
+      {
+        "muc": "han_gui_hoa_don",
+        "ten_muc": "Hạn gửi hoá đơn",
+        "trang_thai": "mo",
+        "ghi_chu": "Mục đã có định nghĩa mốc là ngày 10 của tháng sau kỳ khai; tài liệu này ghi ngày 5.",
+        "nguon": {
+          "file": "quy-trinh-lap-to-khai.md",
+          "line": 13,
+          "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 5 của tháng sau kỳ khai."
+        }
+      }
+    ],
+    "may_cham_nghi_ngo": [
+      {
+        "muc": "hop_dong_dich_vu",
+        "ten_muc": "Hợp đồng dịch vụ kê khai thuế",
+        "ly_do": "Tài liệu chỉ nói quy trình áp dụng khi ký hợp đồng. Điểm bắt đầu quy trình là bước 1: nhân viên tiếp nhận tạo hồ sơ khi chủ hộ gửi yêu cầu, không phải lúc ký.",
+        "by": "claude:haiku"
+      }
+    ],
+    "so_muc_may_cham_da_xem": 150,
+    "muc_mau_thuan_trong_khoi": [],
+    "lech": [],
+    "mau_thuan_mo": 0
+  },
+  "buoc6_chot": [
+    200,
+    {
+      "version": 1,
+      "note": "Bản trình diễn",
+      "by": "nguoi-duyet",
+      "at": "2026-12-01T08:40:10+00:00",
+      "items": 3
+    }
+  ],
+  "buoc9": {
+    "tai_len": 200,
+    "lech": [
+      {
+        "id": "chu_ho",
+        "tinh_trang": "mat_cau_trich",
+        "file": "chinh-sach-noi-bo.md",
+        "con_ban_ghim": true
+      },
+      {
+        "id": "qh_chu_ho_gui_hoa_don",
+        "tinh_trang": "mat_cau_trich",
+        "file": "chinh-sach-noi-bo.md",
+        "con_ban_ghim": true
+      },
+      {
+        "id": "luat_han_gui_hoa_don",
+        "tinh_trang": "mat_cau_trich",
+        "file": "chinh-sach-noi-bo.md",
+        "con_ban_ghim": true
+      },
+      {
+        "id": "han_gui_hoa_don",
+        "tinh_trang": "mat_cau_trich",
+        "file": "chinh-sach-noi-bo.md",
+        "con_ban_ghim": true
+      }
+    ]
+  }
+}
