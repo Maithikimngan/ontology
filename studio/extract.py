@@ -36,6 +36,14 @@ Quy tắc: không bịa điều tài liệu không nói. Ưu tiên thực thể,
 {huong_dan}{known}
 {docs}"""
 
+# Chỉ thêm vào prompt khi bộ đã có mục: model báo chỗ tài liệu nói khác mục đã có thay vì im lặng bỏ qua.
+HUONG_DAN_MAU_THUAN = """Nếu phần tài liệu dưới đây nói KHÁC một mục ĐÃ CÓ (khác con số, thời hạn, điều kiện, người làm), không đề xuất lại
+mục đó. Thay vào đó thêm vào JSON khoá "conflicts", là danh sách các phần tử {{"id": mã của mục ĐÃ CÓ, "file": tên tài
+liệu, "quote": câu NGUYÊN VĂN trong phần tài liệu dưới đây nói khác, "note": khác ở điểm nào}}. Chỉ báo khi hai chỗ không
+thể cùng đúng; nói thêm chi tiết mà không trái nhau thì không báo. Không có thì bỏ khoá này.
+"""
+DINH_NGHIA_DA_CO = 120  # số ký tự định nghĩa của mỗi mục đã có được đưa vào prompt
+
 HUONG_DAN_CAU_TRUC = """
 Hướng dẫn riêng cho văn bản cấu trúc dữ liệu (dòng BẢNG, CỘT, KHOÁ NGOẠI):
 - Bảng thường là thực thể (thuc_the); bảng nối nhiều-nhiều là quan hệ (quan_he).
@@ -62,18 +70,29 @@ def _mac_dinh() -> Callable[[str], str]:
     return models.chon()
 
 
-def parse(text: str) -> list[dict]:
+def _json(text: str):
     t = text.strip()
     if t.startswith("```"):
         t = t.split("\n", 1)[1].rsplit("```", 1)[0]
     start, end = t.find("{"), t.rfind("}")
     if start < 0 or end < 0:
         raise ValueError("Kết quả không có JSON.")
-    data = json.loads(t[start:end + 1])
+    return json.loads(t[start:end + 1])
+
+
+def parse(text: str) -> list[dict]:
+    data = _json(text)
     items = data.get("items") if isinstance(data, dict) else None
     if not isinstance(items, list):
         raise ValueError("JSON không có danh sách items.")
     return items
+
+
+def parse_mau_thuan(text: str) -> list[dict]:
+    """Danh sách "conflicts" trong kết quả của model; không có hoặc sai dạng thì rỗng (khoá này là tuỳ chọn)."""
+    data = _json(text)
+    co = data.get("conflicts") if isinstance(data, dict) else None
+    return [c for c in co if isinstance(c, dict)] if isinstance(co, list) else []
 
 
 def _chunks_cau_truc(name: str, text: str) -> list[str]:
@@ -208,7 +227,8 @@ def verify(domain: str, raw: list[dict], names: list[str], known_ids: set[str]) 
         cert = r.get("certainty") if r.get("certainty") in store.CERTAINTY else "can_doi_chieu"
         item = {"id": iid, "kind": kind, "name": name, "definition": str(r.get("definition") or "").strip(),
                 "certainty": cert, "note": str(r.get("note") or "").strip(),
-                "source": {"file": file, "line": line, "quote": " ".join(quote.split())},
+                "source": {"file": file, "line": line, "quote": " ".join(quote.split()),
+                           "sha256": sources.ma_bam(texts[file])},
                 "proposed_by": models.ten_hien_tai()}
         if kind == "quan_he":
             item["from"], item["to"] = _clean_id(r.get("from") or ""), _clean_id(r.get("to") or "")
@@ -225,6 +245,48 @@ def verify(domain: str, raw: list[dict], names: list[str], known_ids: set[str]) 
     return final, rejected
 
 
+def verify_mau_thuan(domain: str, raw: list[dict], names: list[str], nguon_da_co: dict[str, dict],
+                     da_bo: set[str] = frozenset()) -> tuple[list[dict], list[dict]]:
+    """Giữ cờ mâu thuẫn trỏ tới mục đã có và có câu trích thật; trả (giữ, loại kèm lý do). Cùng phép tìm câu trích với
+    `verify`: cờ không có câu trích trong tài liệu thì bị loại như một mục bịa. `nguon_da_co` là nguồn của từng mục
+    còn dùng: cờ trỏ đúng vào dòng mà mục đang trích thì không phải chỗ nói khác, bị loại."""
+    texts = {n: sources.text_of(domain, n) for n in names}
+    kept, rejected = [], []
+    for r in raw:
+        iid = _clean_id(r.get("id") or "")
+        quote = str(r.get("quote") or "").strip()
+        file = str(r.get("file") or "").strip()
+        line = None
+        if iid in da_bo:
+            why = "cờ mâu thuẫn trỏ tới mục đã bỏ"
+        elif iid not in nguon_da_co:
+            why = "cờ mâu thuẫn trỏ tới mục không có"
+        else:
+            cands = [file] if file in texts else list(texts)
+            for f in cands:
+                line = sources.locate(texts[f], quote)
+                if line:
+                    file = f
+                    break
+            why = None if line else "cờ mâu thuẫn: câu trích không có trong tài liệu"
+            goc = nguon_da_co[iid]
+            if line and (goc.get("file"), goc.get("line")) == (file, line):
+                why = "cờ mâu thuẫn trùng chính câu trích của mục"
+        if why:
+            rejected.append({"id": iid, "name": "", "reason": why, "quote": quote[:200]})
+            continue
+        kept.append({"item": iid, "note": str(r.get("note") or "").strip(),
+                     "source": {"file": file, "line": line, "quote": " ".join(quote.split()),
+                                "sha256": sources.ma_bam(texts[file])},
+                     "by": models.ten_hien_tai()})
+    return kept, rejected
+
+
+def _ghim(domain: str, names: list[str]) -> None:
+    for n in names:
+        sources.ghim(domain, n)
+
+
 def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[str], str] | None = None,
             max_items: int = 60, progress: Callable[[str], None] = lambda s: None) -> dict:
     """Đọc tài liệu, đề xuất, kiểm câu trích, thêm vào hàng chờ duyệt."""
@@ -233,22 +295,150 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
     if not names:
         raise ValueError("Chưa có tài liệu nào.")
     doc = store.load(domain)
-    known = {i["id"]: i["name"] for i in doc["items"]}
+    known = {i["id"]: (i["name"], i.get("definition") or "") for i in doc["items"] if i.get("status") != "da_bo"}
+    da_bo = {i["id"]: i["name"] for i in doc["items"] if i.get("status") == "da_bo"}
+    nguon = {i["id"]: i.get("source") or {} for i in doc["items"] if i.get("status") != "da_bo"}
     blocks = chunks(domain, names)
-    total_added = total_skipped = 0
+    _ghim(domain, names)  # giữ bản chữ của lượt này để câu trích còn kiểm lại được sau khi tài liệu đổi
+    total_added = total_skipped = total_flags = 0
     rejected: list[dict] = []
     for n, (block, la_cau_truc) in enumerate(blocks, 1):
         progress(f"Đang đọc phần {n}/{len(blocks)}")
         known_txt = ""
-        if known:
+        if known or da_bo:
+            # Mục đã bỏ chỉ nêu mã và tên (để model không đề xuất lại); mục còn dùng nêu thêm định nghĩa để model
+            # thấy được khi tài liệu nói khác.
+            ds = [f"{k} ({ten})" + (f": {dn[:DINH_NGHIA_DA_CO]}" if dn else "") for k, (ten, dn) in known.items()]
+            ds += [f"{k} ({ten})" for k, ten in da_bo.items()]
             known_txt = ("Các mục ĐÃ CÓ (không đề xuất lại; dùng đúng id này khi làm quan hệ): "
-                         + ", ".join(f"{k} ({v})" for k, v in list(known.items())[:200]) + "\n")
+                         + "; ".join(ds[:200]) + "\n")
+            if known:
+                known_txt += HUONG_DAN_MAU_THUAN.format()
         huong_dan = HUONG_DAN_CAU_TRUC if la_cau_truc else ""
-        raw = parse(runner(PROMPT.format(max_items=max_items, huong_dan=huong_dan, known=known_txt, docs=block)))
-        kept, rej = verify(domain, raw, names, set(known))
+        text = runner(PROMPT.format(max_items=max_items, huong_dan=huong_dan, known=known_txt, docs=block))
+        raw = parse(text)
+        kept, rej = verify(domain, raw, names, set(known) | set(da_bo))
         res = store.add_items(domain, kept)
         total_added += res["added"]
         total_skipped += res["skipped"]
         rejected += rej
-        known.update({i["id"]: i["name"] for i in kept})
-    return {"added": total_added, "skipped": total_skipped, "rejected": rejected, "parts": len(blocks)}
+        if known:
+            co, rej_co = verify_mau_thuan(domain, parse_mau_thuan(text), names, nguon, set(da_bo))
+            total_flags += store.add_flags(domain, co)["added"]
+            rejected += rej_co
+        known.update({i["id"]: (i["name"], i["definition"]) for i in kept})
+        nguon.update({i["id"]: i["source"] for i in kept})
+    return {"added": total_added, "skipped": total_skipped, "rejected": rejected, "parts": len(blocks),
+            "flags": total_flags}
+
+
+PROMPT_CHAM = """Bạn kiểm lại các mục ontology do một model khác đề xuất từ tài liệu dưới đây. Mỗi mục có tên, định nghĩa và một câu trích
+đã được xác nhận là có trong tài liệu. Việc của bạn: câu trích và tài liệu có thật sự nói điều mà tên và định nghĩa nêu không.
+
+Đánh "ok": false khi: định nghĩa nêu điều tài liệu không nói hoặc nói ngược lại (sai con số, thời hạn, người làm, điều
+kiện); hoặc câu trích không liên quan tới mục. Đánh "ok": true khi định nghĩa chỉ diễn đạt lại hay tóm gọn đúng ý tài liệu.
+Không chắc thì đánh true và ghi điều cần xem vào "reason".
+
+Trả về DUY NHẤT một JSON hợp lệ dạng {{"verdicts": [{{"id": mã mục, "ok": true hoặc false, "reason": lý do ngắn, hoặc ""}}]}},
+mỗi mục một phần tử, không markdown, không giải thích.
+
+CÁC MỤC CẦN KIỂM:
+{items}
+
+{docs}"""
+CHAM_MOI_LOT = 20
+CHAM_CA_TEP = 20_000  # tài liệu ngắn hơn ngưỡng này đưa cả tệp cho máy chấm; dài hơn thì chỉ đưa vùng quanh câu trích
+CHAM_QUANH = 30       # số dòng mỗi phía quanh câu trích
+
+
+def _ngu_canh(text: str, dong: list[int]) -> str:
+    if len(text) <= CHAM_CA_TEP:
+        return text
+    lines = text.splitlines()
+    giu: set[int] = set()
+    for d in dong:
+        giu.update(range(max(0, d - 1 - CHAM_QUANH), min(len(lines), d + CHAM_QUANH)))
+    out, truoc = [], None
+    for i in sorted(giu):
+        if truoc is not None and i != truoc + 1:
+            out.append("[...]")
+        out.append(lines[i])
+        truoc = i
+    return "\n".join(out)
+
+
+def cham(domain: str, ids: list[str] | None = None, *, runner: Callable[[str], str] | None = None,
+         progress: Callable[[str], None] = lambda s: None) -> dict:
+    """Máy chấm (tuỳ chọn): một model đọc lại các mục chờ duyệt và đánh dấu mục đáng nghi cho người duyệt.
+
+    Không loại mục, không đổi trạng thái: phép so khớp chuỗi vẫn là cổng duy nhất, người vẫn là người quyết định. Bước
+    này bắt loại lỗi mà so khớp chuỗi không thấy, là câu trích có thật nhưng định nghĩa sai."""
+    runner = runner or (run_claude if run_claude is not models.chay_claude_cli else models.chon_cham())
+    doc = store.load(domain)
+    can = [i for i in doc["items"] if i.get("status", "de_xuat") == "de_xuat"
+           and (i["id"] in ids if ids is not None else i["id"] not in doc.get("cham", {}))]
+    can.sort(key=lambda i: ((i.get("source") or {}).get("file") or "", (i.get("source") or {}).get("line") or 0))
+    ten = models.ten_cham()
+    ket_qua: dict[str, dict] = {}
+    lots = [can[i:i + CHAM_MOI_LOT] for i in range(0, len(can), CHAM_MOI_LOT)]
+    for n, lot in enumerate(lots, 1):
+        progress(f"Máy chấm: phần {n}/{len(lots)}")
+        theo_tep: dict[str, list[int]] = {}
+        for i in lot:
+            src = i.get("source") or {}
+            theo_tep.setdefault(src.get("file") or "", []).append(src.get("line") or 1)
+        docs = []
+        for f, dong in theo_tep.items():
+            try:
+                docs.append(f"=== TÀI LIỆU: {f} ===\n" + _ngu_canh(sources.text_of(domain, f), dong))
+            except OSError:
+                continue  # tài liệu đã bị xoá: máy chấm không có gì để so
+        muc = [{"id": i["id"], "kind": i["kind"], "name": i["name"], "definition": i.get("definition", ""),
+                "file": (i.get("source") or {}).get("file"), "quote": (i.get("source") or {}).get("quote")} for i in lot]
+        tra_loi = runner(PROMPT_CHAM.format(items=json.dumps(muc, ensure_ascii=False, indent=1),
+                                            docs="\n\n".join(docs)))
+        try:
+            data = _json(tra_loi)
+        except ValueError:
+            continue  # lô này model trả hỏng: bỏ lô, giữ kết quả các lô khác
+        verdicts = data.get("verdicts") if isinstance(data, dict) else None
+        co = {i["id"] for i in lot}
+        lo: dict[str, dict] = {}
+        for v in verdicts if isinstance(verdicts, list) else []:
+            if isinstance(v, dict) and v.get("id") in co and isinstance(v.get("ok"), bool):
+                lo[v["id"]] = {"nghi_ngo": not v["ok"], "ly_do": str(v.get("reason") or "").strip()[:300], "by": ten}
+        store.set_cham(domain, lo)  # ghi từng lô, để lô sau hỏng không làm mất lô trước
+        ket_qua.update(lo)
+    return {"da_cham": len(ket_qua), "nghi_ngo": sum(1 for v in ket_qua.values() if v["nghi_ngo"]),
+            "khong_tra_loi": len(can) - len(ket_qua)}
+
+
+def kiem_lai(domain: str) -> list[dict]:
+    """Các mục (chưa bỏ) mà nguồn không còn như lúc đề xuất: tài liệu đã xoá, câu trích không còn trong bản hiện tại,
+    hoặc câu trích đã chuyển dòng. Mục có mã băm trùng bản hiện tại thì khỏi tìm lại."""
+    doc = store.load(domain)
+    bam: dict[str, str | None] = {}
+    chu: dict[str, str] = {}
+    out = []
+    for it in doc["items"]:
+        if it.get("status") == "da_bo":
+            continue
+        src = it.get("source") or {}
+        f = src.get("file") or ""
+        if f not in bam:
+            bam[f] = sources.ma_bam_hien_tai(domain, f) if f else None
+        if bam[f] is not None and src.get("sha256") == bam[f]:
+            continue
+        con_ghim = sources.ban_ghim(domain, src.get("sha256") or "") is not None
+        if bam[f] is None:
+            out.append({"id": it["id"], "tinh_trang": "tai_lieu_da_xoa", "file": f, "con_ban_ghim": con_ghim})
+            continue
+        if f not in chu:
+            chu[f] = sources.text_of(domain, f)
+        text = chu[f]
+        line = sources.locate(text, src.get("quote") or "")
+        if line is None:
+            out.append({"id": it["id"], "tinh_trang": "mat_cau_trich", "file": f, "con_ban_ghim": con_ghim})
+        elif line != src.get("line"):
+            out.append({"id": it["id"], "tinh_trang": "doi_dong", "file": f, "dong_moi": line, "con_ban_ghim": con_ghim})
+    return out

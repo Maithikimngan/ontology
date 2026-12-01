@@ -54,7 +54,8 @@ def test_propose_keeps_only_real_quotes(bo):
     res = extract.propose(bo, runner=fake(items))
     got = {i["id"]: i for i in store.load(bo)["items"]}
     assert set(got) == {"ho_so", "luat_khong_nop", "nguong"}
-    assert got["ho_so"]["source"] == {"file": "Quy-trinh.md", "line": 3, "quote": "Mỗi hồ sơ có một mã riêng"}
+    assert got["ho_so"]["source"] == {"file": "Quy-trinh.md", "line": 3, "quote": "Mỗi hồ sơ có một mã riêng",
+                                      "sha256": sources.ma_bam(DOC)}
     assert got["nguong"]["certainty"] == "mau_thuan" and got["nguong"]["status"] == "de_xuat"
     reasons = {r["id"]: r["reason"] for r in res["rejected"]}
     assert reasons == {"bia": "câu trích không có trong tài liệu", "rel": "quan hệ trỏ tới thực thể không có",
@@ -260,3 +261,169 @@ def test_propose_doc_lai_cau_truc_giu_muc_da_duyet(bo):
     got = {i["id"]: i for i in store.load(bo)["items"]}
     assert got["khach_hang"]["status"] == "da_duyet"
     assert got["dia_chi"]["status"] == "de_xuat"
+
+
+# ── Cờ mâu thuẫn với mục đã có ───────────────────────────────────────────────
+
+HAN_5 = "# Quy trình\nChủ hộ gửi hoá đơn chậm nhất vào ngày 5 của tháng sau.\n"
+HAN_10 = "# Chính sách\nChủ hộ gửi hoá đơn chậm nhất vào ngày 10 của tháng sau.\n"
+
+
+@pytest.fixture
+def bo_han():
+    store.create("han", "Hạn")
+    sources.add("han", "a.md", HAN_5.encode())
+    extract.propose("han", runner=fake([{"id": "han_gui", "kind": "luat", "name": "Hạn gửi hoá đơn",
+                                         "definition": "Gửi chậm nhất ngày 5.", "file": "a.md",
+                                         "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5", "certainty": "chac"}]))
+    sources.add("han", "b.md", HAN_10.encode())
+    return "han"
+
+
+def fake_co(conflicts, items=()):
+    return lambda prompt: json.dumps({"items": list(items), "conflicts": conflicts}, ensure_ascii=False)
+
+
+def test_prompt_lan_sau_co_dinh_nghia_va_huong_dan_mau_thuan(bo_han):
+    seen = []
+
+    def runner(prompt):
+        seen.append(prompt)
+        return json.dumps({"items": []})
+
+    extract.propose(bo_han, ["b.md"], runner=runner)
+    assert "han_gui (Hạn gửi hoá đơn): Gửi chậm nhất ngày 5." in seen[0]
+    assert '"conflicts"' in seen[0]
+
+
+def test_prompt_lan_dau_khong_co_huong_dan_mau_thuan(bo):
+    seen = []
+    extract.propose(bo, runner=lambda p: (seen.append(p), json.dumps({"items": []}))[1])
+    assert '"conflicts"' not in seen[0]
+
+
+def test_co_mau_thuan_gan_vao_muc_da_co_khong_doi_muc(bo_han):
+    truoc = store.load(bo_han)["items"][0]
+    res = extract.propose(bo_han, ["b.md"], runner=fake_co([
+        {"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "note": "ngày 10, không phải ngày 5"},
+        {"id": "han_gui", "file": "b.md", "quote": "Hạn là ngày 15 hằng tháng", "note": "bịa"},
+        {"id": "khong_co", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10"},
+    ]))
+    doc = store.load(bo_han)
+    assert doc["items"][0] == truoc  # B2: không trường nào của mục đổi
+    assert res["flags"] == 1
+    (co,) = doc["flags"]
+    assert co["item"] == "han_gui" and co["status"] == "mo" and co["note"] == "ngày 10, không phải ngày 5"
+    assert co["source"] == {"file": "b.md", "line": 2, "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10",
+                            "sha256": sources.ma_bam(HAN_10)}
+    assert {r["reason"] for r in res["rejected"]} == {"cờ mâu thuẫn: câu trích không có trong tài liệu",
+                                                      "cờ mâu thuẫn trỏ tới mục không có"}
+
+
+def test_co_trung_chinh_cau_trich_cua_muc_bi_loai(bo_han):
+    res = extract.propose(bo_han, runner=fake_co(
+        [{"id": "han_gui", "file": "a.md", "quote": "gửi hoá đơn chậm nhất vào ngày 5 của tháng sau"}]))
+    assert res["flags"] == 0
+    assert [r["reason"] for r in res["rejected"]] == ["cờ mâu thuẫn trùng chính câu trích của mục"]
+
+
+def test_co_mau_thuan_chay_lai_khong_them_trung_khong_mo_lai(bo_han):
+    co = [{"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10"}]
+    extract.propose(bo_han, ["b.md"], runner=fake_co(co))
+    store.decide(bo_han, "han_gui", "dong_y", by="po", note="Theo chính sách 2026: ngày 10")
+    assert extract.propose(bo_han, ["b.md"], runner=fake_co(co))["flags"] == 0
+    assert [f["status"] for f in store.load(bo_han)["flags"]] == ["da_xu_ly"]
+
+
+def test_khong_gan_co_cho_muc_da_bo(bo_han):
+    store.decide(bo_han, "han_gui", "bo", by="po")
+    res = extract.propose(bo_han, ["b.md"], runner=fake_co(
+        [{"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10"}]))
+    assert res["flags"] == 0 and not store.load(bo_han).get("flags")
+
+
+# ── Ghim bản tài liệu, kiểm lại câu trích ────────────────────────────────────
+
+def test_ghim_giu_ban_chu_luc_de_xuat(bo_han):
+    sha = store.load(bo_han)["items"][0]["source"]["sha256"]
+    assert sha == sources.ma_bam(HAN_5) and sources.ban_ghim(bo_han, sha) == HAN_5
+    assert sources.ban_ghim(bo_han, "../../etc/passwd") is None
+    assert [s["name"] for s in sources.listing(bo_han)] == ["a.md", "b.md"]  # thư mục ghim không lẫn vào danh sách
+
+
+def test_kiem_lai_bao_khi_tai_lieu_doi(bo_han):
+    assert extract.kiem_lai(bo_han) == []
+    sources.add(bo_han, "a.md", ("Dòng mới.\n" + HAN_5).encode())  # thêm một dòng ở đầu: câu trích còn, đổi dòng
+    assert extract.kiem_lai(bo_han) == [{"id": "han_gui", "tinh_trang": "doi_dong", "file": "a.md", "dong_moi": 3,
+                                         "con_ban_ghim": True}]
+    sources.add(bo_han, "a.md", "# Quy trình\nHạn gửi hoá đơn đã bỏ.\n".encode())
+    assert extract.kiem_lai(bo_han) == [{"id": "han_gui", "tinh_trang": "mat_cau_trich", "file": "a.md",
+                                         "con_ban_ghim": True}]
+    sources.remove(bo_han, "a.md")
+    assert extract.kiem_lai(bo_han) == [{"id": "han_gui", "tinh_trang": "tai_lieu_da_xoa", "file": "a.md",
+                                         "con_ban_ghim": True}]
+    assert sources.ban_ghim(bo_han, sources.ma_bam(HAN_5)) == HAN_5  # bản lúc đề xuất vẫn còn để đối chiếu
+
+
+def test_kiem_lai_muc_cu_khong_co_ma_bam(bo_han):
+    doc = store.load(bo_han)
+    del doc["items"][0]["source"]["sha256"]
+    store._save(bo_han, doc)
+    assert extract.kiem_lai(bo_han) == []  # câu trích còn đúng dòng: không báo
+
+
+# ── Máy chấm ─────────────────────────────────────────────────────────────────
+
+def test_cham_ghi_nhan_xet_khong_doi_muc(bo_han):
+    truoc = store.load(bo_han)["items"]
+    seen = []
+
+    def runner(prompt):
+        seen.append(prompt)
+        return json.dumps({"verdicts": [{"id": "han_gui", "ok": False, "reason": "Tài liệu ghi ngày 5."},
+                                        {"id": "la", "ok": False, "reason": "mục không có"}]}, ensure_ascii=False)
+
+    res = extract.cham(bo_han, runner=runner)
+    doc = store.load(bo_han)
+    assert res == {"da_cham": 1, "nghi_ngo": 1, "khong_tra_loi": 0}
+    assert doc["items"] == truoc
+    assert doc["cham"]["han_gui"]["nghi_ngo"] is True and doc["cham"]["han_gui"]["ly_do"] == "Tài liệu ghi ngày 5."
+    assert "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5 của tháng sau." in seen[0] and "han_gui" in seen[0]
+    assert extract.cham(bo_han, runner=runner)["da_cham"] == 0 and len(seen) == 1  # đã chấm rồi thì không gọi lại
+
+
+def test_cham_chi_muc_cho_duyet_va_bo_qua_tra_loi_hong(bo_han):
+    assert extract.cham(bo_han, runner=lambda p: json.dumps({"verdicts": [{"id": "han_gui", "ok": "co"}]})) == {
+        "da_cham": 0, "nghi_ngo": 0, "khong_tra_loi": 1}
+    store.decide(bo_han, "han_gui", "dong_y", by="po")
+    goi = []
+    extract.cham(bo_han, runner=lambda p: (goi.append(p), "{}")[1])
+    assert goi == []  # không còn mục chờ duyệt: không gọi model
+
+
+def test_cham_mot_lo_hong_khong_lam_mat_lo_khac(bo_han, monkeypatch):
+    monkeypatch.setattr(extract, "CHAM_MOI_LOT", 1)
+    sources.add(bo_han, "c.md", "Kế toán phụ trách lập bảng kê doanh thu.\n".encode())
+    extract.propose(bo_han, ["c.md"], runner=fake([{"id": "bang_ke", "kind": "thuc_the", "name": "Bảng kê", "file": "c.md",
+                                                    "quote": "Kế toán phụ trách lập bảng kê doanh thu."}]))
+    goi = []
+
+    def runner(prompt):
+        goi.append(prompt)
+        return "không phải JSON" if len(goi) == 1 else json.dumps({"verdicts": [{"id": "bang_ke", "ok": True}]})
+
+    assert extract.cham(bo_han, runner=runner) == {"da_cham": 1, "nghi_ngo": 0, "khong_tra_loi": 1}
+    assert list(store.load(bo_han)["cham"]) == ["bang_ke"]
+
+
+def test_locate_chu_viet_to_hop_va_dung_san():
+    import unicodedata
+    doc = unicodedata.normalize("NFD", "Dòng đầu.\nChủ hộ gửi hoá đơn trước ngày 5.\n")
+    assert sources.locate(doc, unicodedata.normalize("NFC", "Chủ hộ gửi hoá đơn trước ngày 5.")) == 2
+
+
+def test_ngu_canh_tai_lieu_dai_chi_lay_quanh_cau_trich():
+    text = "\n".join(f"dòng {i} " + "x" * 200 for i in range(1, 401))
+    out = extract._ngu_canh(text, [200])
+    assert "dòng 200 " in out and "dòng 170 " in out and "dòng 230 " in out
+    assert "dòng 169 " not in out and "dòng 231 " not in out

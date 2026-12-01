@@ -11,6 +11,7 @@ Khoá API chỉ đọc từ biến môi trường. Thông điệp lỗi là câu
 """
 from __future__ import annotations
 
+import contextvars
 import inspect
 import json
 import os
@@ -53,8 +54,12 @@ def _effort() -> str:
     return e
 
 
+# Model ghi đè cho một lời gọi (bước máy chấm dùng model riêng); rỗng là theo biến môi trường như cũ.
+_MODEL_GHI_DE: contextvars.ContextVar[str] = contextvars.ContextVar("onto_model_ghi_de", default="")
+
+
 def _claude_model() -> str:
-    return os.environ.get("ONTO_CLAUDE_MODEL", "").strip() or CLAUDE_MODEL_MAC_DINH
+    return _MODEL_GHI_DE.get() or os.environ.get("ONTO_CLAUDE_MODEL", "").strip() or CLAUDE_MODEL_MAC_DINH
 
 
 def _deepseek_url() -> str:
@@ -62,7 +67,7 @@ def _deepseek_url() -> str:
 
 
 def _deepseek_model() -> str:
-    return os.environ.get("ONTO_DEEPSEEK_MODEL", "").strip() or DEEPSEEK_MODEL_MAC_DINH
+    return _MODEL_GHI_DE.get() or os.environ.get("ONTO_DEEPSEEK_MODEL", "").strip() or DEEPSEEK_MODEL_MAC_DINH
 
 
 def _tach_url(url: str) -> tuple[str, int | None] | None:
@@ -116,7 +121,7 @@ def _anthropic_gui_toi() -> str:
 def chay_claude_cli(prompt: str) -> str:
     """Gọi claude CLI không công cụ, không MCP, trả chữ kết quả."""
     cmd = ["claude", "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"]
-    model = os.environ.get("ONTO_CLAUDE_MODEL", "").strip()
+    model = _MODEL_GHI_DE.get() or os.environ.get("ONTO_CLAUDE_MODEL", "").strip()
     if model:
         cmd += ["--model", model]
     proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900, cwd=os.path.expanduser("~"))
@@ -215,6 +220,37 @@ def chon(ten: str | None = None) -> Runner:
     return _RUNNERS[_ten_nha_cung_cap(ten)]
 
 
+def chon_cham() -> Runner:
+    """Runner cho bước máy chấm: cùng nhà cung cấp với bước đề xuất. `ONTO_CHAM_MODEL` đặt model riêng cho bước này
+    (thường là một model rẻ hơn); bỏ trống thì dùng đúng model đề xuất."""
+    runner = chon()
+    model = os.environ.get("ONTO_CHAM_MODEL", "").strip()
+    if not model:
+        return runner
+
+    def chay(prompt: str) -> str:
+        token = _MODEL_GHI_DE.set(model)
+        try:
+            return runner(prompt)
+        finally:
+            _MODEL_GHI_DE.reset(token)
+
+    return chay
+
+
+def ten_cham() -> str:
+    """Tên ghi vào kết quả máy chấm, cùng dạng với `ten_hien_tai`. Không ném lỗi."""
+    model = os.environ.get("ONTO_CHAM_MODEL", "").strip()
+    if not model:
+        return ten_hien_tai()
+    token = _MODEL_GHI_DE.set(model)
+    try:
+        ten = ten_hien_tai()
+    finally:
+        _MODEL_GHI_DE.reset(token)
+    return ten if ":" in ten else f"claude:{model}"
+
+
 def ten_hien_tai() -> str:
     """Tên ghi vào `proposed_by`, ví dụ "anthropic:claude-opus-5-5". Không ném lỗi."""
     ten = os.environ.get("ONTO_MODEL_PROVIDER", "").strip() or "claude_cli"
@@ -223,7 +259,7 @@ def ten_hien_tai() -> str:
     if ten == "deepseek":
         return f"deepseek:{_deepseek_model()}"
     if ten == "claude_cli":
-        m = os.environ.get("ONTO_CLAUDE_MODEL", "").strip()
+        m = _MODEL_GHI_DE.get() or os.environ.get("ONTO_CLAUDE_MODEL", "").strip()
         return f"claude:{m}" if m else "claude"
     return ten
 

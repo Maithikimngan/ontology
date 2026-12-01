@@ -430,3 +430,48 @@ def test_duyet_tat_ca_api(c):
     assert c.post("/api/dtc/duyet-tat-ca", json={}, headers=SAME).status_code == 422  # phải gửi danh sách mục
     assert c.post("/api/khong-co/duyet-tat-ca", json={"ids": []}, headers=SAME).status_code == 400
     assert c.post("/api/dtc/duyet-tat-ca", json={"ids": ["moi"]}, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+
+
+def test_de_xuat_co_may_cham_va_co_mau_thuan(c, monkeypatch):
+    """Lượt 1 đề xuất một mục và nhờ máy chấm; lượt 2 đọc tài liệu nói khác: bảng trả cờ, nhận xét, và đòi căn cứ."""
+    c.post("/api/domains", json={"domain": "han"}, headers=SAME)
+    c.post("/api/han/sources", files=[("files", ("a.md", "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5.\n".encode()))], headers=SAME)
+
+    def cho():
+        for _ in range(100):
+            b = c.get("/api/han").json()
+            if b["job"]["state"] != "dang_chay":
+                return b
+            time.sleep(0.05)
+        raise AssertionError("việc nền không xong")
+
+    def luot1(prompt):
+        if "CÁC MỤC CẦN KIỂM" in prompt:
+            return json.dumps({"verdicts": [{"id": "han_gui", "ok": False, "reason": "Tài liệu ghi ngày 5."}]})
+        return json.dumps({"items": [{"id": "han_gui", "kind": "luat", "name": "Hạn gửi", "definition": "Ngày 15.",
+                                      "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5."}]})
+
+    monkeypatch.setattr(extract, "run_claude", luot1)
+    assert c.post("/api/han/propose", json={"cham": True}, headers=SAME).status_code == 200
+    b = cho()
+    assert b["job"]["message"] == "Thêm 1 mục, loại 0, máy chấm nghi ngờ 1 mục"
+    assert b["cham"]["han_gui"]["nghi_ngo"] is True and b["flags"] == [] and b["lech"] == []
+
+    c.post("/api/han/sources", files=[("files", ("b.md", "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10.\n".encode()))], headers=SAME)
+    monkeypatch.setattr(extract, "run_claude", lambda p: json.dumps({"items": [], "conflicts": [
+        {"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10.", "note": "ngày 10"}]}))
+    assert c.post("/api/han/propose", json={"names": ["b.md"]}, headers=SAME).status_code == 200
+    b = cho()
+    assert b["job"]["message"] == "Thêm 0 mục, loại 0, 1 chỗ nói khác mục đã có"
+    assert [(f["item"], f["status"]) for f in b["flags"]] == [("han_gui", "mo")]
+    r = c.post("/api/han/decide", json={"item_id": "han_gui", "action": "dong_y"}, headers=SAME)
+    assert r.status_code == 400 and "căn cứ" in r.json()["detail"]
+    assert c.post("/api/han/decide", json={"item_id": "han_gui", "action": "dong_y", "note": "Chính sách 2026"},
+                  headers=SAME).status_code == 200
+    assert c.get("/api/han").json()["flags"][0]["status"] == "da_xu_ly"
+
+    c.post("/api/han/sources", files=[("files", ("a.md", "Hạn gửi hoá đơn đã bỏ.\n".encode()))], headers=SAME)
+    assert [(x["id"], x["tinh_trang"]) for x in c.get("/api/han").json()["lech"]] == [("han_gui", "mat_cau_trich")]
+    sha = c.get("/api/han").json()["items"][0]["source"]["sha256"]
+    assert c.get(f"/api/han/ghim/{sha}").text == "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5.\n"  # bản lúc đề xuất
+    assert c.get("/api/han/ghim/" + "0" * 64).status_code == 404

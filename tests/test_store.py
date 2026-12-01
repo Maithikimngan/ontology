@@ -198,3 +198,76 @@ def test_duyet_tat_ca_chi_muc_trong_ids_bo_qua_mau_thuan():
     assert store.duyet_tat_ca("dtc", ["a", "b", "c", "d"], by="nguoi-duyet") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
     sau = {i["id"]: i for i in store.load("dtc")["items"]}
     assert len(sau["a"]["history"]) == so_a and len(sau["d"]["history"]) == so_d
+
+
+# ── Cờ mâu thuẫn và căn cứ ───────────────────────────────────────────────────
+
+CO = {"item": "ho", "note": "khác", "source": {"file": "b.md", "line": 2, "quote": "câu nói khác"}, "by": "may"}
+
+
+def test_sua_muc_mau_thuan_cung_phai_co_can_cu(bo):
+    with pytest.raises(ValueError):
+        store.decide(bo, "nguong", "sua", by="po", changes={"name": "Ngưỡng mới"})
+    assert store.decide(bo, "nguong", "sua", by="po", changes={"name": "Ngưỡng mới"}, note="Theo NĐ")["status"] == "da_duyet"
+
+
+def test_co_mo_doi_can_cu_va_dong_khi_quyet_dinh(bo):
+    assert store.add_flags(bo, [CO, CO, dict(CO, item="khong_co")]) == {"added": 1, "skipped": 2}
+    with pytest.raises(ValueError):
+        store.decide(bo, "ho", "dong_y", by="po")
+    with pytest.raises(ValueError):
+        store.decide(bo, "ho", "sua", by="po", changes={"name": "Hộ"})
+    store.decide(bo, "ho", "dong_y", by="po", note="Đã hỏi kế toán trưởng")
+    (co,) = store.load(bo)["flags"]
+    assert co["status"] == "da_xu_ly" and co["xu_ly"]["by"] == "po" and co["xu_ly"]["action"] == "dong_y"
+    store.decide(bo, "ho", "mo_lai", by="po")
+    store.decide(bo, "ho", "dong_y", by="po")  # cờ đã xử lý: không đòi căn cứ lần nữa
+
+
+def test_bo_roi_mo_lai_khong_ne_duoc_can_cu(bo):
+    store.add_flags(bo, [CO])
+    store.decide(bo, "ho", "bo", by="po")          # bỏ không đòi căn cứ và không đóng cờ
+    store.decide(bo, "ho", "mo_lai", by="po")
+    with pytest.raises(ValueError):
+        store.decide(bo, "ho", "dong_y", by="po")
+    assert store.load(bo)["flags"][0]["status"] == "mo"
+
+
+def test_co_cung_dong_khac_chu_khong_mo_lai(bo):
+    store.add_flags(bo, [CO])
+    store.decide(bo, "ho", "dong_y", by="po", note="Đã hỏi")
+    ngan = dict(CO, source=dict(CO["source"], quote="nói khác"))   # cùng tệp, cùng dòng, model trích ngắn hơn
+    assert store.add_flags(bo, [ngan]) == {"added": 0, "skipped": 1}
+    dong_khac = dict(CO, source=dict(CO["source"], line=7))
+    assert store.add_flags(bo, [dong_khac]) == {"added": 1, "skipped": 0}
+
+
+def test_sua_xoa_nhan_xet_may_cham_cu(bo):
+    store.set_cham(bo, {"ho": {"nghi_ngo": True, "ly_do": "x", "by": "may"}})
+    store.decide(bo, "ho", "sua", by="po", changes={"definition": "Mới"})
+    assert "ho" not in store.load(bo)["cham"]
+
+
+def test_ban_chot_mang_cho_noi_khac_cho_agent(bo):
+    from studio import query
+    store.decide(bo, "ho", "dong_y", by="po")
+    store.add_flags(bo, [CO])
+    store.freeze(bo, "", "po")
+    r = query.xem_muc(bo, "ho")["ket_qua"]
+    assert "canh_bao" in r and r["noi_khac"] == [{"tep": "b.md", "dong": 2, "trich": "câu nói khác", "ghi_chu": "khác"}]
+    store.decide(bo, "ho_so", "dong_y", by="po")
+    store.freeze(bo, "", "po")
+    assert "canh_bao" not in query.xem_muc(bo, "ho_so")["ket_qua"]
+
+
+def test_co_toi_sau_khi_da_duyet_giu_trang_thai_va_bao_khi_chot(bo):
+    store.decide(bo, "ho", "dong_y", by="po")
+    store.add_flags(bo, [CO])
+    assert store.load(bo)["items"][1]["status"] == "da_duyet"
+    assert store.freeze(bo, "", "po")["mau_thuan_mo"] == 1
+    assert store.duyet_tat_ca(bo, ["ho"], by="po") == {"da_duyet": 0, "bo_qua_mau_thuan": 0}  # đã duyệt: không đụng
+
+
+def test_duyet_tat_ca_bo_qua_muc_co_co_mo(bo):
+    store.add_flags(bo, [CO])
+    assert store.duyet_tat_ca(bo, ["ho"], by="po") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}

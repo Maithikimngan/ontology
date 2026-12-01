@@ -18,7 +18,7 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 1. **Tạo bộ** (mỗi nghiệp vụ một bộ, ví dụ "Quy trình nhận hàng", "Chính sách đổi trả").
 2. **Tải tài liệu** (.md, .txt, .pdf có chữ, .docx) rồi bấm **Đề xuất ontology**. Mất vài phút.
 3. **Duyệt**: Đồng ý, Sửa (sửa tên, định nghĩa; lưu xong tính là đã duyệt), Bỏ, Mở lại. Mục "Các nguồn nói khác
-   nhau" phải ghi căn cứ mới được đồng ý.
+   nhau", và mục đang có chỗ tài liệu khác nói khác, phải ghi căn cứ mới được đồng ý hay sửa.
 4. **Chốt phiên bản** khi xong một đợt; so hai bản để xem thêm, bớt, đổi gì; tải YAML của từng bản.
 
 ## Cách máy đề xuất
@@ -35,6 +35,8 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
   | `DEEPSEEK_API_KEY` | khoá DeepSeek; bắt buộc khi gọi `api.deepseek.com` | — |
   | `ONTO_DEEPSEEK_BASE_URL` | máy chủ kiểu OpenAI tự host (vLLM, Ollama...) | `https://api.deepseek.com` |
   | `ONTO_DEEPSEEK_MODEL` | tên model | `deepseek-v4-pro` |
+  | `ONTO_CHAM` | `1`: mặc định tích ô "Nhờ máy chấm đọc lại" khi đề xuất | tắt |
+  | `ONTO_CHAM_MODEL` | model riêng cho bước máy chấm, cùng nhà cung cấp (thường là model rẻ hơn) | model đề xuất |
 
   Ví dụ: `ONTO_MODEL_PROVIDER=anthropic ANTHROPIC_API_KEY=... scripts/run.sh`. Khoá chỉ đọc từ biến môi trường, không
   ghi ra file hay giao diện. Cấu hình sai chỉ báo lỗi khi bấm Đề xuất.
@@ -46,6 +48,20 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 - **Chống bịa:** mục có câu trích không tìm thấy trong tài liệu bị loại; quan hệ trỏ tới thực thể không có bị loại.
   Danh sách mục bị loại hiện ở mục Tài liệu.
 - Đề xuất mới không bao giờ ghi đè mục người đã duyệt, sửa hay bỏ.
+- **Chỗ nói khác mục đã có:** khi bộ đã có mục (từ khối thứ hai của lượt đầu trở đi), model thấy định nghĩa (120 ký
+  tự đầu) của các mục đã có. Khi khối đang đọc nói khác một mục đã có, model không đề xuất lại mà báo một cờ kèm câu
+  trích; cờ có câu trích không tìm thấy, hoặc trỏ đúng vào dòng mà mục đang trích, bị loại. Cờ không đổi mục; nó hiện
+  trên thẻ của mục, và mục chỉ được đồng ý hay sửa khi người duyệt ghi căn cứ (bỏ mục không đóng cờ). Chạy lại không
+  thêm cờ trùng tệp và dòng với cờ đã có. Mục đã duyệt mà có cờ tới sau vẫn giữ trạng thái đã duyệt; màn hình chốt báo
+  số mục như vậy, và bản chốt mang theo chỗ nói khác để agent thấy cảnh báo khi xem mục. Hai chỗ nói khác nhau nằm
+  trong cùng một khối thì không thành cờ; model gắn mức "các nguồn nói khác nhau" cho mục.
+- **Máy chấm (tuỳ chọn):** tích "Nhờ máy chấm đọc lại" trước khi bấm Đề xuất. Một model đọc lại từng mục chờ duyệt
+  (20 mục một lời gọi) và đánh dấu mục có định nghĩa không khớp tài liệu. Máy chấm không loại mục và không đổi trạng
+  thái; nhận xét chỉ hiện cho người duyệt. So khớp câu trích vẫn là cổng duy nhất.
+- **Giữ bản tài liệu theo lượt:** mỗi lượt đề xuất giữ một bản chữ của từng tài liệu dưới tên là mã SHA-256 của nó, và
+  mỗi mục ghi mã đó. Khi tài liệu bị tải lại hoặc gỡ, thẻ của mục báo câu trích còn hay mất trong bản hiện tại. Thẻ có
+  đường mở bản lúc đề xuất. Gỡ tài liệu không xoá bản đã giữ; muốn xoá hẳn thì xoá tệp trong `sources/ghim/`. Trong lúc
+  đang đề xuất, máy chủ từ chối tải lên và gỡ tài liệu.
 
 ## Dữ liệu
 
@@ -53,9 +69,10 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 
 | Tệp | Nội dung |
 |---|---|
-| `ontology.json` | Mọi mục, trạng thái, lịch sử quyết định |
+| `ontology.json` | Mọi mục, trạng thái, lịch sử quyết định; cờ mâu thuẫn (`flags`); nhận xét của máy chấm (`cham`) |
 | `approved.yaml` | Mục đã duyệt hiện tại, cho agent đọc |
 | `sources/` | Tài liệu gốc và bản chữ |
+| `sources/ghim/<sha256>.txt` | Bản chữ của tài liệu tại từng lượt đề xuất |
 | `versions/vN.json`, `vN.yaml`, `index.json` | Các bản đã chốt |
 
 Tài liệu gửi tới nhà cung cấp model đã chọn để đề xuất. Đừng đưa vào đây dữ liệu cá nhân của khách (CCCD, doanh thu thật).

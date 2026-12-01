@@ -24,8 +24,10 @@ def status(domain: str) -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"state": "chua_chay"}
 
 
-def start(domain: str, names: list[str] | None = None, runner=None, by: str = "nguoi-duyet") -> dict:
-    """Bắt đầu đề xuất ở nền; `by` là tên người bấm Đề xuất, lưu vào trạng thái và last_job.json."""
+def start(domain: str, names: list[str] | None = None, runner=None, by: str = "nguoi-duyet", cham: bool = False,
+          cham_runner=None) -> dict:
+    """Bắt đầu đề xuất ở nền; `by` là tên người bấm Đề xuất, lưu vào trạng thái và last_job.json.
+    `cham`: đề xuất xong thì cho máy chấm đọc lại các mục chờ duyệt (thêm lời gọi model)."""
     with _LOCK:
         if _STATE.get(domain, {}).get("state") == "dang_chay":
             raise ValueError("Đang đề xuất cho bộ này, chờ xong đã.")
@@ -41,7 +43,20 @@ def start(domain: str, names: list[str] | None = None, runner=None, by: str = "n
             if runner:
                 kw["runner"] = runner
             res = extract.propose(domain, names, **kw)
-            final = {"state": "xong", "result": res, "message": f"Thêm {res['added']} mục, loại {len(res['rejected'])}"}
+            message = f"Thêm {res['added']} mục, loại {len(res['rejected'])}"
+            if res.get("flags"):
+                message += f", {res['flags']} chỗ nói khác mục đã có"
+            if cham:
+                try:
+                    kw_cham = {"progress": progress}
+                    if cham_runner:
+                        kw_cham["runner"] = cham_runner
+                    res["cham"] = extract.cham(domain, **kw_cham)
+                    message += f", máy chấm nghi ngờ {res['cham']['nghi_ngo']} mục"
+                except Exception as exc:  # noqa: BLE001 - máy chấm hỏng không được làm mất kết quả đề xuất
+                    res["cham"] = {"loi": str(exc)[:300]}
+                    message += ", máy chấm bị lỗi"
+            final = {"state": "xong", "result": res, "message": message}
         except Exception as exc:  # noqa: BLE001 - báo lỗi cho người dùng thấy
             final = {"state": "loi", "message": str(exc)[:500]}
         with _LOCK:

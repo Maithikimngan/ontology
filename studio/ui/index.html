@@ -155,6 +155,12 @@ select.field { width:auto; padding-right:8px; }
 .item .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center; }
 .item .acts .field { flex:1; min-width:200px; }
 .item .decided { margin-top:12px; font-size:var(--fs-small); color:var(--text-dim); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.flag { display:flex; gap:10px; margin-top:12px; padding:10px 12px; border:1px solid var(--danger); border-radius:var(--r-sm); font-size:var(--fs-small); }
+.flag > svg { width:18px; height:18px; flex:none; color:var(--danger); margin-top:2px; }
+.flag .quote { margin-top:8px; }
+.flag-soft { border-color:var(--warning); }
+.flag-soft > svg { color:var(--warning); }
+.chk { display:flex; gap:6px; align-items:center; margin-top:6px; cursor:pointer; }
 .need { font-size:var(--fs-caption); color:var(--warning); display:flex; gap:6px; align-items:center; width:100%; }
 
 /* ===== Nhãn ===== */
@@ -505,6 +511,9 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         ${n != null ? `<span class="n ${ok && view !== v ? "ok" : ""}">${ok && view !== v ? icon("check") : n}</span>` : icon("share-2")}<span class="lb">${lb}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</div>`;
   }
 
+  // Có nhờ máy chấm không: theo ô người dùng vừa chọn, chưa chọn thì theo mặc định của máy chủ (ONTO_CHAM).
+  function chamChon() { return drafts.cham !== undefined ? !!drafts.cham : !!(data && data.cham_mac_dinh); }
+
   function jobHtml() {
     const job = data.job || {};
     if (job.state === "dang_chay") {
@@ -549,7 +558,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
             <input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx" ${busy || running ? "disabled" : ""}>
           </label>` : "";
     const proposeHtml = editable ? `<div class="spread" style="margin-top:14px">
-            <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.</span>
+            <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.
+              <label class="chk" title="Sau khi đề xuất, một model đọc lại từng mục và đánh dấu mục có định nghĩa không khớp tài liệu. Tốn thêm lời gọi model. Máy chấm không loại mục nào."><input type="checkbox" id="cham-chon" ${chamChon() ? "checked" : ""} ${busy || running ? "disabled" : ""}> Nhờ máy chấm đọc lại trước khi tôi duyệt</label></span>
             <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
           </div>` : "";
     return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
@@ -659,6 +669,32 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     return null;
   }
 
+  // Cờ mâu thuẫn còn mở của một mục: một phần tài liệu đọc sau nói khác mục này.
+  function coMo(id) { return ((data && data.flags) || []).filter((f) => f.item === id && f.status === "mo"); }
+  // Mục phải ghi căn cứ mới duyệt được: các nguồn nói khác nhau, hoặc đang có cờ mâu thuẫn mở.
+  function canCanCu(i) { return i.certainty === "mau_thuan" || coMo(i.id).length > 0; }
+  const LECH = {
+    tai_lieu_da_xoa: "Tài liệu nguồn đã bị gỡ khỏi bộ.",
+    mat_cau_trich: "Tài liệu đã được tải lại và câu trích không còn trong bản hiện tại.",
+    doi_dong: "Tài liệu đã được tải lại; câu trích còn nhưng đã chuyển dòng.",
+  };
+
+  // Những điều máy ghi thêm quanh một mục: chỗ nói khác, nhận xét của máy chấm, tài liệu đã đổi.
+  function canhBaoHtml(i) {
+    const co = coMo(i.id).map((f) => `<div class="flag">${icon("triangle-alert")}<div><b>Tài liệu khác nói khác mục này.</b>${f.note ? " " + esc(f.note) : ""}
+        <blockquote class="quote">“${esc(f.source.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(f.source.file)} · dòng ${esc(f.source.line)}</span></cite></blockquote>
+        ${i.status === "da_duyet" ? `<span class="t-caption">Mục này đã duyệt trước khi có chỗ nói khác. Bấm Mở lại để xem lại.</span>` : ""}</div></div>`).join("");
+    const ch = (data.cham || {})[i.id];
+    const cham = i.status === "de_xuat" && ch && ch.nghi_ngo
+      ? `<div class="flag flag-soft">${icon("search")}<div><b>Máy chấm nghi mục này chưa đúng với tài liệu.</b> ${esc(ch.ly_do || "")}
+          <span class="t-caption" style="display:block">Nhận xét của ${esc(ch.by || "model")}, chỉ để tham khảo. Bạn vẫn là người quyết định.</span></div></div>` : "";
+    const l = ((data.lech) || []).find((x) => x.id === i.id);
+    const lech = l ? `<div class="flag flag-soft">${icon("file-warning")}<div><b>${esc(LECH[l.tinh_trang] || l.tinh_trang)}</b>
+        ${l.tinh_trang === "doi_dong" ? ` Dòng hiện tại: ${esc(l.dong_moi)}.` : ""}
+        <span class="t-caption" style="display:block">${l.con_ban_ghim ? `Bản tài liệu lúc đề xuất vẫn được giữ: <a class="link" target="_blank" rel="noopener" href="${D()}/ghim/${esc((i.source || {}).sha256 || "")}">mở bản đó</a>.` : "Mục này được đề xuất trước khi Studio giữ bản tài liệu theo lượt."}</span></div></div>` : "";
+    return co + cham + lech;
+  }
+
   function itemHtml(i) {
     const c = CERT[i.certainty] || [i.certainty, "var(--unknown)", ""];
     const id = esc(i.id), src = i.source || {}, dis = busy ? "disabled" : "";
@@ -670,12 +706,12 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     if (editable && editing === i.id) {
       body = `<label class="lbl" for="e-name">Tên</label><input class="field" id="e-name" value="${esc(i.name)}">
         <label class="lbl" for="e-def">Định nghĩa</label><textarea class="field" id="e-def">${esc(i.definition)}</textarea>
-        <label class="lbl" for="e-note">Ghi chú <span class="t-caption">(không bắt buộc)</span></label><input class="field" id="e-note">
+        <label class="lbl" for="e-note">${canCanCu(i) ? `Căn cứ <span class="t-caption">(bắt buộc: văn bản nào, ai xác nhận)</span>` : `Ghi chú <span class="t-caption">(không bắt buộc)</span>`}</label><input class="field" id="e-note">
         <div class="acts"><button class="btn btn-secondary" data-save="${id}" ${dis}>${icon("check")}Lưu và duyệt</button><button class="btn btn-ghost" data-cancel>Thôi</button></div>`;
     } else if (i.status === "de_xuat") {
       const reopened = dec ? `<div class="t-caption" style="margin-top:10px">Mở lại bởi <span class="mono">${esc(dec.by)}</span></div>` : "";
       if (editable) {
-        const must = i.certainty === "mau_thuan", note = drafts[i.id] || "";
+        const must = canCanCu(i), note = drafts[i.id] || "";
         body = `${reopened}<div class="acts">
           <input class="field field-sm" id="n-${id}" data-note="${id}" value="${esc(note)}" aria-label="${must ? "Căn cứ" : "Ghi chú"}"
             placeholder="${must ? "Căn cứ (bắt buộc): văn bản nào, ai xác nhận" : "Ghi chú (không bắt buộc)"}">
@@ -697,6 +733,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       ${i.kind === "quan_he" ? `<div class="rel"><b>${esc(nameOf(i.from))}</b>${icon("arrow-right")}<b>${esc(nameOf(i.to))}</b></div>` : ""}
       ${i.note ? `<p class="t-faint" style="margin-top:6px">${esc(i.note)}</p>` : ""}
       ${src.quote ? `<blockquote class="quote">“${esc(src.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(src.file)} · dòng ${esc(src.line)}</span></cite></blockquote>` : ""}
+      ${canhBaoHtml(i)}
       ${body}</article>`;
   }
 
@@ -721,7 +758,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     if (hienDtc && dtc.hoi && !dtc.ids.length) dtc.ids = items.map((i) => i.id);
     const chot = new Set(dtc.ids);
     const phamVi = hienDtc && dtc.hoi ? items.filter((i) => chot.has(i.id)) : items;
-    const coTheDuyet = phamVi.filter((i) => i.certainty !== "mau_thuan").length;
+    const coTheDuyet = phamVi.filter((i) => !canCanCu(i)).length;
     const soMauThuan = phamVi.length - coTheDuyet;
     if (dtc.hoi && !coTheDuyet) dtc = dtcMoi();  // hết mục để duyệt: đóng bước xác nhận, lần sau phải bấm lại từ đầu
     const ghiChuMT = soMauThuan ? ` ${soMauThuan} mục các nguồn nói khác nhau không được duyệt kèm, cần ghi căn cứ từng mục.` : "";
@@ -790,6 +827,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const freezeCard = editable ? `<div class="card card-roomy">
           <h2 class="t-section">Chốt bản mới</h2>
           <p class="t-faint" style="margin-top:4px">Bản mới gồm ${data.summary.da_duyet} mục đã duyệt.</p>
+          ${data.mau_thuan_mo ? `<div class="flag">${icon("triangle-alert")}<div><b>${data.mau_thuan_mo} mục đã duyệt đang có tài liệu khác nói khác.</b> Nếu chốt bây giờ, agent sẽ nhận các mục này kèm cảnh báo. Mở lại từng mục ở bước Duyệt để xem và ghi căn cứ.</div></div>` : ""}
           <label class="lbl" for="fz-note">Ghi chú cho bản này <span class="t-caption">(không bắt buộc)</span></label>
           <input class="field" id="fz-note" placeholder="Ví dụ: Duyệt xong quy trình nhận hàng tháng 11" value="${esc(drafts.freeze || "")}">
           <div class="spread" style="margin-top:20px">
@@ -1359,7 +1397,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.cancel !== undefined) { editing = null; render(); }
     else if (b.dataset.new !== undefined) createDomain();
     else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
-    else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", {}));
+    else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", { cham: chamChon() }));
     else if (b.dataset.ctDoc) {
       const ten = b.dataset.ctDoc;
       cauTruc.xong = "";
@@ -1448,7 +1486,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     if (t.dataset.note) {
       drafts[t.dataset.note] = t.value;
       const it = data && data.items.find((i) => i.id === t.dataset.note);
-      if (it && it.certainty === "mau_thuan") {
+      if (it && canCanCu(it)) {
         const ok = t.parentElement.querySelector('[data-act="dong_y"]');
         if (ok) ok.disabled = !!busy || !t.value.trim();
       }
@@ -1463,6 +1501,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   });
   root.addEventListener("change", (ev) => {
     if (ev.target.id === "files") upload(ev.target.files);
+    else if (ev.target.id === "cham-chon") drafts.cham = ev.target.checked;
     else if (ev.target.id === "ct-file") {
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
       ev.target.value = "";  // để chọn lại đúng tệp đó lần sau vẫn bắn sự kiện change

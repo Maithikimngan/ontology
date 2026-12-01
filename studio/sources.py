@@ -1,6 +1,7 @@
 """Tài liệu nguồn của một bộ: lưu bản gốc và bản chữ (để trích dẫn theo dòng)."""
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -99,8 +100,56 @@ def text_of(domain: str, name: str) -> str:
     return (_dir(domain) / f"{safe_name(name)}.txt").read_text(encoding="utf-8")
 
 
+def ma_bam(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+_BAM: dict[str, tuple[int, int, str]] = {}  # đường dẫn -> (mtime_ns, cỡ, mã băm): khỏi băm lại tệp không đổi
+
+
+def ma_bam_hien_tai(domain: str, name: str) -> str | None:
+    """Mã băm bản chữ hiện tại của tài liệu; tài liệu không còn thì None."""
+    f = _dir(domain) / f"{safe_name(name)}.txt"
+    try:
+        st = f.stat()
+    except OSError:
+        return None
+    co = _BAM.get(str(f))
+    if co and co[:2] == (st.st_mtime_ns, st.st_size):
+        return co[2]
+    sha = ma_bam(f.read_text(encoding="utf-8"))
+    _BAM[str(f)] = (st.st_mtime_ns, st.st_size, sha)
+    return sha
+
+
+def ghim(domain: str, name: str) -> str:
+    """Giữ lại bản chữ hiện tại của tài liệu dưới tên là mã băm của nó (sources/ghim/<sha256>.txt), trả mã băm.
+
+    Mục đề xuất ghi mã băm này vào nguồn, nên sau khi tài liệu bị tải lại hay xoá vẫn chỉ ra được đúng bản chữ mà câu
+    trích đã được tìm thấy."""
+    text = text_of(domain, name)
+    sha = ma_bam(text)
+    f = _dir(domain) / "ghim" / f"{sha}.txt"
+    if not f.exists():
+        atomic_write(f, text)
+    return sha
+
+
+def ban_ghim(domain: str, sha: str) -> str | None:
+    """Bản chữ đã ghim theo mã băm; chưa từng ghim thì None."""
+    if not re.fullmatch(r"[0-9a-f]{64}", sha or ""):
+        return None
+    f = _dir(domain) / "ghim" / f"{sha}.txt"
+    return f.read_text(encoding="utf-8") if f.exists() else None
+
+
+def _nfc(s: str) -> str:
+    """Chữ Việt dựng sẵn và chữ tổ hợp (NFC, NFD) nhìn giống nhau nhưng khác mã; PDF và DOCX hay lẫn hai dạng."""
+    return unicodedata.normalize("NFC", s)
+
+
 def _norm(s: str) -> str:
-    return " ".join(s.replace("“", '"').replace("”", '"').replace("’", "'").split())
+    return " ".join(_nfc(s).replace("“", '"').replace("”", '"').replace("’", "'").split())
 
 
 def locate(text: str, quote: str) -> int | None:
@@ -111,7 +160,8 @@ def locate(text: str, quote: str) -> int | None:
     pos = text.find(quote)
     if pos >= 0:
         return text.count("\n", 0, pos) + 1
-    # So theo bản đã chuẩn hoá, rồi đổi vị trí về dòng của bản gốc.
+    # So theo bản đã chuẩn hoá, rồi đổi vị trí về dòng. NFC không thêm bớt dấu xuống dòng nên số dòng giữ nguyên.
+    text = _nfc(text)
     flat, index = [], []
     prev_space = False
     for i, ch in enumerate(text.replace("“", '"').replace("”", '"').replace("’", "'")):

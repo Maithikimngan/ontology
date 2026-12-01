@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
 import re
 import secrets
@@ -21,7 +22,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 
-from . import auth, cau_truc, config, db_mcp, graph, jobs, mcp_log, models, query, sources, store, tai_khoan
+from . import auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, models, query, sources, store, tai_khoan
 from .cau_truc import CauTruc
 from .tai_khoan import TaiKhoan
 
@@ -364,12 +365,16 @@ def board(request: Request, domain: str) -> dict[str, Any]:
             "summary": store.summary(domain, doc), "sources": sources.listing(domain),
             "versions": versions, "job": jobs.status(domain), "model": models.thong_tin(),
             "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses, "chua_chot": chua_chot,
+            "flags": doc.get("flags", []), "cham": doc.get("cham", {}), "lech": extract.kiem_lai(domain),
+            "mau_thuan_mo": sum(1 for i in doc["items"] if i.get("status") == "da_duyet" and store.co_mo(doc, i["id"])),
+            "cham_mac_dinh": _cham_mac_dinh(),
             "mcp_cmd": f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"}
 
 
 @app.post("/api/{domain}/sources")
 async def upload(request: Request, domain: str, files: list[UploadFile] = File(...)) -> dict:
     _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
     out = []
     for f in files:
         out.append(_guard(sources.add, domain, f.filename or "", await f.read()))
@@ -378,12 +383,34 @@ async def upload(request: Request, domain: str, files: list[UploadFile] = File(.
 
 @app.delete("/api/{domain}/sources/{name}")
 def delete_source(request: Request, domain: str, name: str) -> dict:
+    _khong_dang_de_xuat(domain)
     _guard(sources.remove, domain, name)
     return {"ok": True}
 
 
+def _khong_dang_de_xuat(domain: str) -> None:
+    """Không đổi tài liệu trong lúc máy đang đọc: câu trích phải được kiểm trên đúng bản model đã đọc."""
+    if jobs.status(domain).get("state") == "dang_chay":
+        raise HTTPException(409, "Đang đề xuất cho bộ này, chờ xong rồi mới đổi tài liệu.")
+
+
+@app.get("/api/{domain}/ghim/{sha}", response_class=PlainTextResponse)
+def ban_ghim(request: Request, domain: str, sha: str) -> PlainTextResponse:
+    """Bản chữ của tài liệu tại lượt đề xuất, theo mã băm ghi trong nguồn của mục."""
+    _guard(store.load, domain)
+    text = sources.ban_ghim(domain, sha)
+    if text is None:
+        raise HTTPException(404, "Không có bản tài liệu này.")
+    return PlainTextResponse(text)
+
+
 class Propose(BaseModel):
     names: list[str] | None = None
+    cham: bool | None = None  # bỏ trống: theo ONTO_CHAM
+
+
+def _cham_mac_dinh() -> bool:
+    return os.environ.get("ONTO_CHAM", "").strip().lower() in ("1", "true", "yes")
 
 
 @app.post("/api/{domain}/propose")
@@ -391,7 +418,8 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
     _guard(store.load, domain)
     if not sources.listing(domain):
         raise HTTPException(400, "Chưa có tài liệu nào.")
-    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten)
+    cham = _cham_mac_dinh() if body.cham is None else body.cham
+    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham)
 
 
 class Decision(BaseModel):

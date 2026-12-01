@@ -2,7 +2,12 @@
 
 Máy đề xuất từng mục (thực thể, thuộc tính, quan hệ, trạng thái, luật, quy định), mỗi mục kèm câu trích nguyên văn và
 vị trí trong tài liệu. Người duyệt từng mục: đồng ý, sửa (sửa xong tính là đã duyệt), bỏ, mở lại. Chỉ mục đã duyệt ra
-approved.yaml cho agent dùng. Mục có độ chắc "mau_thuan" phải kèm căn cứ mới được đồng ý.
+approved.yaml cho agent dùng. Mục có độ chắc "mau_thuan", hoặc đang có cờ mâu thuẫn mở, phải kèm căn cứ mới được
+đồng ý hay sửa.
+
+Hai thứ máy ghi thêm nằm ngoài các mục, nên không đụng tới quyết định của người:
+- `flags`: cờ mâu thuẫn, khi một phần tài liệu đọc sau nói khác một mục đã có. Mỗi cờ có câu trích riêng.
+- `cham`: nhận xét của bước máy chấm (tuỳ chọn) cho mục chờ duyệt. Chỉ để người duyệt tham khảo.
 
 Phiên bản: "chốt" chụp lại toàn bộ mục đã duyệt vào versions/vN.json (+ .yaml), so được hai bản với nhau.
 """
@@ -84,6 +89,56 @@ def add_items(domain: str, items: list[dict]) -> dict[str, int]:
         return {"added": added, "skipped": skipped}
 
 
+def co_mo(doc: dict, item_id: str) -> list[dict]:
+    """Các cờ mâu thuẫn còn mở của một mục."""
+    return [f for f in doc.get("flags", []) if f.get("item") == item_id and f.get("status") == "mo"]
+
+
+def can_can_cu(doc: dict, item: dict) -> bool:
+    """Mục phải có căn cứ mới được duyệt: các nguồn nói khác nhau, hoặc đang có cờ mâu thuẫn mở."""
+    return item.get("certainty") == "mau_thuan" or bool(co_mo(doc, item["id"]))
+
+
+def add_flags(domain: str, flags: list[dict]) -> dict[str, int]:
+    """Thêm cờ mâu thuẫn cho mục đã có. Không đổi trường nào của mục. Bỏ qua cờ cho mục không có, mục đã bỏ, và cờ
+    trỏ vào cùng tệp, cùng dòng với một cờ đã có của cùng mục (kể cả cờ đã xử lý, để chạy lại không mở lại việc người
+    đã xử lý). So theo vị trí chứ không theo chữ: model trích cùng một câu dài ngắn khác nhau giữa các lượt."""
+    with _LOCK:
+        doc = load(domain)
+        con = {i["id"] for i in doc["items"] if i.get("status") != "da_bo"}
+        co = doc.setdefault("flags", [])
+        da_co = {(f["item"], f["source"]["file"], f["source"]["line"]) for f in co}
+        added = skipped = 0
+        for f in flags:
+            khoa = (f["item"], f["source"]["file"], f["source"]["line"])
+            if f["item"] not in con or khoa in da_co:
+                skipped += 1
+                continue
+            co.append(dict(f, status="mo", at=_now()))
+            da_co.add(khoa)
+            added += 1
+        if added:
+            _save(domain, doc)
+        return {"added": added, "skipped": skipped}
+
+
+def set_cham(domain: str, ket_qua: dict[str, dict]) -> int:
+    """Ghi nhận xét của máy chấm theo mã mục (ghi đè nhận xét cũ của cùng mục). Không đổi mục, không đổi trạng thái."""
+    with _LOCK:
+        doc = load(domain)
+        co = {i["id"] for i in doc["items"]}
+        cham = doc.setdefault("cham", {})
+        luc = _now()
+        n = 0
+        for iid, kq in ket_qua.items():
+            if iid in co:
+                cham[iid] = dict(kq, at=luc)
+                n += 1
+        if n:
+            _save(domain, doc)
+        return n
+
+
 def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional[dict] = None,
            note: str = "") -> dict[str, Any]:
     if action not in ACTIONS:
@@ -101,11 +156,14 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
                 raise ValueError(f"Chỉ sửa được: {', '.join(EDITABLE)}.")
             if not changes.get("name", item["name"]):
                 raise ValueError("Tên không được để trống.")
+            if can_can_cu(doc, item) and not note:
+                raise ValueError("Mục này các nguồn nói khác nhau: ghi căn cứ (văn bản, người xác nhận) rồi mới sửa.")
             entry["before"] = {k: item.get(k, "") for k in changes}
             item.update(changes)
             item["status"] = "da_duyet"
+            doc.get("cham", {}).pop(item_id, None)  # nhận xét của máy chấm là về chữ cũ
         elif action == "dong_y":
-            if item.get("certainty") == "mau_thuan" and not note:
+            if can_can_cu(doc, item) and not note:
                 raise ValueError("Mục này các nguồn nói khác nhau: ghi căn cứ (văn bản, người xác nhận) rồi mới đồng ý.")
             item["status"] = "da_duyet"
         elif action == "bo":
@@ -115,6 +173,12 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         if note:
             entry["note"] = note
             item["review_note"] = note
+        if action in ("dong_y", "sua"):
+            # Người đã duyệt mục và ghi căn cứ khi thấy cờ: đóng cờ, ghi ai và lúc nào. Bỏ mục không đóng cờ (bỏ không
+            # đòi căn cứ), nên mở lại rồi duyệt vẫn phải ghi căn cứ. Mở lại mục không mở lại cờ đã đóng.
+            for f in co_mo(doc, item_id):
+                f["status"] = "da_xu_ly"
+                f["xu_ly"] = {"action": action, "by": by, "at": entry["at"]}
         item.setdefault("history", []).append(entry)
         _save(domain, doc)
         return item
@@ -123,7 +187,7 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
 def duyet_tat_ca(domain: str, ids: list[str], *, by: str) -> dict[str, int]:
     """Đồng ý một lần các mục trong `ids` (đúng các mục người duyệt đang thấy trên màn hình), trong một lần ghi.
     Chỉ đụng mục còn chờ duyệt: mục đã duyệt/đã bỏ, mục không có, hay mục mới phát sinh ngoài `ids` giữ nguyên.
-    Mục có độ chắc `mau_thuan` bị bỏ qua vì phải ghi căn cứ từng mục."""
+    Mục có độ chắc `mau_thuan` hoặc có cờ mâu thuẫn mở bị bỏ qua vì phải ghi căn cứ từng mục."""
     can = set(ids)
     luc = _now()
     with _LOCK:
@@ -132,7 +196,7 @@ def duyet_tat_ca(domain: str, ids: list[str], *, by: str) -> dict[str, int]:
         for item in doc["items"]:
             if item["id"] not in can or item.get("status", "de_xuat") != "de_xuat":
                 continue
-            if item.get("certainty") == "mau_thuan":
+            if can_can_cu(doc, item):
                 bo_qua += 1
                 continue
             item["status"] = "da_duyet"
@@ -207,7 +271,14 @@ def bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
 def snapshot_of(doc: dict) -> dict[str, dict]:
     """Ảnh chụp các mục đã duyệt, chỉ giữ SNAPSHOT_FIELDS; quan hệ chỉ giữ khi cả hai đầu cùng đã duyệt.
     Dùng chung cho freeze và cho diff khi so với hiện tại, để hai nơi không lệch nhau."""
-    return bo_quan_he_treo({k: {f: v.get(f) for f in SNAPSHOT_FIELDS} for k, v in approved(doc).items()})
+    snap = {k: {f: v.get(f) for f in SNAPSHOT_FIELDS} for k, v in approved(doc).items()}
+    for k, v in snap.items():
+        # Mục đã duyệt mà còn cờ mở: bản chốt mang theo các chỗ nói khác, để agent đọc mục này thấy được.
+        mo = [{"file": f["source"]["file"], "line": f["source"]["line"], "quote": f["source"]["quote"],
+               "note": f.get("note", "")} for f in co_mo(doc, k)]
+        if mo:
+            v["noi_khac"] = mo
+    return bo_quan_he_treo(snap)
 
 
 def freeze(domain: str, note: str, by: str) -> dict:
@@ -225,6 +296,9 @@ def freeze(domain: str, note: str, by: str) -> dict:
         atomic_write(vd / f"v{n}.json", json.dumps(snap, ensure_ascii=False, indent=2))
         atomic_write(vd / f"v{n}.yaml", export_yaml(domain, doc))
         meta = {"version": n, "note": (note or "").strip(), "by": by, "at": _now(), "items": len(snap)}
+        mo = sum(1 for k in snap if co_mo(doc, k))
+        if mo:
+            meta["mau_thuan_mo"] = mo  # mục đã duyệt nhưng có cờ mâu thuẫn tới sau, chưa ai xem
         idx.append(meta)
         atomic_write(vd / "index.json", json.dumps(idx, ensure_ascii=False, indent=2))
         return meta
