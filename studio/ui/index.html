@@ -691,7 +691,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const l = ((data.lech) || []).find((x) => x.id === i.id);
     const lech = l ? `<div class="flag flag-soft">${icon("file-warning")}<div><b>${esc(LECH[l.tinh_trang] || l.tinh_trang)}</b>
         ${l.tinh_trang === "doi_dong" ? ` Dòng hiện tại: ${esc(l.dong_moi)}.` : ""}
-        <span class="t-caption" style="display:block">${l.con_ban_ghim ? `Bản tài liệu lúc đề xuất vẫn được giữ: <a class="link" target="_blank" rel="noopener" href="${D()}/ghim/${esc((i.source || {}).sha256 || "")}">mở bản đó</a>.` : "Mục này được đề xuất trước khi Studio giữ bản tài liệu theo lượt."}</span></div></div>` : "";
+        <span class="t-caption" style="display:block">${l.con_ban_ghim ? `Bản tài liệu lúc đề xuất vẫn được giữ${canDuyet() ? `: <a class="link" target="_blank" rel="noopener" href="${D()}/ghim/${esc((i.source || {}).sha256 || "")}">mở bản đó</a>` : ""}.` : "Mục này được đề xuất trước khi Studio giữ bản tài liệu theo lượt."}</span></div></div>` : "";
     return co + cham + lech;
   }
 

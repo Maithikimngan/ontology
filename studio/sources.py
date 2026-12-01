@@ -152,6 +152,13 @@ def _norm(s: str) -> str:
     return " ".join(_nfc(s).replace("“", '"').replace("”", '"').replace("’", "'").split())
 
 
+def trung_trich(a: str, b: str) -> bool:
+    """Hai câu trích là một nếu, sau khi chuẩn hoá, câu này nằm trong câu kia. Model trích cùng một câu dài ngắn khác
+    nhau giữa các lượt, và tài liệu tải lại có thể làm câu đó đổi dòng, nên không so theo dòng hay theo từng ký tự."""
+    na, nb = _norm(a), _norm(b)
+    return bool(na and nb) and (na in nb or nb in na)
+
+
 def locate(text: str, quote: str) -> int | None:
     """Dòng (tính từ 1) chứa câu trích; so sau khi gộp khoảng trắng và chuẩn hoá ngoặc kép. Không thấy thì None."""
     q = _norm(quote)

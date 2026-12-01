@@ -475,3 +475,13 @@ def test_de_xuat_co_may_cham_va_co_mau_thuan(c, monkeypatch):
     sha = c.get("/api/han").json()["items"][0]["source"]["sha256"]
     assert c.get(f"/api/han/ghim/{sha}").text == "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5.\n"  # bản lúc đề xuất
     assert c.get("/api/han/ghim/" + "0" * 64).status_code == 404
+
+
+def test_khong_doi_tai_lieu_khi_dang_de_xuat(c, monkeypatch):
+    from studio import jobs
+    c.post("/api/domains", json={"domain": "ban"}, headers=SAME)
+    monkeypatch.setitem(jobs._STATE, "ban", {"state": "dang_chay", "started_at": "x", "message": "", "by": "po"})
+    f = [("files", ("a.md", "Một câu đủ dài để đọc.\n".encode()))]
+    assert c.post("/api/ban/sources", files=f, headers=SAME).status_code == 409
+    assert c.delete("/api/ban/sources/a.md", headers=SAME).status_code == 409
+    assert c.post("/api/ban/cau-truc/luu", json={"ma": "x", "chon": []}, headers=SAME).status_code == 409

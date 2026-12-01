@@ -20,6 +20,7 @@ from typing import Any, Optional
 
 import yaml
 
+from . import sources
 from .config import atomic_write, data_dir, domain_dir
 
 KINDS = ("thuc_the", "thuoc_tinh", "quan_he", "trang_thai", "luat", "quy_dinh")
@@ -100,38 +101,44 @@ def can_can_cu(doc: dict, item: dict) -> bool:
 
 
 def add_flags(domain: str, flags: list[dict]) -> dict[str, int]:
-    """Thêm cờ mâu thuẫn cho mục đã có. Không đổi trường nào của mục. Bỏ qua cờ cho mục không có, mục đã bỏ, và cờ
-    trỏ vào cùng tệp, cùng dòng với một cờ đã có của cùng mục (kể cả cờ đã xử lý, để chạy lại không mở lại việc người
-    đã xử lý). So theo vị trí chứ không theo chữ: model trích cùng một câu dài ngắn khác nhau giữa các lượt."""
+    """Thêm cờ mâu thuẫn cho mục đã có. Không đổi trường nào của mục. Bỏ qua cờ cho mục không có, và cờ trùng câu
+    trích (cùng tệp, câu này nằm trong câu kia) với một cờ đã có của cùng mục, kể cả cờ đã xử lý, để chạy lại không mở
+    lại việc người đã xử lý. Mục đã bỏ vẫn nhận cờ: mở lại mục đó rồi duyệt thì phải ghi căn cứ."""
     with _LOCK:
         doc = load(domain)
-        con = {i["id"] for i in doc["items"] if i.get("status") != "da_bo"}
+        con = {i["id"] for i in doc["items"]}
         co = doc.setdefault("flags", [])
-        da_co = {(f["item"], f["source"]["file"], f["source"]["line"]) for f in co}
         added = skipped = 0
         for f in flags:
-            khoa = (f["item"], f["source"]["file"], f["source"]["line"])
-            if f["item"] not in con or khoa in da_co:
+            trung = any(c["item"] == f["item"] and c["source"]["file"] == f["source"]["file"]
+                        and sources.trung_trich(c["source"]["quote"], f["source"]["quote"]) for c in co)
+            if f["item"] not in con or trung:
                 skipped += 1
                 continue
             co.append(dict(f, status="mo", at=_now()))
-            da_co.add(khoa)
             added += 1
         if added:
             _save(domain, doc)
         return {"added": added, "skipped": skipped}
 
 
-def set_cham(domain: str, ket_qua: dict[str, dict]) -> int:
-    """Ghi nhận xét của máy chấm theo mã mục (ghi đè nhận xét cũ của cùng mục). Không đổi mục, không đổi trạng thái."""
+def chu_cua(item: dict) -> tuple[str, str]:
+    """Phần chữ của mục mà máy chấm nhận xét."""
+    return item.get("name") or "", item.get("definition") or ""
+
+
+def set_cham(domain: str, ket_qua: dict[str, dict], da_doc: Optional[dict[str, tuple[str, str]]] = None) -> int:
+    """Ghi nhận xét của máy chấm theo mã mục (ghi đè nhận xét cũ của cùng mục). Không đổi mục, không đổi trạng thái.
+    Chỉ ghi cho mục còn chờ duyệt. `da_doc` là chữ của từng mục lúc máy chấm đọc: mục đã bị người sửa trong lúc máy
+    chấm chạy thì bỏ qua, vì nhận xét là về chữ cũ."""
     with _LOCK:
         doc = load(domain)
-        co = {i["id"] for i in doc["items"]}
+        co = {i["id"]: i for i in doc["items"] if i.get("status", "de_xuat") == "de_xuat"}
         cham = doc.setdefault("cham", {})
         luc = _now()
         n = 0
         for iid, kq in ket_qua.items():
-            if iid in co:
+            if iid in co and (da_doc is None or da_doc.get(iid) == chu_cua(co[iid])):
                 cham[iid] = dict(kq, at=luc)
                 n += 1
         if n:
@@ -318,6 +325,11 @@ def version_yaml(domain: str, n: int) -> str:
     return f.read_text(encoding="utf-8")
 
 
+def _ta_canh_bao(v: dict) -> str:
+    n = len(v.get("noi_khac") or [])
+    return f"{n} chỗ tài liệu khác nói khác, chưa ai xem" if n else "không có"
+
+
 def diff(domain: str, a: int, b: Optional[int] = None) -> dict:
     """So bản a với bản b (bỏ trống b là so với hiện tại: các mục đang được duyệt)."""
     old = bo_quan_he_treo(_snapshot(domain, a))
@@ -328,6 +340,10 @@ def diff(domain: str, a: int, b: Optional[int] = None) -> dict:
     for k in new:
         if k in old:
             fields = [f for f in ("name", "definition", "from", "to") if (old[k].get(f) or "") != (new[k].get(f) or "")]
-            if fields:
-                changed.append({"id": k, "fields": {f: [old[k].get(f), new[k].get(f)] for f in fields}})
+            doi = {f: [old[k].get(f), new[k].get(f)] for f in fields}
+            # Cảnh báo agent nhận kèm mục cũng là thứ đổi giữa hai bản: có cờ mới chưa xem, hoặc cờ đã được xử lý.
+            if (old[k].get("noi_khac") or []) != (new[k].get("noi_khac") or []):
+                doi["cảnh báo"] = [_ta_canh_bao(old[k]), _ta_canh_bao(new[k])]
+            if doi:
+                changed.append({"id": k, "fields": doi})
     return {"added": added, "removed": removed, "changed": changed}

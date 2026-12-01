@@ -233,13 +233,15 @@ def test_bo_roi_mo_lai_khong_ne_duoc_can_cu(bo):
     assert store.load(bo)["flags"][0]["status"] == "mo"
 
 
-def test_co_cung_dong_khac_chu_khong_mo_lai(bo):
+def test_co_trung_theo_cau_trich_khong_theo_dong(bo):
     store.add_flags(bo, [CO])
     store.decide(bo, "ho", "dong_y", by="po", note="Đã hỏi")
-    ngan = dict(CO, source=dict(CO["source"], quote="nói khác"))   # cùng tệp, cùng dòng, model trích ngắn hơn
+    ngan = dict(CO, source=dict(CO["source"], quote="nói khác"))    # model trích ngắn hơn cùng câu đó
     assert store.add_flags(bo, [ngan]) == {"added": 0, "skipped": 1}
-    dong_khac = dict(CO, source=dict(CO["source"], line=7))
-    assert store.add_flags(bo, [dong_khac]) == {"added": 1, "skipped": 0}
+    lech_dong = dict(CO, source=dict(CO["source"], line=7))          # tài liệu tải lại, câu đó chuyển dòng
+    assert store.add_flags(bo, [lech_dong]) == {"added": 0, "skipped": 1}
+    cau_khac = dict(CO, source=dict(CO["source"], quote="một câu khác hẳn"))   # cùng dòng, câu khác: là cờ mới
+    assert store.add_flags(bo, [cau_khac]) == {"added": 1, "skipped": 0}
 
 
 def test_sua_xoa_nhan_xet_may_cham_cu(bo):
@@ -271,3 +273,15 @@ def test_co_toi_sau_khi_da_duyet_giu_trang_thai_va_bao_khi_chot(bo):
 def test_duyet_tat_ca_bo_qua_muc_co_co_mo(bo):
     store.add_flags(bo, [CO])
     assert store.duyet_tat_ca(bo, ["ho"], by="po") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
+
+
+def test_so_hai_ban_thay_canh_bao_doi(bo):
+    store.decide(bo, "ho", "dong_y", by="po")
+    store.freeze(bo, "", "po")
+    store.add_flags(bo, [CO])
+    d = store.diff(bo, 1)   # cờ tới sau khi chốt: bản agent đang đọc chưa có cảnh báo, phải thấy là có thay đổi
+    assert d["changed"] == [{"id": "ho", "fields": {"cảnh báo": ["không có", "1 chỗ tài liệu khác nói khác, chưa ai xem"]}}]
+    store.freeze(bo, "", "po")
+    assert store.diff(bo, 2)["changed"] == []
+    store.decide(bo, "ho", "dong_y", by="po", note="Đã hỏi")   # xử lý xong: bản 2 còn cảnh báo cũ
+    assert store.diff(bo, 2)["changed"][0]["fields"]["cảnh báo"][1] == "không có"

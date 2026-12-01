@@ -322,7 +322,7 @@ def test_co_mau_thuan_gan_vao_muc_da_co_khong_doi_muc(bo_han):
 
 def test_co_trung_chinh_cau_trich_cua_muc_bi_loai(bo_han):
     res = extract.propose(bo_han, runner=fake_co(
-        [{"id": "han_gui", "file": "a.md", "quote": "gửi hoá đơn chậm nhất vào ngày 5 của tháng sau"}]))
+        [{"id": "han_gui", "file": "a.md", "quote": "hoá đơn chậm nhất vào ngày 5"}]))  # nằm trong câu trích của mục
     assert res["flags"] == 0
     assert [r["reason"] for r in res["rejected"]] == ["cờ mâu thuẫn trùng chính câu trích của mục"]
 
@@ -335,11 +335,37 @@ def test_co_mau_thuan_chay_lai_khong_them_trung_khong_mo_lai(bo_han):
     assert [f["status"] for f in store.load(bo_han)["flags"]] == ["da_xu_ly"]
 
 
-def test_khong_gan_co_cho_muc_da_bo(bo_han):
+def test_co_toi_luc_muc_dang_bi_bo_van_duoc_giu(bo_han):
     store.decide(bo_han, "han_gui", "bo", by="po")
     res = extract.propose(bo_han, ["b.md"], runner=fake_co(
         [{"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10"}]))
-    assert res["flags"] == 0 and not store.load(bo_han).get("flags")
+    assert res["flags"] == 1
+    store.decide(bo_han, "han_gui", "mo_lai", by="po")
+    with pytest.raises(ValueError):
+        store.decide(bo_han, "han_gui", "dong_y", by="po")   # mở lại rồi duyệt vẫn phải ghi căn cứ
+
+
+def test_muc_moi_trich_dung_cho_noi_khac_thi_ke_thua_co(bo_han):
+    """Model vừa báo cờ vừa đề xuất chính câu nói khác thành một mục mới ở mức chắc: mục mới cũng phải có căn cứ."""
+    moi = {"id": "han_gui_10", "kind": "luat", "name": "Hạn gửi ngày 10", "definition": "Gửi chậm nhất ngày 10.",
+           "file": "b.md", "quote": "gửi hoá đơn chậm nhất vào ngày 10 của tháng sau", "certainty": "chac"}
+    res = extract.propose(bo_han, ["b.md"], runner=fake_co(
+        [{"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10 của tháng sau."}], [moi]))
+    assert res["flags"] == 2
+    ke_thua = [f for f in store.load(bo_han)["flags"] if f["item"] == "han_gui_10"]
+    assert ke_thua[0]["source"]["file"] == "a.md" and "han_gui" in ke_thua[0]["note"]
+    assert store.duyet_tat_ca(bo_han, ["han_gui_10"], by="po") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
+    assert extract.propose(bo_han, ["b.md"], runner=fake_co([], []))["flags"] == 0   # chạy lại không thêm
+
+
+def test_cham_khong_ghi_cho_muc_bi_sua_trong_luc_cho_model(bo_han):
+    def runner(prompt):
+        store.decide(bo_han, "han_gui", "sua", by="po", changes={"definition": "Gửi chậm nhất ngày 5 tháng sau."})
+        store.decide(bo_han, "han_gui", "mo_lai", by="po")
+        return json.dumps({"verdicts": [{"id": "han_gui", "ok": False, "reason": "về chữ cũ"}]})
+
+    extract.cham(bo_han, runner=runner)
+    assert "han_gui" not in store.load(bo_han).get("cham", {})
 
 
 # ── Ghim bản tài liệu, kiểm lại câu trích ────────────────────────────────────

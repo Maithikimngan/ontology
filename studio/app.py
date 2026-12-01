@@ -316,6 +316,7 @@ class LuuCauTruc(BaseModel):
 @app.post("/api/{domain}/cau-truc/luu")
 def luu_cau_truc(request: Request, domain: str, body: LuuCauTruc) -> dict:
     _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
     # Lấy phiên ra ngay trong khoá: hai request cùng `ma` thì chỉ một request được lưu.
     with _KHOA_CT:
         phien = _PHIEN_CT.get(body.ma)
