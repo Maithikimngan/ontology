@@ -1,0 +1,19 @@
+{
+  "state": "xong",
+  "result": {
+    "added": 146,
+    "skipped": 0,
+    "rejected": [],
+    "parts": 4,
+    "flags": 5,
+    "cham": {
+      "da_cham": 146,
+      "nghi_ngo": 1,
+      "khong_tra_loi": 0
+    }
+  },
+  "message": "Thêm 146 mục, loại 0, 5 chỗ nói khác mục đã có, máy chấm nghi ngờ 1 mục",
+  "started_at": "2026-12-01T12:51:56+00:00",
+  "by": "nguoi-duyet",
+  "finished_at": "2026-12-01T13:07:10+00:00"
+}

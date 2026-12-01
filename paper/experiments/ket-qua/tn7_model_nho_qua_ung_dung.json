@@ -1,0 +1,178 @@
+{
+  "model": {
+    "nha_cung_cap": "deepseek",
+    "model": "qwen2.5-3b-16k",
+    "gui_toi": "127.0.0.1:11434",
+    "loi": ""
+  },
+  "job": {
+    "state": "xong",
+    "result": {
+      "added": 6,
+      "skipped": 1,
+      "rejected": [
+        {
+          "id": "nang_tu",
+          "name": "Ngưỡng doanh thu",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế là 500 triệu đồng;"
+        },
+        {
+          "id": "huy_nhan_vien",
+          "name": "Khách hàng tạm ngưng",
+          "reason": "quan hệ trỏ tới thực thể không có",
+          "quote": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán."
+        },
+        {
+          "id": "ho_so",
+          "name": "HoaSo",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Hộ kinh doanh được phép nộp hồ sơ thuế cho Sao Mai qua hệ thống thuế."
+        },
+        {
+          "id": "luot_nha_sao_mai",
+          "name": "LuotNSaoMai",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất 5 năm kể từ ngày nộp."
+        },
+        {
+          "id": "khong_thanh_toan_ong_vien",
+          "name": "KhongThanhToanOngVien",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán."
+        },
+        {
+          "id": "phi_dich_vu",
+          "name": "PhiDichVu",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai, tùy theo gói dịch vụ mà hộ kinh doanh đã chọn."
+        },
+        {
+          "id": "loai_goi_dich_vu",
+          "name": "LoaiGoiDichVu",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Sao Mai cung cấp ba mức gói dịch vụ: Cơ bản, Tiêu chuẩn, Trọn gói."
+        },
+        {
+          "id": "nhung_sieu_hanh_thong_luot_000",
+          "name": "NhungSieuHanhThongLuot000",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Luot Luot 000 được coi là một tiêu chuẩn trong hệ thống thuế."
+        },
+        {
+          "id": "ky_khai_thoi_gian",
+          "name": "ky_khai_thoi_gian",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán"
+        },
+        {
+          "id": "ho_so_ky_khai",
+          "name": "ho_so_ky_khai",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp."
+        },
+        {
+          "id": "chinh_sach_noi_bo_phu_hoa",
+          "name": "chinh_sach_noi_bo_phu_hoa",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Loại gói dịch vụ gồm ba mức: Cơ bản, Tiêu chuẩn, Trọn gói."
+        },
+        {
+          "id": "luot_nha_sao_mai_quy_trinh",
+          "name": "luot_nha_sao_mai_quy_trinh",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Theo kế hoạch, hồ sơ đã được chuyển sang Tạm ngưng."
+        },
+        {
+          "id": "chinh_sach_noi_bo_chung_toa",
+          "name": "chinh_sach_noi_bo_chung_toa",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Điều 12 về việc thu thập, lưu trữ, bảo mật, ngoại lệ và khiếu nại trong dịch vụ kê khai của Sao."
+        },
+        {
+          "id": "lu_ato_khai_quy_trinh",
+          "name": "luat_khai_quy_trinh",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Tờ khai được trả về sau khi được duyệt bởi người duyệt."
+        },
+        {
+          "id": "soat_ky_khai_quy_trinh",
+          "name": "soat_ky_khai_quy_trinh",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Đã gửi hồ sơ cho nhân viên phiếu phụ để xác nhận thông tin."
+        },
+        {
+          "id": "lop_nv_bao_cao",
+          "name": "lop_nv_bao_cao",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Nội dung báo cáo được thống nhất và quản lý bởi nhân viên báo cáo theo quy định."
+        },
+        {
+          "id": "ky_khai_dang_nop",
+          "name": "ky_khai_dang_nop",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Thuận tiện khi tờ khai đã được nộp để cập nhật thông tin."
+        },
+        {
+          "id": "khong_thanh_toan_vb_tam_ngung",
+          "name": "khong_thanh_toan_vb_tam_ngung",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán"
+        },
+        {
+          "id": "luot_nha_sao_mai",
+          "name": "Luật Về Lưu Trữ Và Bảo Mật",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp."
+        },
+        {
+          "id": "loai_goi_dich_vu",
+          "name": "Loại Gói Dịch Vụ",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai. Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp."
+        },
+        {
+          "id": "khong_thanh_toan_ong_vien",
+          "name": "Không Thanh Toán Được Chuyển Qua Kỳ Kế Tiếp",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán."
+        },
+        {
+          "id": "loai_goi_dich_vu",
+          "name": "Loại Gói Dịch Vụ",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": ""
+        },
+        {
+          "id": "chinh_sach_noi_bo",
+          "name": "Chính Sách Nội Bộ Về Dịch Vụ Kê Khai",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ việc nộp."
+        },
+        {
+          "id": "phi_dich_vu",
+          "name": "Phí Dịch Vụ",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": "Tùy theo gói dịch vụ mà hộ kinh doanh đã chọn."
+        },
+        {
+          "id": "luat_khong_tu_nop",
+          "name": "Luật Về Khiếu Nại",
+          "reason": "câu trích không có trong tài liệu",
+          "quote": ""
+        }
+      ],
+      "parts": 4,
+      "flags": 0
+    },
+    "message": "Thêm 6 mục, loại 25",
+    "started_at": "2026-12-01T13:08:35+00:00",
+    "by": "nguoi-duyet",
+    "finished_at": "2026-12-01T13:11:56+00:00"
+  },
+  "tong_ket": {
+    "de_xuat": 6,
+    "da_duyet": 0,
+    "da_bo": 0
+  }
+}

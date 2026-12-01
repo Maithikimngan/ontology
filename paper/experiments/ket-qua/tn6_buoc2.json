@@ -1,0 +1,102 @@
+{
+  "job": {
+    "state": "xong",
+    "result": {
+      "added": 151,
+      "skipped": 0,
+      "rejected": [],
+      "parts": 4,
+      "flags": 5,
+      "cham": {
+        "da_cham": 151,
+        "nghi_ngo": 2,
+        "khong_tra_loi": 0
+      }
+    },
+    "message": "Thêm 151 mục, loại 0, 5 chỗ nói khác mục đã có, máy chấm nghi ngờ 2 mục",
+    "started_at": "2026-12-01T08:26:54+00:00",
+    "by": "nguoi-duyet",
+    "finished_at": "2026-12-01T08:33:41+00:00"
+  },
+  "giay": 412,
+  "tong_ket": {
+    "de_xuat": 151,
+    "da_duyet": 0,
+    "da_bo": 0
+  },
+  "co": [
+    {
+      "muc": "luat_han_gui_hoa_don",
+      "ten_muc": "Hạn gửi hoá đơn ngày 10",
+      "trang_thai": "mo",
+      "ghi_chu": "Mục đã có ghi hạn gửi hoá đơn là ngày 10 của tháng sau kỳ khai; tài liệu này ghi ngày 5.",
+      "nguon": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 13,
+        "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 5 của tháng sau kỳ khai."
+      }
+    },
+    {
+      "muc": "tt_tam_ngung",
+      "ten_muc": "Tạm ngưng",
+      "trang_thai": "mo",
+      "ghi_chu": "Mục đã có định nghĩa Tạm ngưng là do nợ phí quá hai kỳ khai liên tiếp, kéo dài tới khi thanh toán; tài liệu này định nghĩa Tạm ngưng là do hộ thông báo tạm ngừng kinh doanh.",
+      "nguon": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 29,
+        "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh; trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó."
+      }
+    },
+    {
+      "muc": "to_khai_bo_sung",
+      "ten_muc": "Tờ khai bổ sung",
+      "trang_thai": "mo",
+      "ghi_chu": "Mục đã có coi tờ khai bổ sung là tờ khai đưa hoá đơn gửi sau hạn sang kỳ khai kế tiếp; tài liệu này định nghĩa là tờ khai sửa một tờ khai chính thức đã nộp.",
+      "nguon": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp."
+      }
+    },
+    {
+      "muc": "dang_ky_khai_theo_quy",
+      "ten_muc": "Đăng ký khai theo quý",
+      "trang_thai": "mo",
+      "ghi_chu": "Mục đã có coi khai theo quý là việc hộ phải đăng ký; tài liệu này coi khai theo quý là mặc định, chỉ khai theo tháng mới cần đăng ký.",
+      "nguon": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng."
+      }
+    },
+    {
+      "muc": "hkd_nganh_chinh",
+      "ten_muc": "Ngành chính",
+      "trang_thai": "mo",
+      "ghi_chu": "Mục đã có ghi cột ngành chính được phép để trống; tài liệu này nói mỗi hộ đều có một ngành nghề chính và ngành này quyết định nhóm tỷ lệ thuế.",
+      "nguon": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 17,
+        "quote": "Mỗi hộ kinh doanh có một ngành nghề chính."
+      }
+    }
+  ],
+  "may_cham_nghi_ngo": [
+    {
+      "muc": "to_khai",
+      "ten_muc": "Tờ khai",
+      "ly_do": "Tài liệu không nói tờ khai được nộp cho hộ kinh doanh; câu trích chỉ nói các tờ khai đã nộp được Sao Mai lưu trữ.",
+      "by": "claude:haiku"
+    },
+    {
+      "muc": "hop_dong_dich_vu",
+      "ten_muc": "Hợp đồng dịch vụ kê khai thuế",
+      "ly_do": "Tài liệu chỉ nói quy trình áp dụng khi ký hợp đồng. Điểm bắt đầu quy trình là bước 1: nhân viên tiếp nhận tạo hồ sơ khi chủ hộ gửi yêu cầu, không phải lúc ký.",
+      "by": "claude:haiku"
+    }
+  ],
+  "so_muc_may_cham_da_xem": 151,
+  "muc_mau_thuan_trong_khoi": [],
+  "lech": [],
+  "mau_thuan_mo": 0
+}

@@ -1,0 +1,623 @@
+[
+  {
+    "dieu_kien": "qwen3b_md",
+    "model": [
+      "ollama:qwen2.5-3b-16k"
+    ],
+    "dang_tai_lieu": "md",
+    "so_khoi": 4,
+    "them": 4,
+    "trung_ma": 2,
+    "co": 0,
+    "bi_loai": [
+      {
+        "id": "chinh_sach_noi_bo_quan_he_from_thuoc_tinh_to_thuoc_tinh",
+        "name": "quan_he_from_thuoc_tinh_to_thuoc_tinh",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Thuộc Hồ sơ."
+      },
+      {
+        "id": "chinh_sach_noi_bo_thuoc_tinh_2",
+        "name": "thuoc_tinh_2",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Sao Mai giữ dữ liệu doanh thu cho kế toán phụ trách và trưởng nhóm."
+      },
+      {
+        "id": "chinh_sach_noi_bo_quan_he_from_thuoc_tinh_to_quan_he",
+        "name": "quan_he_from_thuoc_tinh_to_quan_he",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Sao Mai giữ dữ liệu doanh thu cho kế toán phụ trách và trưởng nhóm."
+      },
+      {
+        "id": "chinh_sach_noi_bo_thuoc_tinh_3",
+        "name": "thuoc_tinh_3",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Sao Mai không cho nhân viên tiếp nhận xem doanh thu của hộ kinh doanh."
+      },
+      {
+        "id": "chinh_sach_noi_bo_quan_he_from_thuoc_tinh_to_thuoc_tinh",
+        "name": "quan_he_from_thuoc_tinh_to_thuoc_tinh",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Sao Mai không cho nhân viên tiếp nhận xem doanh thu của hộ kinh doanh."
+      },
+      {
+        "id": "chinh_sach_noi_bo_thuoc_tinh_4",
+        "name": "thuoc_tinh_4",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Sao Mai giữ dữ liệu doanh thu cho kế toán phụ trách và trưởng nhóm."
+      },
+      {
+        "id": "chinh_sach_noi_bo_quan_he_from_thuoc_tinh_to_quan_he",
+        "name": "quan_he_from_thuoc_tinh_to_quan_he",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Sao Mai giữ dữ liệu doanh thu cho kế toán phụ trách và trưởng nhóm."
+      },
+      {
+        "id": "quy_chua_hanh_chanh",
+        "name": "quy_chua_hanh_chanh",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Chính sách không bắt buộc phải thực hiện ngay."
+      },
+      {
+        "id": "huyen_ky_nam_2",
+        "name": "huyen_ky_nam_2",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "BẢNG tbl_KyKhai, Nam = 2, Quy = 1, Thang = 2"
+      },
+      {
+        "id": "chinh_sach_noi_bo_thu_thuoc_tinh",
+        "name": "chinh_sach_noi_bo_thu_thuoc_tinh",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "tbl_HS, NganhChinh = 'Học bổng'"
+      },
+      {
+        "id": "nganh_kinh_doanh",
+        "name": "nganh_kinh_doanh",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "BẢNG tbl_HKD: NganhChinh = 'Kinh doanh'"
+      },
+      {
+        "id": "nganh_kinh_doanh_trung_tuyen",
+        "name": "nganh_kinh_doanh_trung_tuyen",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "BẢNG tbl_HKD, NganhChinh = 'Kinh doanh' và tbl_HK.D.MaNV_PT = 26"
+      },
+      {
+        "id": "chao_kinh_doanh_gd",
+        "name": "chao_kinh_doanh_gd",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "BẢNG tbl_NV, VaiTro = 'Kinh doanh công ty lớn'"
+      },
+      {
+        "id": "chao_kinh_doanh_gt",
+        "name": "chao_kinh_doanh_gt",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "BẢNG tbl_NV, VaiTro = 'Kinh doanh trung tâm'"
+      },
+      {
+        "id": "nganh_kinh_doanh_nganh_ky_doan",
+        "name": "nganh_kinh_doanh_nganh_ky_doan",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "NganhChinh in ('Kinh doanh', 'Kế toán')"
+      },
+      {
+        "id": "hinh_thuc_hoi_ngay",
+        "name": "hinh_thuc_hoi_ngay",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Thang=2, tbl_KyKhai.Quy=1"
+      },
+      {
+        "id": "hoa_don_hang_xuat",
+        "name": "hoa_don_hang_xuat",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "tbl_HD.MaHKD <> 0, DaHuy = 0, NgayXuat < NgayUQ, HanUQ > NgayXuat"
+      },
+      {
+        "id": "nganh_kinh_doanh_chuy_thuc_don_hang",
+        "name": "nganh_kinh_doanh_chuy_thuc_don_hang",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "NganhChinh in ('Kinh doanh', 'Kế toán') and tbl_HD.DaHuy = 0"
+      },
+      {
+        "id": "nganh_kinh_doanh_nganh_khoa_hoc_bang",
+        "name": "nganh_kinh_doanh_nganh_khoa_hoc_bang",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "tbl_HD.MaKy in (1, 2) and NganhChinh in ('Kinh doanh', 'Kế toán')"
+      },
+      {
+        "id": "chao_kinh_doanh_chuy_thuc_don_hang",
+        "name": "chao_kinh_doanh_chuy_thuc_don_hang",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "tbl_NV.MaNV = 26"
+      },
+      {
+        "id": "khach_hang_diem_huan",
+        "name": "khach_hang_diem_huan",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "MaHKD = 12"
+      },
+      {
+        "id": "nha_hang_gd",
+        "name": "nha_hang_gd",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "tbl_NV.MaNV = 25"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho_so",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "(tbl_HS.MaHKD -> tbl_HKD.MaHKD)"
+      },
+      {
+        "id": "ngay_xuat_nhap",
+        "name": "ngay_xuat_nhap",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "tbl_HKD.NgayXN"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "ngay_nop"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_SoKy.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_NH.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_TK.MaNV_Soat -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho_so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_NhanKhoi.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_DN.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_NV.MaPNM -> tbl_PNM.MaPNM"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_NV.MaSoTH -> tbl_PNNMaSoTH"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_TK.MaNV_Soat -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_GD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_TK.MaNV_Soat -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_TD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HD.DoiXuat"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaNV_PT -> tbl_NV.MaNV"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_HS.MaHKD"
+      },
+      {
+        "id": "ho_so",
+        "name": "ho-so",
+        "reason": "trùng mã trong cùng lượt",
+        "quote": "tbl_H... (cont'd)"
+      },
+      {
+        "id": "nhien_lieu_khac",
+        "name": "nhien_lieu_khac",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Hóa đơn huỷ là hoá đơn đã xuất nhưng bị huỷ;"
+      },
+      {
+        "id": "ky_hang",
+        "name": "ky_hang",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Kỳ khai là khoảng thời gian mà một tờ khai bao phủ;"
+      },
+      {
+        "id": "chu_ho",
+        "name": "chu_ho",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Hộ kinh doanh là khách hàng của Sao Mai, do một cá nhân làm chủ hộ đứng tên;"
+      },
+      {
+        "id": "nhien_lieu_khac",
+        "name": "nhien_lieu_khac",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Người làm tờ khai và chủ yếu chịu trách nhiệm thuế cho hộ kinh doanh;"
+      },
+      {
+        "id": "chinh_sach_noi_bo_thu_thuoc_tinh",
+        "name": "chinh_sach_noi_bo_thu_thuoc_tinh",
+        "reason": "câu trích không có trong tài liệu",
+        "quote": "Hộ khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng. Mỗi hộ kinh doanh có một tờ khai chính thức cho một kỳ khai;"
+      }
+    ],
+    "chi_phi_usd": 0,
+    "giay": 497
+  }
+]

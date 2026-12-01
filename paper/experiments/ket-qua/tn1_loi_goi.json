@@ -1,0 +1,317 @@
+[
+  {
+    "nhan": "de_xuat_luot1",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.5311796,
+    "giay": 316.3,
+    "ky_tu_prompt": 3316
+  },
+  {
+    "nhan": "de_xuat_luot1",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.40119240000000006,
+    "giay": 57.9,
+    "ky_tu_prompt": 5124
+  },
+  {
+    "nhan": "de_xuat_luot1",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2333684,
+    "giay": 26.4,
+    "ky_tu_prompt": 5509
+  },
+  {
+    "nhan": "de_xuat_luot1",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.9041844,
+    "giay": 136.6,
+    "ky_tu_prompt": 9582
+  },
+  {
+    "nhan": "de_xuat_luot2",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.49336800000000003,
+    "giay": 89.8,
+    "ky_tu_prompt": 3316
+  },
+  {
+    "nhan": "de_xuat_luot2",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.42376840000000005,
+    "giay": 60.8,
+    "ky_tu_prompt": 5752
+  },
+  {
+    "nhan": "de_xuat_luot2",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2454244,
+    "giay": 26.8,
+    "ky_tu_prompt": 6341
+  },
+  {
+    "nhan": "de_xuat_luot2",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.9518644,
+    "giay": 145.8,
+    "ky_tu_prompt": 10515
+  },
+  {
+    "nhan": "de_xuat_luot3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.421968,
+    "giay": 76.3,
+    "ky_tu_prompt": 3316
+  },
+  {
+    "nhan": "de_xuat_luot3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.4159524,
+    "giay": 59.6,
+    "ky_tu_prompt": 5320
+  },
+  {
+    "nhan": "de_xuat_luot3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.22604839999999998,
+    "giay": 25.2,
+    "ky_tu_prompt": 5801
+  },
+  {
+    "nhan": "de_xuat_luot3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 1.0298408000000001,
+    "giay": 424.0,
+    "ky_tu_prompt": 9846
+  },
+  {
+    "nhan": "tao_bien_the",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.5308866,
+    "giay": 94.7,
+    "ky_tu_prompt": 14759
+  },
+  {
+    "nhan": "tao_bien_the",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.5200880000000001,
+    "giay": 92.1,
+    "ky_tu_prompt": 14511
+  },
+  {
+    "nhan": "tao_muc_bia",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.5358884,
+    "giay": 78.4,
+    "ky_tu_prompt": 9302
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2218484,
+    "giay": 8.1,
+    "ky_tu_prompt": 14592
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2187364,
+    "giay": 8.2,
+    "ky_tu_prompt": 14349
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2277204,
+    "giay": 9.1,
+    "ky_tu_prompt": 14467
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2301604,
+    "giay": 9.3,
+    "ky_tu_prompt": 14786
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2181844,
+    "giay": 7.7,
+    "ky_tu_prompt": 14189
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2225764,
+    "giay": 8.2,
+    "ky_tu_prompt": 14329
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2296324,
+    "giay": 9.3,
+    "ky_tu_prompt": 14509
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2289044,
+    "giay": 8.9,
+    "ky_tu_prompt": 14497
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2322804,
+    "giay": 9.4,
+    "ky_tu_prompt": 14626
+  },
+  {
+    "nhan": "cham_mac_dinh",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2312004,
+    "giay": 9.2,
+    "ky_tu_prompt": 14553
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.0038131899999999997,
+    "giay": 9.6,
+    "ky_tu_prompt": 14349
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00345828,
+    "giay": 10.1,
+    "ky_tu_prompt": 14592
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00401149,
+    "giay": 10.5,
+    "ky_tu_prompt": 14467
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00425249,
+    "giay": 13.3,
+    "ky_tu_prompt": 14786
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00350198,
+    "giay": 10.6,
+    "ky_tu_prompt": 14189
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.0037178800000000002,
+    "giay": 12.1,
+    "ky_tu_prompt": 14329
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00413008,
+    "giay": 15.2,
+    "ky_tu_prompt": 14509
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00383298,
+    "giay": 12.4,
+    "ky_tu_prompt": 14497
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00350818,
+    "giay": 9.9,
+    "ky_tu_prompt": 14626
+  },
+  {
+    "nhan": "cham_haiku",
+    "model": [
+      "claude-haiku-5-5"
+    ],
+    "chi_phi_usd": 0.00375668,
+    "giay": 11.6,
+    "ky_tu_prompt": 14553
+  }
+]

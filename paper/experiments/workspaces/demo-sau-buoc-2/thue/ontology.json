@@ -1,0 +1,4368 @@
+{
+  "domain": "thue",
+  "title": "Dịch vụ thuế hộ kinh doanh (mẫu)",
+  "created_at": "2026-12-01T12:51:56+00:00",
+  "items": [
+    {
+      "id": "sao_mai",
+      "kind": "thuc_the",
+      "name": "Sao Mai",
+      "definition": "Công ty giả định cung cấp dịch vụ kê khai cho hộ kinh doanh, nhận hoá đơn, thu phí dịch vụ và lưu hồ sơ khách hàng.",
+      "certainty": "chac",
+      "note": "Tài liệu tự nhận là tài liệu mẫu; số liệu pháp lý chỉ là minh hoạ.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 3,
+        "quote": "Tài liệu mẫu của công ty giả định Sao Mai.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ho_kinh_doanh",
+      "kind": "thuc_the",
+      "name": "Hộ kinh doanh",
+      "definition": "Khách hàng của Sao Mai, trả phí dịch vụ theo từng kỳ khai và chọn gói dịch vụ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "chu_ho",
+      "kind": "thuc_the",
+      "name": "Chủ hộ",
+      "definition": "Người gửi hoá đơn của kỳ cho Sao Mai và là người phản ánh khiếu nại về chất lượng dịch vụ.",
+      "certainty": "chac",
+      "note": "Tài liệu không định nghĩa rõ quan hệ giữa chủ hộ và hộ kinh doanh.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "Khiếu nại là phản ánh của chủ hộ về chất lượng dịch vụ.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hoa_don",
+      "kind": "thuc_the",
+      "name": "Hoá đơn",
+      "definition": "Chứng từ của kỳ mà chủ hộ gửi cho Sao Mai để kê khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ky_khai",
+      "kind": "thuc_the",
+      "name": "Kỳ khai",
+      "definition": "Kỳ kê khai, là đơn vị thời gian để gửi hoá đơn và tính phí dịch vụ.",
+      "certainty": "chac",
+      "note": "Tài liệu không nói rõ độ dài kỳ khai (tháng hay quý); mục 5 có nhắc khai theo quý.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "chậm nhất vào ngày 10 của tháng sau kỳ khai",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "to_khai",
+      "kind": "thuc_the",
+      "name": "Tờ khai",
+      "definition": "Tài liệu kê khai được nộp cho hộ kinh doanh; các tờ khai đã nộp được Sao Mai lưu trữ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "to_khai_bo_sung",
+      "kind": "thuc_the",
+      "name": "Tờ khai bổ sung",
+      "definition": "Tờ khai dùng để chuyển hoá đơn gửi sau hạn sang kỳ khai kế tiếp.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "cong_tai_len",
+      "kind": "thuc_the",
+      "name": "Cổng tải lên của khách hàng",
+      "definition": "Kênh duy nhất Sao Mai dùng để nhận hoá đơn.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "phi_dich_vu",
+      "kind": "thuc_the",
+      "name": "Phí dịch vụ",
+      "definition": "Khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "goi_dich_vu",
+      "kind": "thuc_the",
+      "name": "Gói dịch vụ",
+      "definition": "Gói mà hộ kinh doanh chọn, là căn cứ tính phí dịch vụ; có ba mức.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Phí dịch vụ được tính theo gói dịch vụ mà hộ kinh doanh đã chọn.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ho_so_khach_hang",
+      "kind": "thuc_the",
+      "name": "Hồ sơ khách hàng",
+      "definition": "Hồ sơ của hộ kinh doanh do Sao Mai lưu, có thể chuyển sang Tạm ngưng khi nợ phí.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ke_toan_phu_trach",
+      "kind": "thuc_the",
+      "name": "Kế toán phụ trách",
+      "definition": "Vai trò được xem dữ liệu doanh thu của hộ kinh doanh và phải phản hồi khiếu nại.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Dữ liệu doanh thu của hộ kinh doanh chỉ kế toán phụ trách và trưởng nhóm được xem.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "truong_nhom",
+      "kind": "thuc_the",
+      "name": "Trưởng nhóm",
+      "definition": "Vai trò được xem doanh thu, duyệt ngoại lệ bằng văn bản và đóng khiếu nại.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "Mọi ngoại lệ phải có trưởng nhóm duyệt bằng văn bản trước khi thực hiện.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nhan_vien_tiep_nhan",
+      "kind": "thuc_the",
+      "name": "Nhân viên tiếp nhận",
+      "definition": "Vai trò nhân viên không được xem doanh thu của hộ kinh doanh.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nhat_ky_truy_cap",
+      "kind": "thuc_the",
+      "name": "Nhật ký truy cập",
+      "definition": "Nơi ghi lại mọi lần xem doanh thu.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Mọi lần xem doanh thu đều được ghi vào nhật ký truy cập.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ngoai_le",
+      "kind": "thuc_the",
+      "name": "Ngoại lệ",
+      "definition": "Mọi trường hợp làm khác quy trình đã ban hành.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "Ngoại lệ là mọi trường hợp làm khác quy trình đã ban hành.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "khieu_nai",
+      "kind": "thuc_the",
+      "name": "Khiếu nại",
+      "definition": "Phản ánh của chủ hộ về chất lượng dịch vụ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "Khiếu nại là phản ánh của chủ hộ về chất lượng dịch vụ.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "doanh_thu",
+      "kind": "thuoc_tinh",
+      "name": "Doanh thu",
+      "definition": "Dữ liệu doanh thu của hộ kinh doanh, bị giới hạn quyền xem.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Dữ liệu doanh thu của hộ kinh doanh",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "muc_goi",
+      "kind": "thuoc_tinh",
+      "name": "Mức gói dịch vụ",
+      "definition": "Ba mức của gói dịch vụ: Cơ bản, Tiêu chuẩn, Trọn gói.",
+      "certainty": "chac",
+      "note": "Thuộc Gói dịch vụ.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Gói dịch vụ có ba mức: Cơ bản, Tiêu chuẩn, Trọn gói.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ngay_nop",
+      "kind": "thuoc_tinh",
+      "name": "Ngày nộp",
+      "definition": "Mốc thời gian để tính thời hạn lưu trữ hồ sơ và tờ khai.",
+      "certainty": "chac",
+      "note": "Thuộc Tờ khai.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "ít nhất năm năm kể từ ngày nộp",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tam_ngung",
+      "kind": "trang_thai",
+      "name": "Tạm ngưng",
+      "definition": "Trạng thái của hồ sơ khách hàng khi hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp, kéo dài cho tới khi thanh toán.",
+      "certainty": "chac",
+      "note": "Tài liệu không nêu tên các trạng thái khác của hồ sơ khách hàng.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_han_gui_hoa_don",
+      "kind": "luat",
+      "name": "Hạn gửi hoá đơn",
+      "definition": "Chủ hộ phải gửi hoá đơn của kỳ chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_hoa_don_tre_han",
+      "kind": "luat",
+      "name": "Hoá đơn gửi sau hạn",
+      "definition": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_chi_nhan_qua_cong",
+      "kind": "luat",
+      "name": "Chỉ nhận hoá đơn qua cổng tải lên",
+      "definition": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng, không nhận qua tin nhắn cá nhân của nhân viên.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "không nhận qua tin nhắn cá nhân của nhân viên",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_tinh_phi_theo_goi",
+      "kind": "luat",
+      "name": "Tính phí theo gói dịch vụ",
+      "definition": "Phí dịch vụ được tính theo gói dịch vụ mà hộ kinh doanh đã chọn.",
+      "certainty": "chac",
+      "note": "Tài liệu không nêu mức phí cụ thể của từng gói.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Phí dịch vụ được tính theo gói dịch vụ mà hộ kinh doanh đã chọn.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_no_phi_tam_ngung",
+      "kind": "luat",
+      "name": "Nợ phí thì tạm ngưng",
+      "definition": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp thì hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_luu_tru_nam_nam",
+      "kind": "luat",
+      "name": "Lưu trữ ít nhất năm năm",
+      "definition": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+      "certainty": "chac",
+      "note": "Là chính sách nội bộ; tài liệu không dẫn căn cứ pháp lý cho con số năm năm.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_quyen_xem_doanh_thu",
+      "kind": "luat",
+      "name": "Quyền xem doanh thu",
+      "definition": "Chỉ kế toán phụ trách và trưởng nhóm được xem dữ liệu doanh thu của hộ kinh doanh.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "chỉ kế toán phụ trách và trưởng nhóm được xem",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_tiep_nhan_khong_xem",
+      "kind": "luat",
+      "name": "Nhân viên tiếp nhận không xem doanh thu",
+      "definition": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Nhân viên tiếp nhận không được xem doanh thu của hộ kinh doanh.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_ghi_nhat_ky",
+      "kind": "luat",
+      "name": "Ghi nhật ký khi xem doanh thu",
+      "definition": "Mọi lần xem doanh thu đều phải được ghi vào nhật ký truy cập.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Mọi lần xem doanh thu đều được ghi vào nhật ký truy cập.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_duyet_ngoai_le",
+      "kind": "luat",
+      "name": "Duyệt ngoại lệ",
+      "definition": "Mọi ngoại lệ phải được trưởng nhóm duyệt bằng văn bản trước khi thực hiện.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "Mọi ngoại lệ phải có trưởng nhóm duyệt bằng văn bản trước khi thực hiện.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_xu_ly_khieu_nai",
+      "kind": "luat",
+      "name": "Xử lý khiếu nại",
+      "definition": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng một ngày làm việc và được trưởng nhóm đóng.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qd_nguong_doanh_thu",
+      "kind": "quy_dinh",
+      "name": "Ngưỡng doanh thu năm phải nộp thuế",
+      "definition": "Ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế, được nhóm ghi là 500 triệu đồng.",
+      "certainty": "can_doi_chieu",
+      "note": "Tài liệu tự nói con số cần đối chiếu với văn bản hiện hành trước khi dùng; chưa dẫn văn bản gốc.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 25,
+        "quote": "Ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế được nhóm ghi là 500 triệu đồng",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qd_duoi_nguong_van_nop",
+      "kind": "quy_dinh",
+      "name": "Dưới ngưỡng vẫn nộp tờ khai",
+      "definition": "Hộ kinh doanh có doanh thu năm dưới ngưỡng vẫn phải nộp tờ khai nếu đã đăng ký khai theo quý.",
+      "certainty": "can_doi_chieu",
+      "note": "Chỉ là cách hiểu của nhóm, chưa đối chiếu với văn bản gốc.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 25,
+        "quote": "Hộ kinh doanh có doanh thu năm dưới ngưỡng vẫn phải nộp tờ khai nếu đã đăng ký khai theo quý, theo cách hiểu của nhóm.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qd_phat_cham_nop",
+      "kind": "quy_dinh",
+      "name": "Mức phạt chậm nộp tờ khai",
+      "definition": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm.",
+      "certainty": "can_doi_chieu",
+      "note": "Chưa có bảng mức phạt đã kiểm; không có con số cụ thể và chưa dẫn văn bản gốc.",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 25,
+        "quote": "Mức phạt chậm nộp tờ khai phụ thuộc số ngày chậm; nhóm chưa có bảng mức phạt đã kiểm.",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_chu_ho_gui_hoa_don",
+      "kind": "quan_he",
+      "name": "Chủ hộ gửi hoá đơn",
+      "definition": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "chu_ho",
+      "to": "hoa_don",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_hoa_don_thuoc_ky_khai",
+      "kind": "quan_he",
+      "name": "Hoá đơn thuộc kỳ khai",
+      "definition": "Hoá đơn gắn với một kỳ khai; hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Hoá đơn gửi sau hạn được chuyển sang kỳ khai kế tiếp",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "hoa_don",
+      "to": "ky_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_hoa_don_qua_cong",
+      "kind": "quan_he",
+      "name": "Hoá đơn nhận qua cổng tải lên",
+      "definition": "Hoá đơn chỉ được nhận qua cổng tải lên của khách hàng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "hoa_don",
+      "to": "cong_tai_len",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ho_tra_phi",
+      "kind": "quan_he",
+      "name": "Hộ kinh doanh trả phí dịch vụ",
+      "definition": "Hộ kinh doanh trả phí dịch vụ cho Sao Mai theo từng kỳ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "ho_kinh_doanh",
+      "to": "phi_dich_vu",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ho_chon_goi",
+      "kind": "quan_he",
+      "name": "Hộ kinh doanh chọn gói dịch vụ",
+      "definition": "Hộ kinh doanh chọn một gói dịch vụ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "gói dịch vụ mà hộ kinh doanh đã chọn",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "ho_kinh_doanh",
+      "to": "goi_dich_vu",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_phi_theo_goi",
+      "kind": "quan_he",
+      "name": "Phí tính theo gói",
+      "definition": "Phí dịch vụ được tính theo gói dịch vụ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 11,
+        "quote": "Phí dịch vụ được tính theo gói dịch vụ",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "phi_dich_vu",
+      "to": "goi_dich_vu",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_sao_mai_luu_ho_so",
+      "kind": "quan_he",
+      "name": "Sao Mai lưu hồ sơ khách hàng",
+      "definition": "Sao Mai lưu hồ sơ khách hàng ít nhất năm năm kể từ ngày nộp.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "Sao Mai lưu hồ sơ khách hàng",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "sao_mai",
+      "to": "ho_so_khach_hang",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_sao_mai_luu_to_khai",
+      "kind": "quan_he",
+      "name": "Sao Mai lưu tờ khai đã nộp",
+      "definition": "Sao Mai lưu các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 15,
+        "quote": "các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "sao_mai",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_truong_nhom_duyet_ngoai_le",
+      "kind": "quan_he",
+      "name": "Trưởng nhóm duyệt ngoại lệ",
+      "definition": "Trưởng nhóm duyệt ngoại lệ bằng văn bản trước khi thực hiện.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "phải có trưởng nhóm duyệt bằng văn bản trước khi thực hiện",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "truong_nhom",
+      "to": "ngoai_le",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_chu_ho_khieu_nai",
+      "kind": "quan_he",
+      "name": "Chủ hộ phản ánh khiếu nại",
+      "definition": "Khiếu nại do chủ hộ phản ánh về chất lượng dịch vụ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "phản ánh của chủ hộ về chất lượng dịch vụ",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "chu_ho",
+      "to": "khieu_nai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ke_toan_phan_hoi_khieu_nai",
+      "kind": "quan_he",
+      "name": "Kế toán phụ trách phản hồi khiếu nại",
+      "definition": "Kế toán phụ trách phản hồi khiếu nại trong vòng một ngày làm việc.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "được kế toán phụ trách phản hồi trong vòng một ngày làm việc",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "ke_toan_phu_trach",
+      "to": "khieu_nai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_truong_nhom_dong_khieu_nai",
+      "kind": "quan_he",
+      "name": "Trưởng nhóm đóng khiếu nại",
+      "definition": "Khiếu nại được trưởng nhóm đóng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 19,
+        "quote": "và được trưởng nhóm đóng",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "proposed_by": "claude",
+      "from": "truong_nhom",
+      "to": "khieu_nai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:53:07+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nhan_vien",
+      "kind": "thuc_the",
+      "name": "Nhân viên",
+      "definition": "Bảng nhân viên trong hệ thống cũ, gồm mã, tên, vai trò và cờ NgungLV.",
+      "certainty": "chac",
+      "note": "Tên nghiệp vụ suy từ viết tắt NV; tài liệu không chú thích bảng này.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 1,
+        "quote": "BẢNG tbl_NV (bảng, 4 cột)",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nv_ma",
+      "kind": "thuoc_tinh",
+      "name": "Mã nhân viên",
+      "definition": "Khoá chính của nhân viên, kiểu số nguyên.",
+      "certainty": "chac",
+      "note": "Thuộc Nhân viên.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 2,
+        "quote": "CỘT tbl_NV.MaNV: INT, khoá chính",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nv_ten",
+      "kind": "thuoc_tinh",
+      "name": "Tên nhân viên",
+      "definition": "Tên của nhân viên, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Nhân viên.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 3,
+        "quote": "CỘT tbl_NV.TenNV: NVARCHAR(100), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nv_vai_tro",
+      "kind": "thuoc_tinh",
+      "name": "Vai trò",
+      "definition": "Vai trò của nhân viên, bắt buộc có, dạng chuỗi tối đa 20 ký tự.",
+      "certainty": "chac",
+      "note": "Thuộc Nhân viên. Tài liệu không liệt kê giá trị; cần đối chiếu với các vai trò đã có (kế toán phụ trách, trưởng nhóm, nhân viên tiếp nhận).",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 4,
+        "quote": "CỘT tbl_NV.VaiTro: NVARCHAR(20), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nv_ngung_lam_viec",
+      "kind": "thuoc_tinh",
+      "name": "Ngừng làm việc",
+      "definition": "Cờ đúng/sai trên nhân viên, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Thuộc Nhân viên. Nghĩa \"ngừng làm việc\" suy từ viết tắt NgungLV, tài liệu không giải thích.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 5,
+        "quote": "CỘT tbl_NV.NgungLV: BIT",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hkd_ma",
+      "kind": "thuoc_tinh",
+      "name": "Mã hộ kinh doanh",
+      "definition": "Khoá chính của hộ kinh doanh, kiểu số nguyên.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 7,
+        "quote": "CỘT tbl_HKD.MaHKD: INT, khoá chính",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hkd_ten",
+      "kind": "thuoc_tinh",
+      "name": "Tên hộ kinh doanh",
+      "definition": "Tên của hộ kinh doanh, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 8,
+        "quote": "CỘT tbl_HKD.TenHKD: NVARCHAR(200), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hkd_ma_so_thue",
+      "kind": "thuoc_tinh",
+      "name": "Mã số thuế",
+      "definition": "Mã số thuế của hộ kinh doanh, bắt buộc có, tối đa 14 ký tự.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh. MST hiểu là mã số thuế theo viết tắt thông dụng.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 9,
+        "quote": "CỘT tbl_HKD.MST: VARCHAR(14), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hkd_ten_chu_ho",
+      "kind": "thuoc_tinh",
+      "name": "Tên chủ hộ",
+      "definition": "Tên chủ hộ của hộ kinh doanh, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh. Chủ hộ được lưu là một cột tên, không có bảng riêng.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 10,
+        "quote": "CỘT tbl_HKD.TenChuHo: NVARCHAR(100), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hkd_nganh_chinh",
+      "kind": "thuoc_tinh",
+      "name": "Ngành chính",
+      "definition": "Ngành chính của hộ kinh doanh, có thể để trống.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 11,
+        "quote": "CỘT tbl_HKD.NganhChinh: NVARCHAR(100)",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hkd_goi_dich_vu",
+      "kind": "thuoc_tinh",
+      "name": "Gói dịch vụ đã chọn",
+      "definition": "Gói dịch vụ ghi trên hộ kinh doanh, dạng chuỗi, có thể để trống.",
+      "certainty": "chac",
+      "note": "Thuộc Hộ kinh doanh. Lưu dạng chữ, không có bảng gói riêng; giá trị cần đối chiếu với ba mức gói.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 13,
+        "quote": "CỘT tbl_HKD.GoiDV: NVARCHAR(20)",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_nhan_vien_phu_trach_ho",
+      "kind": "quan_he",
+      "name": "Nhân viên phụ trách hộ kinh doanh",
+      "definition": "Hộ kinh doanh có cột mã nhân viên phụ trách, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Không có dòng KHOÁ NGOẠI; quan hệ và nghĩa \"phụ trách\" suy từ tên cột MaNV_PT. Có thể ứng với kế toán phụ trách.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 12,
+        "quote": "CỘT tbl_HKD.MaNV_PT: INT",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "from": "nhan_vien",
+      "to": "ho_kinh_doanh",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hs_ma",
+      "kind": "thuoc_tinh",
+      "name": "Mã hồ sơ",
+      "definition": "Khoá chính của hồ sơ, kiểu số nguyên.",
+      "certainty": "chac",
+      "note": "Thuộc Hồ sơ khách hàng. Bảng tbl_HS không có chú thích; ghép với Hồ sơ khách hàng là suy từ viết tắt HS.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 15,
+        "quote": "CỘT tbl_HS.MaHS: INT, khoá chính",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ho_so_thuoc_ho",
+      "kind": "quan_he",
+      "name": "Hồ sơ thuộc hộ kinh doanh",
+      "definition": "Mỗi hồ sơ bắt buộc ghi mã hộ kinh doanh.",
+      "certainty": "can_doi_chieu",
+      "note": "Không có dòng KHOÁ NGOẠI; quan hệ suy từ tên cột MaHKD.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 16,
+        "quote": "CỘT tbl_HS.MaHKD: INT, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "from": "ho_so_khach_hang",
+      "to": "ho_kinh_doanh",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hs_trang_thai",
+      "kind": "thuoc_tinh",
+      "name": "Trạng thái hồ sơ",
+      "definition": "Trạng thái của hồ sơ, bắt buộc có, dạng chuỗi tối đa 30 ký tự.",
+      "certainty": "chac",
+      "note": "Thuộc Hồ sơ khách hàng. Tài liệu không liệt kê giá trị; Tạm ngưng nhiều khả năng là một giá trị.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 17,
+        "quote": "CỘT tbl_HS.TrangThai: NVARCHAR(30), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hs_ngay_tao",
+      "kind": "thuoc_tinh",
+      "name": "Ngày tạo hồ sơ",
+      "definition": "Thời điểm tạo hồ sơ, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Hồ sơ khách hàng.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 18,
+        "quote": "CỘT tbl_HS.NgayTao: DATETIME, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hs_ngay_uq",
+      "kind": "thuoc_tinh",
+      "name": "Ngày uỷ quyền",
+      "definition": "Một mốc ngày giờ trên hồ sơ, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Thuộc Hồ sơ khách hàng. \"UQ\" đoán là uỷ quyền; tài liệu không giải thích.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 19,
+        "quote": "CỘT tbl_HS.NgayUQ: DATETIME",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hs_han_uq",
+      "kind": "thuoc_tinh",
+      "name": "Hạn uỷ quyền",
+      "definition": "Một mốc hạn ngày giờ trên hồ sơ, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Thuộc Hồ sơ khách hàng. \"UQ\" đoán là uỷ quyền; tài liệu không giải thích.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 20,
+        "quote": "CỘT tbl_HS.HanUQ: DATETIME",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ky_ma",
+      "kind": "thuoc_tinh",
+      "name": "Mã kỳ khai",
+      "definition": "Khoá chính của kỳ khai, kiểu số nguyên.",
+      "certainty": "chac",
+      "note": "Thuộc Kỳ khai.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 22,
+        "quote": "CỘT tbl_KyKhai.MaKy: INT, khoá chính",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ky_nam",
+      "kind": "thuoc_tinh",
+      "name": "Năm",
+      "definition": "Năm của kỳ khai, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Kỳ khai.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 23,
+        "quote": "CỘT tbl_KyKhai.Nam: INT, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ky_quy",
+      "kind": "thuoc_tinh",
+      "name": "Quý",
+      "definition": "Quý của kỳ khai, có thể để trống.",
+      "certainty": "chac",
+      "note": "Thuộc Kỳ khai. Quý và Tháng đều cho phép trống, gợi ý kỳ khai theo quý hoặc theo tháng; tài liệu không nói rõ.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 24,
+        "quote": "CỘT tbl_KyKhai.Quy: INT",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ky_thang",
+      "kind": "thuoc_tinh",
+      "name": "Tháng",
+      "definition": "Tháng của kỳ khai, có thể để trống.",
+      "certainty": "chac",
+      "note": "Thuộc Kỳ khai. Quý và Tháng đều cho phép trống, gợi ý kỳ khai theo quý hoặc theo tháng; tài liệu không nói rõ.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 25,
+        "quote": "CỘT tbl_KyKhai.Thang: INT",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hd_ma",
+      "kind": "thuoc_tinh",
+      "name": "Mã hoá đơn",
+      "definition": "Khoá chính của hoá đơn, kiểu số nguyên.",
+      "certainty": "chac",
+      "note": "Thuộc Hoá đơn. Bảng tbl_HD không có chú thích; ghép với Hoá đơn là suy từ viết tắt HD và các cột.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 27,
+        "quote": "CỘT tbl_HD.MaHD: INT, khoá chính",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_hoa_don_thuoc_ho",
+      "kind": "quan_he",
+      "name": "Hoá đơn thuộc hộ kinh doanh",
+      "definition": "Mỗi hoá đơn bắt buộc ghi mã hộ kinh doanh.",
+      "certainty": "can_doi_chieu",
+      "note": "Không có dòng KHOÁ NGOẠI; quan hệ suy từ tên cột MaHKD.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 28,
+        "quote": "CỘT tbl_HD.MaHKD: INT, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "from": "hoa_don",
+      "to": "ho_kinh_doanh",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hd_ma_ky",
+      "kind": "thuoc_tinh",
+      "name": "Mã kỳ khai của hoá đơn",
+      "definition": "Mã kỳ khai ghi trên hoá đơn, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Hoá đơn. Là cột thể hiện quan hệ đã có qh_hoa_don_thuoc_ky_khai; không có dòng KHOÁ NGOẠI.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 29,
+        "quote": "CỘT tbl_HD.MaKy: INT, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hd_so",
+      "kind": "thuoc_tinh",
+      "name": "Số hoá đơn",
+      "definition": "Số của hoá đơn, bắt buộc có, tối đa 20 ký tự.",
+      "certainty": "chac",
+      "note": "Thuộc Hoá đơn.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 30,
+        "quote": "CỘT tbl_HD.SoHD: VARCHAR(20), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hd_ngay_xuat",
+      "kind": "thuoc_tinh",
+      "name": "Ngày xuất hoá đơn",
+      "definition": "Ngày giờ xuất hoá đơn, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Hoá đơn.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 31,
+        "quote": "CỘT tbl_HD.NgayXuat: DATETIME, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hd_tong_tien",
+      "kind": "thuoc_tinh",
+      "name": "Tổng tiền",
+      "definition": "Tổng tiền của hoá đơn, bắt buộc có, số nguyên không phần thập phân.",
+      "certainty": "chac",
+      "note": "Thuộc Hoá đơn.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 32,
+        "quote": "CỘT tbl_HD.TongTien: DECIMAL(18,0), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hd_da_huy",
+      "kind": "thuoc_tinh",
+      "name": "Đã huỷ",
+      "definition": "Cờ đúng/sai cho biết hoá đơn đã huỷ hay chưa, bắt buộc có.",
+      "certainty": "chac",
+      "note": "Thuộc Hoá đơn.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 33,
+        "quote": "CỘT tbl_HD.DaHuy: BIT, không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:58:45+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_ma",
+      "kind": "thuoc_tinh",
+      "name": "Mã tờ khai",
+      "definition": "Khoá chính của tờ khai, kiểu số nguyên.",
+      "certainty": "chac",
+      "note": "Thuộc Tờ khai.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 35,
+        "quote": "CỘT tbl_TK.MaTK: INT, khoá chính",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_loai",
+      "kind": "thuoc_tinh",
+      "name": "Loại tờ khai",
+      "definition": "Loại của tờ khai, bắt buộc có, dạng chuỗi tối đa 20 ký tự.",
+      "certainty": "chac",
+      "note": "Thuộc Tờ khai. Tài liệu không liệt kê các giá trị loại.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 38,
+        "quote": "CỘT tbl_TK.LoaiTK: NVARCHAR(20), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_trang_thai",
+      "kind": "thuoc_tinh",
+      "name": "Trạng thái tờ khai",
+      "definition": "Trạng thái của tờ khai, bắt buộc có, dạng chuỗi tối đa 30 ký tự.",
+      "certainty": "chac",
+      "note": "Thuộc Tờ khai. Tài liệu không liệt kê các giá trị trạng thái.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 39,
+        "quote": "CỘT tbl_TK.TrangThai: NVARCHAR(30), không rỗng",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_doanh_thu_ky",
+      "kind": "thuoc_tinh",
+      "name": "Doanh thu kỳ",
+      "definition": "Doanh thu của kỳ ghi trên tờ khai, số nguyên không phần thập phân, có thể để trống.",
+      "certainty": "chac",
+      "note": "Thuộc Tờ khai. Là dữ liệu doanh thu nên có thể chịu giới hạn quyền xem (luat_quyen_xem_doanh_thu); tài liệu này không nói rõ.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 40,
+        "quote": "CỘT tbl_TK.DoanhThuKy: DECIMAL(18,0)",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_ngay_xn",
+      "kind": "thuoc_tinh",
+      "name": "Ngày xác nhận",
+      "definition": "Một mốc ngày giờ trên tờ khai, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Thuộc Tờ khai. Tên cột viết tắt; \"XN\" được suy đoán là \"xác nhận\", tài liệu không giải thích ai xác nhận và xác nhận gì.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 42,
+        "quote": "CỘT tbl_TK.NgayXN: DATETIME",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_ma_gd",
+      "kind": "thuoc_tinh",
+      "name": "Mã giao dịch",
+      "definition": "Một mã dạng chuỗi tối đa 40 ký tự trên tờ khai, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Thuộc Tờ khai. Tên cột viết tắt; \"GD\" được suy đoán là \"giao dịch\", tài liệu không giải thích là giao dịch nào.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 43,
+        "quote": "CỘT tbl_TK.MaGD: VARCHAR(40)",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tk_ngay_nop",
+      "kind": "thuoc_tinh",
+      "name": "Ngày nộp tờ khai",
+      "definition": "Ngày giờ nộp tờ khai, có thể để trống.",
+      "certainty": "chac",
+      "note": "Thuộc Tờ khai. Có thể là cột lưu mốc của mục đã có ngay_nop (Ngày nộp); người duyệt cân nhắc gộp.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 44,
+        "quote": "CỘT tbl_TK.NgayNop: DATETIME",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_to_khai_thuoc_ho",
+      "kind": "quan_he",
+      "name": "Tờ khai thuộc hộ kinh doanh",
+      "definition": "Mỗi tờ khai bắt buộc ghi mã hộ kinh doanh, tham chiếu tới hộ kinh doanh.",
+      "certainty": "chac",
+      "note": "Cột tbl_TK.MaHKD là INT, không rỗng.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 49,
+        "quote": "KHOÁ NGOẠI tbl_TK.MaHKD -> tbl_HKD.MaHKD",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "from": "to_khai",
+      "to": "ho_kinh_doanh",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_to_khai_thuoc_ky_khai",
+      "kind": "quan_he",
+      "name": "Tờ khai thuộc kỳ khai",
+      "definition": "Mỗi tờ khai bắt buộc ghi mã kỳ khai, tham chiếu tới kỳ khai.",
+      "certainty": "chac",
+      "note": "Cột tbl_TK.MaKy là INT, không rỗng.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 50,
+        "quote": "KHOÁ NGOẠI tbl_TK.MaKy -> tbl_KyKhai.MaKy",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "from": "to_khai",
+      "to": "ky_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_nhan_vien_soat_to_khai",
+      "kind": "quan_he",
+      "name": "Nhân viên soát tờ khai",
+      "definition": "Tờ khai có cột mã nhân viên soát, tham chiếu tới nhân viên, có thể để trống.",
+      "certainty": "can_doi_chieu",
+      "note": "Tên cột viết tắt; \"Soat\" được suy đoán là người soát tờ khai, tài liệu không mô tả bước soát hay vai trò nào được soát.",
+      "source": {
+        "file": "he-thong-cu.sql.cau-truc",
+        "line": 51,
+        "quote": "KHOÁ NGOẠI tbl_TK.MaNV_Soat -> tbl_NV.MaNV",
+        "sha256": "5f8ab8f4e7b1831b21e65bd1f130f98325d6e3d3bc2ec9529a2b63c57866f76c"
+      },
+      "proposed_by": "claude",
+      "from": "nhan_vien",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T12:59:09+00:00"
+        }
+      ]
+    },
+    {
+      "id": "bang_ke_doanh_thu",
+      "kind": "thuc_the",
+      "name": "Bảng kê doanh thu",
+      "definition": "Danh sách hoá đơn hợp lệ của một kỳ khai kèm tổng tiền, do kế toán phụ trách lập từ các hoá đơn đã nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 13,
+        "quote": "Bảng kê doanh thu là danh sách hoá đơn hợp lệ của một kỳ khai kèm tổng tiền.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "to_khai_chinh_thuc",
+      "kind": "thuc_the",
+      "name": "Tờ khai chính thức",
+      "definition": "Tờ khai chính của một hộ kinh doanh cho một kỳ khai; tờ khai bổ sung dùng để sửa tờ khai chính thức đã nộp.",
+      "certainty": "chac",
+      "note": "Tài liệu không định nghĩa riêng tờ khai chính thức, chỉ nêu qua tờ khai bổ sung và giới hạn một tờ mỗi kỳ.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "bot_lap_to_khai",
+      "kind": "thuc_the",
+      "name": "Bot lập tờ khai",
+      "definition": "Bot tạo tờ khai Nháp từ bảng kê doanh thu; không bao giờ tự nộp tờ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 19,
+        "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "bot_le_tan",
+      "kind": "thuc_the",
+      "name": "Bot lễ tân",
+      "definition": "Trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 11,
+        "quote": "Bot lễ tân là trợ lý AI trả lời câu hỏi của chủ hộ qua kênh nhắn tin.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "cong_thue_dien_tu",
+      "kind": "thuc_the",
+      "name": "Cổng thuế điện tử",
+      "definition": "Nơi kế toán phụ trách nộp tờ khai Đã xác nhận; cổng trả về mã giao dịch sau khi nộp.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 22,
+        "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "co_quan_thue",
+      "kind": "thuc_the",
+      "name": "Cơ quan thuế",
+      "definition": "Bên có thể trả lại tờ khai đã nộp và có hạn nộp tờ khai riêng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 23,
+        "quote": "Nếu cơ quan thuế trả lại, tờ khai chuyển sang Bị trả lại và kế toán phụ trách lập tờ khai bổ sung.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nhat_ky_ho_so",
+      "kind": "thuc_the",
+      "name": "Nhật ký hồ sơ",
+      "definition": "Nơi ghi lý do khi tờ khai nộp sau hạn nội bộ.",
+      "certainty": "chac",
+      "note": "Tài liệu không nói nhật ký hồ sơ có trùng với nhật ký truy cập hay không.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 31,
+        "quote": "Tờ khai nộp sau hạn nội bộ phải được ghi lý do vào nhật ký hồ sơ.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "giay_uy_quyen",
+      "kind": "thuc_the",
+      "name": "Giấy uỷ quyền",
+      "definition": "Văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 15,
+        "quote": "Giấy uỷ quyền là văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "giay_chung_nhan_dkkd",
+      "kind": "thuc_the",
+      "name": "Giấy chứng nhận đăng ký hộ kinh doanh",
+      "definition": "Một trong ba loại giấy tờ trong hồ sơ khách hàng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 15,
+        "quote": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "ban_chup_can_cuoc",
+      "kind": "thuc_the",
+      "name": "Bản chụp căn cước của chủ hộ",
+      "definition": "Một trong ba loại giấy tờ trong hồ sơ khách hàng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 15,
+        "quote": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "hop_dong_dich_vu",
+      "kind": "thuc_the",
+      "name": "Hợp đồng dịch vụ kê khai thuế",
+      "definition": "Hợp đồng hộ kinh doanh ký với Sao Mai; khi ký thì áp dụng quy trình tiếp nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 7,
+        "quote": "Quy trình này áp dụng khi một hộ kinh doanh ký hợp đồng dịch vụ kê khai thuế với Sao Mai.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "dia_diem_kinh_doanh",
+      "kind": "thuc_the",
+      "name": "Địa điểm kinh doanh",
+      "definition": "Nơi kinh doanh của hộ kinh doanh; một hộ có thể có nhiều địa điểm nhưng chỉ một địa điểm là trụ sở.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 17,
+        "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "nhom_ty_le_thue",
+      "kind": "thuc_the",
+      "name": "Nhóm tỷ lệ thuế",
+      "definition": "Nhóm tỷ lệ thuế dùng khi lập tờ khai, do ngành nghề chính của hộ kinh doanh quyết định.",
+      "certainty": "chac",
+      "note": "Tài liệu không nêu các nhóm hay tỷ lệ cụ thể.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 17,
+        "quote": "Ngành nghề chính quyết định nhóm tỷ lệ thuế dùng khi lập tờ khai.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "vong_doi_to_khai",
+      "kind": "trang_thai",
+      "name": "Vòng đời tờ khai",
+      "definition": "Tờ khai đi qua các trạng thái Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 17,
+        "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_tk_nhap",
+      "kind": "trang_thai",
+      "name": "Nháp",
+      "definition": "Trạng thái đầu của tờ khai, khi bot lập tờ khai tạo tờ khai từ bảng kê doanh thu.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 19,
+        "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_tk_cho_soat",
+      "kind": "trang_thai",
+      "name": "Chờ soát",
+      "definition": "Một trạng thái của tờ khai, nằm giữa Nháp và Chờ chủ hộ xác nhận trong danh sách trạng thái.",
+      "certainty": "chac",
+      "note": "Tài liệu chỉ liệt kê trạng thái này, không nói khi nào tờ khai chuyển vào Chờ soát; các bước mô tả kế toán soát tờ khai Nháp.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 17,
+        "quote": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_tk_cho_chu_ho_xac_nhan",
+      "kind": "trang_thai",
+      "name": "Chờ chủ hộ xác nhận",
+      "definition": "Trạng thái tờ khai sau khi kế toán phụ trách đã soát, chờ chủ hộ xác nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 20,
+        "quote": "Tờ khai chỉ chuyển sang Chờ chủ hộ xác nhận sau khi kế toán phụ trách đã soát.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_tk_da_xac_nhan",
+      "kind": "trang_thai",
+      "name": "Đã xác nhận",
+      "definition": "Trạng thái tờ khai sau khi được chủ hộ xác nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 21,
+        "quote": "Tờ khai được chủ hộ xác nhận thì chuyển sang Đã xác nhận.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_tk_da_nop",
+      "kind": "trang_thai",
+      "name": "Đã nộp",
+      "definition": "Trạng thái tờ khai sau khi cổng thuế điện tử trả mã giao dịch.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 22,
+        "quote": "Sau khi cổng trả mã giao dịch, tờ khai chuyển sang Đã nộp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_tk_bi_tra_lai",
+      "kind": "trang_thai",
+      "name": "Bị trả lại",
+      "definition": "Trạng thái tờ khai khi cơ quan thuế trả lại; khi đó kế toán phụ trách lập tờ khai bổ sung.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 23,
+        "quote": "Nếu cơ quan thuế trả lại, tờ khai chuyển sang Bị trả lại và kế toán phụ trách lập tờ khai bổ sung.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "vong_doi_ho_so",
+      "kind": "trang_thai",
+      "name": "Vòng đời hồ sơ khách hàng",
+      "definition": "Hồ sơ khách hàng đi qua các trạng thái Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+      "certainty": "chac",
+      "note": "Trạng thái Tạm ngưng đã có mục riêng (tam_ngung), xem phần conflicts.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 21,
+        "quote": "Hồ sơ khách hàng đi qua các trạng thái sau: Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_hs_moi_tao",
+      "kind": "trang_thai",
+      "name": "Mới tạo",
+      "definition": "Trạng thái đầu của hồ sơ, do nhân viên tiếp nhận tạo ngay khi chủ hộ gửi yêu cầu.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 23,
+        "quote": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_hs_cho_bo_sung",
+      "kind": "trang_thai",
+      "name": "Chờ bổ sung",
+      "definition": "Trạng thái hồ sơ khi thiếu giấy tờ; nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 24,
+        "quote": "Nếu thiếu giấy tờ, hồ sơ chuyển sang Chờ bổ sung và nhân viên tiếp nhận gửi danh sách giấy tờ còn thiếu cho chủ hộ.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_hs_du_giay_to",
+      "kind": "trang_thai",
+      "name": "Đủ giấy tờ",
+      "definition": "Trạng thái hồ sơ khi đã đủ ba loại giấy tờ của hồ sơ khách hàng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 25,
+        "quote": "Khi đủ ba loại giấy tờ nêu ở mục 3, hồ sơ chuyển sang Đủ giấy tờ.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_hs_dang_phuc_vu",
+      "kind": "trang_thai",
+      "name": "Đang phục vụ",
+      "definition": "Trạng thái hồ sơ sau khi đã có kế toán phụ trách.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 27,
+        "quote": "Sau khi có kế toán phụ trách, hồ sơ chuyển sang Đang phục vụ.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "tt_hs_da_dong",
+      "kind": "trang_thai",
+      "name": "Đã đóng",
+      "definition": "Trạng thái hồ sơ khi ở Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi.",
+      "certainty": "chac",
+      "note": "Tài liệu không nêu đường nào khác dẫn tới Đã đóng.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 29,
+        "quote": "Hồ sơ ở trạng thái Chờ bổ sung quá ba mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_khai_theo_quy",
+      "kind": "luat",
+      "name": "Khai theo quý, trừ khi đăng ký theo tháng",
+      "definition": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_mot_to_khai_chinh_thuc",
+      "kind": "luat",
+      "name": "Một tờ khai chính thức mỗi kỳ",
+      "definition": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_hoa_don_mot_ho_mot_ky",
+      "kind": "luat",
+      "name": "Hoá đơn thuộc đúng một hộ và một kỳ",
+      "definition": "Mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 11,
+        "quote": "Mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_hoa_don_huy_khong_tinh",
+      "kind": "luat",
+      "name": "Hoá đơn huỷ không tính vào doanh thu kỳ",
+      "definition": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ và không được tính vào doanh thu kỳ.",
+      "certainty": "chac",
+      "note": "Liên quan thuộc tính hd_da_huy.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 11,
+        "quote": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_tinh_doanh_thu_ky",
+      "kind": "luat",
+      "name": "Cách tính doanh thu kỳ",
+      "definition": "Doanh thu kỳ là tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+      "certainty": "chac",
+      "note": "Liên quan thuộc tính tk_doanh_thu_ky và hd_tong_tien.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 13,
+        "quote": "Doanh thu kỳ là tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_bot_khong_tu_nop",
+      "kind": "luat",
+      "name": "Bot không tự nộp tờ khai",
+      "definition": "Bot không bao giờ tự nộp tờ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 27,
+        "quote": "Bot không bao giờ tự nộp tờ khai.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_chi_ke_toan_nop",
+      "kind": "luat",
+      "name": "Chỉ kế toán phụ trách được bấm nộp",
+      "definition": "Chỉ kế toán phụ trách mới được bấm nộp tờ khai trên cổng thuế điện tử.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 27,
+        "quote": "Chỉ kế toán phụ trách mới được bấm nộp trên cổng thuế điện tử.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_chua_xac_nhan_khong_nop",
+      "kind": "luat",
+      "name": "Chưa xác nhận thì không nộp",
+      "definition": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 27,
+        "quote": "Tờ khai chưa được chủ hộ xác nhận thì không được nộp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_chenh_doanh_thu_can_duyet",
+      "kind": "luat",
+      "name": "Doanh thu chênh hơn 20% phải được duyệt",
+      "definition": "Tờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 27,
+        "quote": "Tờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_luu_ma_giao_dich",
+      "kind": "luat",
+      "name": "Lưu mã giao dịch mỗi lần nộp",
+      "definition": "Mỗi lần nộp phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng.",
+      "certainty": "chac",
+      "note": "Liên quan thuộc tính tk_ma_gd.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 27,
+        "quote": "Mỗi lần nộp phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_han_nop_noi_bo",
+      "kind": "luat",
+      "name": "Hạn nộp nội bộ",
+      "definition": "Ngày Sao Mai tự đặt để nộp tờ khai, sớm hơn hạn của cơ quan thuế ba ngày làm việc.",
+      "certainty": "chac",
+      "note": "Phụ thuộc hạn của cơ quan thuế, là con số chưa được đối chiếu (xem qd_han_nop_to_khai_quy).",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 31,
+        "quote": "Hạn nộp nội bộ là ngày Sao Mai tự đặt để nộp tờ khai, sớm hơn hạn của cơ quan thuế ba ngày làm việc.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_nop_sau_han_ghi_ly_do",
+      "kind": "luat",
+      "name": "Nộp sau hạn nội bộ phải ghi lý do",
+      "definition": "Tờ khai nộp sau hạn nội bộ phải được ghi lý do vào nhật ký hồ sơ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 31,
+        "quote": "Tờ khai nộp sau hạn nội bộ phải được ghi lý do vào nhật ký hồ sơ.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_khong_uy_quyen_khong_nop",
+      "kind": "luat",
+      "name": "Không có giấy uỷ quyền còn hiệu lực thì không nộp",
+      "definition": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 15,
+        "quote": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_thoi_han_uy_quyen",
+      "kind": "luat",
+      "name": "Thời hạn giấy uỷ quyền",
+      "definition": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+      "certainty": "chac",
+      "note": "Có thể liên quan thuộc tính hs_ngay_uq và hs_han_uq; tài liệu không nói rõ.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 15,
+        "quote": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_mot_ma_so_thue",
+      "kind": "luat",
+      "name": "Mỗi hộ đúng một mã số thuế",
+      "definition": "Mỗi hộ kinh doanh có đúng một mã số thuế.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 7,
+        "quote": "Mỗi hộ kinh doanh có đúng một mã số thuế.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_mot_ke_toan_phu_trach",
+      "kind": "luat",
+      "name": "Mỗi hộ đúng một kế toán phụ trách",
+      "definition": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+      "certainty": "chac",
+      "note": "Trong lược đồ cũ, cột mã nhân viên phụ trách của hộ kinh doanh có thể để trống.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 11,
+        "quote": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_phan_cong_hai_ngay",
+      "kind": "luat",
+      "name": "Phân công kế toán trong hai ngày làm việc",
+      "definition": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 26,
+        "quote": "Trưởng nhóm phân công kế toán phụ trách trong vòng hai ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_mot_tru_so",
+      "kind": "luat",
+      "name": "Chỉ một địa điểm là trụ sở",
+      "definition": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 17,
+        "quote": "Hộ kinh doanh có thể có nhiều địa điểm kinh doanh, nhưng chỉ một địa điểm là trụ sở.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_nganh_quyet_dinh_ty_le",
+      "kind": "luat",
+      "name": "Ngành nghề chính quyết định nhóm tỷ lệ thuế",
+      "definition": "Mỗi hộ kinh doanh có một ngành nghề chính, và ngành nghề chính quyết định nhóm tỷ lệ thuế dùng khi lập tờ khai.",
+      "certainty": "chac",
+      "note": "Trong lược đồ cũ, ngành chính (hkd_nganh_chinh) có thể để trống, trong khi tài liệu nói mỗi hộ có một ngành nghề chính.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 17,
+        "quote": "Ngành nghề chính quyết định nhóm tỷ lệ thuế dùng khi lập tờ khai.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_tam_ngung_khong_lap_to_khai",
+      "kind": "luat",
+      "name": "Tạm ngưng thì không lập tờ khai định kỳ",
+      "definition": "Trong thời gian hồ sơ Tạm ngưng, Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+      "certainty": "chac",
+      "note": "Lý do vào Tạm ngưng ở tài liệu này khác mục tam_ngung đã có, xem conflicts.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 29,
+        "quote": "trong thời gian này Sao Mai không lập tờ khai định kỳ cho hộ đó.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_bot_dung_chu_ho",
+      "kind": "luat",
+      "name": "Bot lễ tân chỉ trả lời đúng chủ hộ",
+      "definition": "Bot lễ tân chỉ trả lời về tình trạng hồ sơ cho đúng chủ hộ của hồ sơ đó.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 33,
+        "quote": "Bot lễ tân chỉ trả lời về tình trạng hồ sơ cho đúng chủ hộ của hồ sơ đó.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_bot_khong_tiet_lo_doanh_thu",
+      "kind": "luat",
+      "name": "Bot lễ tân không tiết lộ doanh thu",
+      "definition": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 33,
+        "quote": "Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "luat_bot_chuyen_cau_hoi_thue",
+      "kind": "luat",
+      "name": "Bot lễ tân không tự trả lời số thuế",
+      "definition": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 33,
+        "quote": "Khi chủ hộ hỏi về số thuế phải nộp, bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qd_han_nop_to_khai_quy",
+      "kind": "quy_dinh",
+      "name": "Hạn nộp tờ khai quý của cơ quan thuế",
+      "definition": "Theo ghi chú của nhóm, hạn nộp tờ khai quý của cơ quan thuế là ngày cuối cùng của tháng đầu quý sau.",
+      "certainty": "can_doi_chieu",
+      "note": "Tài liệu tự nói con số này chưa được đối chiếu với văn bản hiện hành; chưa dẫn văn bản gốc.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 31,
+        "quote": "Theo ghi chú của nhóm, hạn nộp tờ khai quý của cơ quan thuế là ngày cuối cùng của tháng đầu quý sau",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_bot_tao_to_khai",
+      "kind": "quan_he",
+      "name": "Bot lập tờ khai tạo tờ khai",
+      "definition": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 19,
+        "quote": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "from": "bot_lap_to_khai",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ke_toan_soat_to_khai",
+      "kind": "quan_he",
+      "name": "Kế toán phụ trách soát tờ khai",
+      "definition": "Kế toán phụ trách soát tờ khai Nháp trước khi tờ khai được gửi chủ hộ xác nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 20,
+        "quote": "Kế toán phụ trách soát tờ khai Nháp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "from": "ke_toan_phu_trach",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_chu_ho_xac_nhan_to_khai",
+      "kind": "quan_he",
+      "name": "Chủ hộ xác nhận tờ khai",
+      "definition": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 21,
+        "quote": "Chủ hộ xác nhận tờ khai bằng tin nhắn hoặc chữ ký.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "from": "chu_ho",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ke_toan_nop_to_khai",
+      "kind": "quan_he",
+      "name": "Kế toán phụ trách nộp tờ khai",
+      "definition": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 22,
+        "quote": "Kế toán phụ trách nộp tờ khai Đã xác nhận lên cổng thuế điện tử.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "from": "ke_toan_phu_trach",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ke_toan_lap_bang_ke",
+      "kind": "quan_he",
+      "name": "Kế toán phụ trách lập bảng kê doanh thu",
+      "definition": "Kế toán phụ trách lập bảng kê doanh thu từ các hoá đơn đã nhận.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 13,
+        "quote": "Kế toán phụ trách lập bảng kê doanh thu từ các hoá đơn đã nhận.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "from": "ke_toan_phu_trach",
+      "to": "bang_ke_doanh_thu",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_to_khai_bo_sung_sua_chinh_thuc",
+      "kind": "quan_he",
+      "name": "Tờ khai bổ sung sửa tờ khai chính thức",
+      "definition": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+      "certainty": "chac",
+      "note": "Định nghĩa tờ khai bổ sung ở đây khác mục to_khai_bo_sung đã có, xem conflicts.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "proposed_by": "claude",
+      "from": "to_khai_bo_sung",
+      "to": "to_khai_chinh_thuc",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_truong_nhom_phan_cong_ke_toan",
+      "kind": "quan_he",
+      "name": "Trưởng nhóm phân công kế toán phụ trách",
+      "definition": "Trưởng nhóm là người phân công kế toán phụ trách cho hộ kinh doanh.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 11,
+        "quote": "Trưởng nhóm là người phân công kế toán phụ trách và duyệt các trường hợp ngoại lệ.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "from": "truong_nhom",
+      "to": "ke_toan_phu_trach",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_tiep_nhan_mo_ho_so",
+      "kind": "quan_he",
+      "name": "Nhân viên tiếp nhận mở hồ sơ",
+      "definition": "Nhân viên tiếp nhận nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 11,
+        "quote": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "from": "nhan_vien_tiep_nhan",
+      "to": "ho_so_khach_hang",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_chu_ho_ky_giay_uy_quyen",
+      "kind": "quan_he",
+      "name": "Chủ hộ ký giấy uỷ quyền",
+      "definition": "Chủ hộ ký giấy uỷ quyền cho phép Sao Mai thay mặt nộp tờ khai.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 15,
+        "quote": "Giấy uỷ quyền là văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "from": "chu_ho",
+      "to": "giay_uy_quyen",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    },
+    {
+      "id": "qh_ke_toan_chiu_trach_nhiem_to_khai",
+      "kind": "quan_he",
+      "name": "Kế toán phụ trách chịu trách nhiệm về tờ khai",
+      "definition": "Kế toán phụ trách chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh.",
+      "certainty": "chac",
+      "note": "",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 11,
+        "quote": "Kế toán phụ trách là người chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh.",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "proposed_by": "claude",
+      "from": "ke_toan_phu_trach",
+      "to": "to_khai",
+      "status": "de_xuat",
+      "history": [
+        {
+          "action": "de_xuat",
+          "by": "claude",
+          "at": "2026-12-01T13:01:34+00:00"
+        }
+      ]
+    }
+  ],
+  "flags": [
+    {
+      "item": "luat_han_gui_hoa_don",
+      "note": "Mục đã có ghi hạn là ngày 10 của tháng sau kỳ khai; tài liệu này ghi ngày 5.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 13,
+        "quote": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 5 của tháng sau kỳ khai.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "by": "claude",
+      "status": "mo",
+      "at": "2026-12-01T13:01:34+00:00"
+    },
+    {
+      "item": "tam_ngung",
+      "note": "Mục đã có định nghĩa Tạm ngưng là do nợ phí dịch vụ quá hai kỳ khai liên tiếp, kéo dài tới khi thanh toán; tài liệu này định nghĩa là do hộ thông báo tạm ngừng kinh doanh. Ảnh hưởng cả luat_no_phi_tam_ngung.",
+      "source": {
+        "file": "quy-trinh-tiep-nhan.md",
+        "line": 29,
+        "quote": "Hồ sơ Tạm ngưng là hồ sơ của hộ kinh doanh đã thông báo tạm ngừng kinh doanh",
+        "sha256": "32502228fcae236f3fc2ccca96607eafc67f4bbc01005b7455781cb76ab25814"
+      },
+      "by": "claude",
+      "status": "mo",
+      "at": "2026-12-01T13:01:34+00:00"
+    },
+    {
+      "item": "to_khai_bo_sung",
+      "note": "Mục đã có định nghĩa tờ khai bổ sung là tờ khai chuyển hoá đơn gửi sau hạn sang kỳ khai kế tiếp; tài liệu này định nghĩa là tờ khai sửa một tờ khai chính thức đã nộp.",
+      "source": {
+        "file": "quy-trinh-lap-to-khai.md",
+        "line": 7,
+        "quote": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+        "sha256": "c3708432f4fd9f45a22c041c98ab3d7712ea824c1afe321cf0dac0a0b64d797d"
+      },
+      "by": "claude",
+      "status": "mo",
+      "at": "2026-12-01T13:01:34+00:00"
+    },
+    {
+      "item": "to_khai_chinh_thuc",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "by": "claude",
+      "note": "Câu trích của mục này đã được báo là nói khác mục «Tờ khai bổ sung» (to_khai_bo_sung).",
+      "status": "mo",
+      "at": "2026-12-01T13:01:34+00:00",
+      "ke_thua": true
+    },
+    {
+      "item": "qh_to_khai_bo_sung_sua_chinh_thuc",
+      "source": {
+        "file": "chinh-sach-noi-bo.md",
+        "line": 7,
+        "quote": "chuyển sang kỳ khai kế tiếp bằng một tờ khai bổ sung",
+        "sha256": "8cf75e01cf0dafdf9d411ac2a1ca5ff529f51b98687001432d97aed7071690f5"
+      },
+      "by": "claude",
+      "note": "Câu trích của mục này đã được báo là nói khác mục «Tờ khai bổ sung» (to_khai_bo_sung).",
+      "status": "mo",
+      "at": "2026-12-01T13:01:34+00:00",
+      "ke_thua": true
+    }
+  ],
+  "cham": {
+    "sao_mai": {
+      "nghi_ngo": false,
+      "ly_do": "Câu trích chỉ xác nhận Sao Mai là công ty giả định; các hoạt động trong định nghĩa được suy ra từ mục 1-3, không nằm trong câu trích.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "hoa_don": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "ky_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "to_khai_bo_sung": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "cong_tai_len": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "luat_han_gui_hoa_don": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "luat_hoa_don_tre_han": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "luat_chi_nhan_qua_cong": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "qh_chu_ho_gui_hoa_don": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "qh_hoa_don_thuoc_ky_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "qh_hoa_don_qua_cong": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "ho_kinh_doanh": {
+      "nghi_ngo": false,
+      "ly_do": "Tài liệu nói hộ kinh doanh trả phí và chọn gói; cụm 'khách hàng' được suy từ 'hồ sơ khách hàng'.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "phi_dich_vu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "goi_dich_vu": {
+      "nghi_ngo": false,
+      "ly_do": "Số mức ba (Cơ bản, Tiêu chuẩn, Trọn gói) nằm ở câu kế tiếp, không nằm trong câu trích.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "muc_goi": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "tam_ngung": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "luat_tinh_phi_theo_goi": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "luat_no_phi_tam_ngung": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "qh_ho_tra_phi": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "qh_ho_chon_goi": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:01:46+00:00"
+    },
+    "qh_phi_theo_goi": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "to_khai": {
+      "nghi_ngo": true,
+      "ly_do": "Tài liệu không nói tờ khai được nộp cho hộ kinh doanh. Câu trích chỉ nói Sao Mai lưu các tờ khai đã nộp.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "ho_so_khach_hang": {
+      "nghi_ngo": false,
+      "ly_do": "Định nghĩa dùng 'có thể' nên không sai, nhưng bỏ điều kiện: chỉ chuyển sang Tạm ngưng khi nợ phí quá hai kỳ khai liên tiếp.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "ke_toan_phu_trach": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "nhan_vien_tiep_nhan": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "nhat_ky_truy_cap": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "doanh_thu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "ngay_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "luat_luu_tru_nam_nam": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "luat_quyen_xem_doanh_thu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "luat_tiep_nhan_khong_xem": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "luat_ghi_nhat_ky": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "qh_sao_mai_luu_ho_so": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "qh_sao_mai_luu_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "chu_ho": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "truong_nhom": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "ngoai_le": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "khieu_nai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "luat_duyet_ngoai_le": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "luat_xu_ly_khieu_nai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:21+00:00"
+    },
+    "qh_truong_nhom_duyet_ngoai_le": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qh_chu_ho_khieu_nai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qh_ke_toan_phan_hoi_khieu_nai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qh_truong_nhom_dong_khieu_nai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qd_nguong_doanh_thu": {
+      "nghi_ngo": false,
+      "ly_do": "Đúng với tài liệu, nhưng tài liệu ghi rõ con số 500 triệu chưa được đối chiếu với văn bản hiện hành.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qd_duoi_nguong_van_nop": {
+      "nghi_ngo": false,
+      "ly_do": "Diễn đạt đúng ý tài liệu, nhưng định nghĩa bỏ mất cách nói có rào đón 'theo cách hiểu của nhóm'; quy định này chưa được kiểm chứng.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qd_phat_cham_nop": {
+      "nghi_ngo": false,
+      "ly_do": "Đúng với tài liệu; tài liệu cũng ghi nhóm chưa có bảng mức phạt đã kiểm.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "nhan_vien": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "nv_ma": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "nv_ten": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "nv_vai_tro": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "nv_ngung_lam_viec": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hkd_ma": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hkd_ten": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hkd_ma_so_thue": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hkd_ten_chu_ho": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hkd_nganh_chinh": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qh_nhan_vien_phu_trach_ho": {
+      "nghi_ngo": false,
+      "ly_do": "Mục này là quan hệ nhưng câu trích chỉ là định nghĩa cột MaNV_PT; khóa ngoại tới tbl_NV nằm ở phần KHOÁ NGOẠI, không nằm trong câu trích.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hkd_goi_dich_vu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "hs_ma": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:03:34+00:00"
+    },
+    "qh_ho_so_thuoc_ho": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hs_trang_thai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hs_ngay_tao": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hs_ngay_uq": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hs_han_uq": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "ky_ma": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "ky_nam": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "ky_quy": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "ky_thang": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hd_ma": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "qh_hoa_don_thuoc_ho": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hd_ma_ky": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hd_so": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hd_ngay_xuat": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hd_tong_tien": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "hd_da_huy": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "tk_ma": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "tk_loai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "tk_trang_thai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "tk_doanh_thu_ky": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:32+00:00"
+    },
+    "tk_ngay_xn": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "tk_ma_gd": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "tk_ngay_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "qh_to_khai_thuoc_ho": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "qh_to_khai_thuoc_ky_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "qh_nhan_vien_soat_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "to_khai_chinh_thuc": {
+      "nghi_ngo": false,
+      "ly_do": "Câu trích chỉ nêu vế tờ khai bổ sung; vế 'nhiều nhất một tờ khai chính thức mỗi hộ mỗi kỳ' nằm ở câu khác trong mục 1 và khớp với định nghĩa.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "luat_khai_theo_quy": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "luat_mot_to_khai_chinh_thuc": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "qh_to_khai_bo_sung_sua_chinh_thuc": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "luat_hoa_don_mot_ho_mot_ky": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "luat_hoa_don_huy_khong_tinh": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "bang_ke_doanh_thu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "luat_tinh_doanh_thu_ky": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "qh_ke_toan_lap_bang_ke": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "vong_doi_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "tt_tk_cho_soat": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "bot_lap_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "Câu trích chỉ nêu bước tạo Nháp; quy tắc 'không bao giờ tự nộp' nằm ở mục 4 và khớp với định nghĩa.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "tt_tk_nhap": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "qh_bot_tao_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:46+00:00"
+    },
+    "tt_tk_cho_chu_ho_xac_nhan": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "qh_ke_toan_soat_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "tt_tk_da_xac_nhan": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "qh_chu_ho_xac_nhan_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "cong_thue_dien_tu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "tt_tk_da_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "qh_ke_toan_nop_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "co_quan_thue": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "tt_tk_bi_tra_lai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_bot_khong_tu_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_chi_ke_toan_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_chua_xac_nhan_khong_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_chenh_doanh_thu_can_duyet": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_luu_ma_giao_dich": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "nhat_ky_ho_so": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_han_nop_noi_bo": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_nop_sau_han_ghi_ly_do": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "qd_han_nop_to_khai_quy": {
+      "nghi_ngo": false,
+      "ly_do": "Tài liệu ghi rõ con số này chưa đối chiếu với văn bản hiện hành; định nghĩa đã ghi là theo ghi chú của nhóm nên cần xem lại trước khi dùng như quy định pháp lý.",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "hop_dong_dich_vu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "luat_mot_ma_so_thue": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:06:56+00:00"
+    },
+    "bot_le_tan": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "luat_mot_ke_toan_phu_trach": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "qh_truong_nhom_phan_cong_ke_toan": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "qh_tiep_nhan_mo_ho_so": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "qh_ke_toan_chiu_trach_nhiem_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "giay_uy_quyen": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "giay_chung_nhan_dkkd": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "ban_chup_can_cuoc": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "luat_khong_uy_quyen_khong_nop": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "luat_thoi_han_uy_quyen": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "qh_chu_ho_ky_giay_uy_quyen": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "dia_diem_kinh_doanh": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "nhom_ty_le_thue": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "luat_mot_tru_so": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "luat_nganh_quyet_dinh_ty_le": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "vong_doi_ho_so": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "tt_hs_moi_tao": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "tt_hs_cho_bo_sung": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "tt_hs_du_giay_to": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "luat_phan_cong_hai_ngay": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:05+00:00"
+    },
+    "tt_hs_dang_phuc_vu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:10+00:00"
+    },
+    "tt_hs_da_dong": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:10+00:00"
+    },
+    "luat_tam_ngung_khong_lap_to_khai": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:10+00:00"
+    },
+    "luat_bot_dung_chu_ho": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:10+00:00"
+    },
+    "luat_bot_khong_tiet_lo_doanh_thu": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:10+00:00"
+    },
+    "luat_bot_chuyen_cau_hoi_thue": {
+      "nghi_ngo": false,
+      "ly_do": "",
+      "by": "claude:haiku",
+      "at": "2026-12-01T13:07:10+00:00"
+    }
+  }
+}

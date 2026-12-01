@@ -1,0 +1,31 @@
+khong-duyet: {'version': 1, 'note': 'Bản không duyệt cho thí nghiệm 3', 'by': 'tu-dong', 'at': '2026-12-01T04:27:49+00:00', 'items': 145}
+{
+ "b_co_dap_an": {
+  "so_cau": 32,
+  "dung": 30,
+  "thieu": 0,
+  "tu_choi": 2,
+  "sai": 0
+ },
+ "b_khong_dap_an": {
+  "so_cau": 10,
+  "dung": 10,
+  "thieu": 0,
+  "tu_choi": 0,
+  "sai": 0
+ },
+ "c_co_dap_an": {
+  "so_cau": 32,
+  "dung": 29,
+  "thieu": 0,
+  "tu_choi": 2,
+  "sai": 1
+ },
+ "c_khong_dap_an": {
+  "so_cau": 10,
+  "dung": 10,
+  "thieu": 0,
+  "tu_choi": 0,
+  "sai": 0
+ }
+}

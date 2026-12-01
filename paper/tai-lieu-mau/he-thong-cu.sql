@@ -1,0 +1,60 @@
+-- Cấu trúc database của phần mềm quản lý cũ (VB6 + SQL Server). Tệp mẫu, không có dòng dữ liệu.
+CREATE TABLE tbl_NV (
+    MaNV INT NOT NULL PRIMARY KEY,
+    TenNV NVARCHAR(100) NOT NULL,
+    VaiTro NVARCHAR(20) NOT NULL,
+    NgungLV BIT NULL
+);
+CREATE TABLE tbl_HKD (
+    MaHKD INT NOT NULL PRIMARY KEY,
+    TenHKD NVARCHAR(200) NOT NULL,
+    MST VARCHAR(14) NOT NULL,
+    TenChuHo NVARCHAR(100) NOT NULL,
+    NganhChinh NVARCHAR(100) NULL,
+    MaNV_PT INT NULL,
+    GoiDV NVARCHAR(20) NULL,
+    FOREIGN KEY (MaNV_PT) REFERENCES tbl_NV (MaNV)
+);
+CREATE TABLE tbl_HS (
+    MaHS INT NOT NULL PRIMARY KEY,
+    MaHKD INT NOT NULL,
+    TrangThai NVARCHAR(30) NOT NULL,
+    NgayTao DATETIME NOT NULL,
+    NgayUQ DATETIME NULL,
+    HanUQ DATETIME NULL,
+    FOREIGN KEY (MaHKD) REFERENCES tbl_HKD (MaHKD)
+);
+CREATE TABLE tbl_KyKhai (
+    MaKy INT NOT NULL PRIMARY KEY,
+    Nam INT NOT NULL,
+    Quy INT NULL,
+    Thang INT NULL
+);
+CREATE TABLE tbl_HD (
+    MaHD INT NOT NULL PRIMARY KEY,
+    MaHKD INT NOT NULL,
+    MaKy INT NOT NULL,
+    SoHD VARCHAR(20) NOT NULL,
+    NgayXuat DATETIME NOT NULL,
+    TongTien DECIMAL(18,0) NOT NULL,
+    DaHuy BIT NOT NULL,
+    FOREIGN KEY (MaHKD) REFERENCES tbl_HKD (MaHKD),
+    FOREIGN KEY (MaKy) REFERENCES tbl_KyKhai (MaKy)
+);
+CREATE TABLE tbl_TK (
+    MaTK INT NOT NULL PRIMARY KEY,
+    MaHKD INT NOT NULL,
+    MaKy INT NOT NULL,
+    LoaiTK NVARCHAR(20) NOT NULL,
+    TrangThai NVARCHAR(30) NOT NULL,
+    DoanhThuKy DECIMAL(18,0) NULL,
+    MaNV_Soat INT NULL,
+    NgayXN DATETIME NULL,
+    MaGD VARCHAR(40) NULL,
+    NgayNop DATETIME NULL,
+    FOREIGN KEY (MaHKD) REFERENCES tbl_HKD (MaHKD),
+    FOREIGN KEY (MaKy) REFERENCES tbl_KyKhai (MaKy),
+    FOREIGN KEY (MaNV_Soat) REFERENCES tbl_NV (MaNV)
+);
+EXEC sp_addextendedproperty 'MS_Description', N'Hộ kinh doanh', 'SCHEMA', 'dbo', 'TABLE', 'tbl_HKD';
+EXEC sp_addextendedproperty 'MS_Description', N'Tờ khai', 'SCHEMA', 'dbo', 'TABLE', 'tbl_TK';

@@ -1,0 +1,51 @@
+BẢNG tbl_NV (bảng, 4 cột)
+CỘT tbl_NV.MaNV: INT, khoá chính
+CỘT tbl_NV.TenNV: NVARCHAR(100), không rỗng
+CỘT tbl_NV.VaiTro: NVARCHAR(20), không rỗng
+CỘT tbl_NV.NgungLV: BIT
+BẢNG tbl_HKD (bảng, 7 cột) — Hộ kinh doanh
+CỘT tbl_HKD.MaHKD: INT, khoá chính
+CỘT tbl_HKD.TenHKD: NVARCHAR(200), không rỗng
+CỘT tbl_HKD.MST: VARCHAR(14), không rỗng
+CỘT tbl_HKD.TenChuHo: NVARCHAR(100), không rỗng
+CỘT tbl_HKD.NganhChinh: NVARCHAR(100)
+CỘT tbl_HKD.MaNV_PT: INT
+CỘT tbl_HKD.GoiDV: NVARCHAR(20)
+BẢNG tbl_HS (bảng, 6 cột)
+CỘT tbl_HS.MaHS: INT, khoá chính
+CỘT tbl_HS.MaHKD: INT, không rỗng
+CỘT tbl_HS.TrangThai: NVARCHAR(30), không rỗng
+CỘT tbl_HS.NgayTao: DATETIME, không rỗng
+CỘT tbl_HS.NgayUQ: DATETIME
+CỘT tbl_HS.HanUQ: DATETIME
+BẢNG tbl_KyKhai (bảng, 4 cột)
+CỘT tbl_KyKhai.MaKy: INT, khoá chính
+CỘT tbl_KyKhai.Nam: INT, không rỗng
+CỘT tbl_KyKhai.Quy: INT
+CỘT tbl_KyKhai.Thang: INT
+BẢNG tbl_HD (bảng, 7 cột)
+CỘT tbl_HD.MaHD: INT, khoá chính
+CỘT tbl_HD.MaHKD: INT, không rỗng
+CỘT tbl_HD.MaKy: INT, không rỗng
+CỘT tbl_HD.SoHD: VARCHAR(20), không rỗng
+CỘT tbl_HD.NgayXuat: DATETIME, không rỗng
+CỘT tbl_HD.TongTien: DECIMAL(18,0), không rỗng
+CỘT tbl_HD.DaHuy: BIT, không rỗng
+BẢNG tbl_TK (bảng, 10 cột) — Tờ khai
+CỘT tbl_TK.MaTK: INT, khoá chính
+CỘT tbl_TK.MaHKD: INT, không rỗng
+CỘT tbl_TK.MaKy: INT, không rỗng
+CỘT tbl_TK.LoaiTK: NVARCHAR(20), không rỗng
+CỘT tbl_TK.TrangThai: NVARCHAR(30), không rỗng
+CỘT tbl_TK.DoanhThuKy: DECIMAL(18,0)
+CỘT tbl_TK.MaNV_Soat: INT
+CỘT tbl_TK.NgayXN: DATETIME
+CỘT tbl_TK.MaGD: VARCHAR(40)
+CỘT tbl_TK.NgayNop: DATETIME
+KHOÁ NGOẠI tbl_HKD.MaNV_PT -> tbl_NV.MaNV
+KHOÁ NGOẠI tbl_HS.MaHKD -> tbl_HKD.MaHKD
+KHOÁ NGOẠI tbl_HD.MaHKD -> tbl_HKD.MaHKD
+KHOÁ NGOẠI tbl_HD.MaKy -> tbl_KyKhai.MaKy
+KHOÁ NGOẠI tbl_TK.MaHKD -> tbl_HKD.MaHKD
+KHOÁ NGOẠI tbl_TK.MaKy -> tbl_KyKhai.MaKy
+KHOÁ NGOẠI tbl_TK.MaNV_Soat -> tbl_NV.MaNV

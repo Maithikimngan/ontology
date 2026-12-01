@@ -1,0 +1,794 @@
+[
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0692004,
+    "giay": 4.0,
+    "ky_tu_prompt": 1745
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0769604,
+    "giay": 4.7,
+    "ky_tu_prompt": 2306
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0708084,
+    "giay": 4.7,
+    "ky_tu_prompt": 1725
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0749844,
+    "giay": 4.9,
+    "ky_tu_prompt": 2008
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0736084,
+    "giay": 4.2,
+    "ky_tu_prompt": 1780
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0729764,
+    "giay": 3.6,
+    "ky_tu_prompt": 2030
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0702564,
+    "giay": 4.0,
+    "ky_tu_prompt": 1587
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0780164,
+    "giay": 4.7,
+    "ky_tu_prompt": 2124
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0739924,
+    "giay": 3.7,
+    "ky_tu_prompt": 2134
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0675684,
+    "giay": 3.6,
+    "ky_tu_prompt": 1370
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0712324,
+    "giay": 4.1,
+    "ky_tu_prompt": 1929
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0757124,
+    "giay": 5.5,
+    "ky_tu_prompt": 1824
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.07218440000000001,
+    "giay": 3.4,
+    "ky_tu_prompt": 1952
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.06782439999999999,
+    "giay": 3.9,
+    "ky_tu_prompt": 1527
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0692404,
+    "giay": 3.2,
+    "ky_tu_prompt": 1709
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0669044,
+    "giay": 3.7,
+    "ky_tu_prompt": 1275
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0711284,
+    "giay": 3.3,
+    "ky_tu_prompt": 1780
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.07762440000000001,
+    "giay": 4.3,
+    "ky_tu_prompt": 2086
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0859524,
+    "giay": 6.7,
+    "ky_tu_prompt": 1807
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0768804,
+    "giay": 3.8,
+    "ky_tu_prompt": 2275
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0778804,
+    "giay": 5.0,
+    "ky_tu_prompt": 1940
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0692804,
+    "giay": 3.5,
+    "ky_tu_prompt": 1694
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0729284,
+    "giay": 3.6,
+    "ky_tu_prompt": 2019
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0724644,
+    "giay": 3.6,
+    "ky_tu_prompt": 1818
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0785444,
+    "giay": 5.5,
+    "ky_tu_prompt": 1846
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0669764,
+    "giay": 5.1,
+    "ky_tu_prompt": 1427
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0722724,
+    "giay": 3.5,
+    "ky_tu_prompt": 1940
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0704964,
+    "giay": 3.6,
+    "ky_tu_prompt": 1606
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.08444839999999999,
+    "giay": 7.6,
+    "ky_tu_prompt": 1510
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0705844,
+    "giay": 3.2,
+    "ky_tu_prompt": 1810
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0731204,
+    "giay": 4.0,
+    "ky_tu_prompt": 1921
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0734724,
+    "giay": 3.4,
+    "ky_tu_prompt": 2235
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0641924,
+    "giay": 3.6,
+    "ky_tu_prompt": 1290
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0684324,
+    "giay": 3.0,
+    "ky_tu_prompt": 1674
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0687844,
+    "giay": 3.3,
+    "ky_tu_prompt": 1720
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0695844,
+    "giay": 3.3,
+    "ky_tu_prompt": 1827
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0894004,
+    "giay": 7.9,
+    "ky_tu_prompt": 1863
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0729524,
+    "giay": 3.5,
+    "ky_tu_prompt": 1968
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0684804,
+    "giay": 3.1,
+    "ky_tu_prompt": 1665
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0692164,
+    "giay": 3.1,
+    "ky_tu_prompt": 1784
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.07304039999999999,
+    "giay": 3.1,
+    "ky_tu_prompt": 2161
+  },
+  {
+    "nhan": "agent_b",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.0726564,
+    "giay": 3.6,
+    "ky_tu_prompt": 2138
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.18824839999999998,
+    "giay": 12.0,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1840602,
+    "giay": 12.0,
+    "so_luot": 5
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2504194,
+    "giay": 13.5,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.351998,
+    "giay": 19.5,
+    "so_luot": 13
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.137424,
+    "giay": 9.7,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2107854,
+    "giay": 11.2,
+    "so_luot": 9
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.150304,
+    "giay": 10.6,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1538666,
+    "giay": 9.1,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.114037,
+    "giay": 8.4,
+    "so_luot": 5
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.25348420000000005,
+    "giay": 14.0,
+    "so_luot": 13
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.16457739999999998,
+    "giay": 9.6,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1284942,
+    "giay": 8.1,
+    "so_luot": 5
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.13096380000000002,
+    "giay": 9.3,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2180226,
+    "giay": 12.7,
+    "so_luot": 9
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1588948,
+    "giay": 10.8,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.2076144,
+    "giay": 14.1,
+    "so_luot": 10
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.133492,
+    "giay": 9.2,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.16778579999999998,
+    "giay": 9.4,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.255454,
+    "giay": 14.0,
+    "so_luot": 13
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.148288,
+    "giay": 7.8,
+    "so_luot": 5
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.16456400000000002,
+    "giay": 9.6,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1507002,
+    "giay": 9.5,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.132051,
+    "giay": 9.7,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.16161419999999999,
+    "giay": 8.7,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1309768,
+    "giay": 8.4,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1603364,
+    "giay": 9.6,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.17566440000000003,
+    "giay": 11.2,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1748954,
+    "giay": 9.8,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1583806,
+    "giay": 8.9,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1691852,
+    "giay": 9.7,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1260748,
+    "giay": 8.0,
+    "so_luot": 5
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1837746,
+    "giay": 11.0,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1548142,
+    "giay": 11.4,
+    "so_luot": 10
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1308386,
+    "giay": 12.2,
+    "so_luot": 5
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1326898,
+    "giay": 8.8,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.15478340000000002,
+    "giay": 8.2,
+    "so_luot": 7
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.12415899999999999,
+    "giay": 8.4,
+    "so_luot": 6
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.17841859999999998,
+    "giay": 11.0,
+    "so_luot": 12
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1551768,
+    "giay": 8.5,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.13087580000000001,
+    "giay": 8.7,
+    "so_luot": 8
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1504328,
+    "giay": 9.6,
+    "so_luot": 9
+  },
+  {
+    "nhan": "agent_c",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1943874,
+    "giay": 9.4,
+    "so_luot": 8
+  },
+  {
+    "nhan": "cham_tn3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1377204,
+    "giay": 7.1,
+    "ky_tu_prompt": 6328
+  },
+  {
+    "nhan": "cham_tn3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1307284,
+    "giay": 6.7,
+    "ky_tu_prompt": 5804
+  },
+  {
+    "nhan": "cham_tn3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.19036039999999999,
+    "giay": 12.6,
+    "ky_tu_prompt": 9692
+  },
+  {
+    "nhan": "cham_tn3",
+    "model": [
+      "claude-fable-5-2"
+    ],
+    "chi_phi_usd": 0.1534564,
+    "giay": 7.6,
+    "ky_tu_prompt": 7783
+  }
+]
