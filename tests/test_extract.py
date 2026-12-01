@@ -356,6 +356,9 @@ def test_muc_moi_trich_dung_cho_noi_khac_thi_ke_thua_co(bo_han):
     assert ke_thua[0]["source"]["file"] == "a.md" and "han_gui" in ke_thua[0]["note"]
     assert store.duyet_tat_ca(bo_han, ["han_gui_10"], by="po") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
     assert extract.propose(bo_han, ["b.md"], runner=fake_co([], []))["flags"] == 0   # chạy lại không thêm
+    # Mục thứ ba trích câu của tệp a.md (nguồn của cờ kế thừa): cờ kế thừa không kéo tiếp thành chuỗi.
+    ba = {"id": "han_gui_cu", "kind": "luat", "name": "Hạn cũ", "file": "a.md", "quote": "gửi hoá đơn chậm nhất vào ngày 5"}
+    assert extract.propose(bo_han, ["a.md"], runner=fake_co([], [ba]))["flags"] == 0
 
 
 def test_cham_khong_ghi_cho_muc_bi_sua_trong_luc_cho_model(bo_han):

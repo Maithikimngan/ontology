@@ -289,10 +289,11 @@ def _co_ke_thua(doc: dict, moi: list[dict]) -> list[dict]:
     for it in moi:
         for f in doc.get("flags", []):
             goc = theo_ma.get(f["item"])
-            if (goc is None or f["item"] == it["id"] or f["source"]["file"] != it["source"]["file"]
+            # Cờ kế thừa không sinh tiếp cờ kế thừa: nếu không, một câu được nhiều mục trích sẽ kéo cờ đi thành chuỗi.
+            if (f.get("ke_thua") or goc is None or f["item"] == it["id"] or f["source"]["file"] != it["source"]["file"]
                     or not sources.trung_trich(f["source"]["quote"], it["source"]["quote"])):
                 continue
-            out.append({"item": it["id"], "source": dict(goc["source"]), "by": f.get("by", "may"),
+            out.append({"item": it["id"], "source": dict(goc["source"]), "by": f.get("by", "may"), "ke_thua": True,
                         "note": f"Câu trích của mục này đã được báo là nói khác mục «{goc['name']}» ({goc['id']})."})
     return out
 
