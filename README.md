@@ -50,10 +50,10 @@ scripts/service.sh install   # chạy nền, tự bật khi đăng nhập; mở 
 - Đề xuất mới không bao giờ ghi đè mục người đã duyệt, sửa hay bỏ.
 - **Chỗ nói khác mục đã có:** khi bộ đã có mục (từ khối thứ hai của lượt đầu trở đi), model thấy định nghĩa (120 ký
   tự đầu) của các mục đã có. Khi khối đang đọc nói khác một mục đã có, model không đề xuất lại mà báo một cờ kèm câu
-  trích; cờ có câu trích không tìm thấy, hoặc trỏ đúng vào dòng mà mục đang trích, bị loại. Cờ không đổi mục; nó hiện
+  trích; cờ có câu trích không tìm thấy, hoặc trích lại chính câu mà mục đang trích, bị loại. Cờ không đổi mục; nó hiện
   trên thẻ của mục, và mục chỉ được đồng ý hay sửa khi người duyệt ghi căn cứ (bỏ mục không đóng cờ, và mục đang bị bỏ vẫn nhận cờ). Chạy
-  lại không thêm cờ trùng câu trích với cờ đã có (cùng tệp, câu này nằm trong câu kia). Mục mới mà câu trích chính là
-  một chỗ đã bị báo nói khác thì nhận luôn một cờ trỏ về mục kia. Mục đã duyệt mà có cờ tới sau vẫn giữ trạng thái đã duyệt; màn hình chốt báo
+  lại không thêm cờ trùng câu trích với cờ đã có (cùng tệp, câu này nằm trong câu kia). Mục nào mà câu trích chính là
+  một chỗ đã bị báo nói khác (dù mục có trước hay có sau cờ) thì nhận một cờ trỏ về mục kia; cờ như vậy không sinh tiếp. Mục đã duyệt mà có cờ tới sau vẫn giữ trạng thái đã duyệt; màn hình chốt báo
   số mục như vậy, bản chốt mang theo chỗ nói khác để agent thấy cảnh báo khi xem mục, và "Xem khác nhau" tính cảnh báo
   mới hay cảnh báo đã hết là một thay đổi chưa chốt. Hai chỗ nói khác nhau nằm
   trong cùng một khối thì không thành cờ; model gắn mức "các nguồn nói khác nhau" cho mục.

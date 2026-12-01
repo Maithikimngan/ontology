@@ -280,13 +280,16 @@ def verify_mau_thuan(domain: str, raw: list[dict], names: list[str],
     return kept, rejected
 
 
-def _co_ke_thua(doc: dict, moi: list[dict]) -> list[dict]:
-    """Mục mới mà câu trích chính là một chỗ đã bị báo nói khác mục X: mục mới cũng trái với X, nên nhận một cờ trỏ về
-    câu trích của X. Không có bước này, model đề xuất chỗ nói khác thành một mục riêng ở mức "chắc" và mục đó được
-    duyệt mà không ai phải ghi căn cứ."""
+def _co_ke_thua(doc: dict) -> list[dict]:
+    """Mục mà câu trích chính là một chỗ đã bị báo nói khác mục X: mục đó cũng trái với X, nên nhận một cờ trỏ về câu
+    trích của X. Không có bước này, model đưa chỗ nói khác vào thành một mục riêng ở mức "chắc" và mục đó được duyệt mà
+    không ai phải ghi căn cứ. Xét mọi mục của bộ, nên mục có trước cờ hay có sau cờ đều được gắn; `add_flags` bỏ qua cờ
+    đã có, kể cả cờ đã xử lý."""
     theo_ma = {i["id"]: i for i in doc["items"]}
     out = []
-    for it in moi:
+    for it in doc["items"]:
+        if it.get("status") == "da_bo":
+            continue
         for f in doc.get("flags", []):
             goc = theo_ma.get(f["item"])
             # Cờ kế thừa không sinh tiếp cờ kế thừa: nếu không, một câu được nhiều mục trích sẽ kéo cờ đi thành chuỗi.
@@ -341,9 +344,11 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
             co, rej_co = verify_mau_thuan(domain, parse_mau_thuan(text), names, nguon)
             total_flags += store.add_flags(domain, co)["added"]
             rejected += rej_co
-        total_flags += store.add_flags(domain, _co_ke_thua(store.load(domain), kept))["added"]
-        known.update({i["id"]: (i["name"], i["definition"]) for i in kept})
-        nguon.update({i["id"]: i["source"] for i in kept})
+        total_flags += store.add_flags(domain, _co_ke_thua(store.load(domain)))["added"]
+        # Chỉ mục thật sự mới: mục model đề xuất lại dưới mã đã có đã bị bỏ qua, nguồn và chữ của mục cũ giữ nguyên.
+        moi = [i for i in kept if i["id"] not in nguon]
+        known.update({i["id"]: (i["name"], i["definition"]) for i in moi})
+        nguon.update({i["id"]: i["source"] for i in moi})
     return {"added": total_added, "skipped": total_skipped, "rejected": rejected, "parts": len(blocks),
             "flags": total_flags}
 

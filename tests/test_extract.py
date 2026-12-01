@@ -456,3 +456,25 @@ def test_ngu_canh_tai_lieu_dai_chi_lay_quanh_cau_trich():
     out = extract._ngu_canh(text, [200])
     assert "dòng 200 " in out and "dòng 170 " in out and "dòng 230 " in out
     assert "dòng 169 " not in out and "dòng 231 " not in out
+
+
+def test_muc_co_truoc_co_cung_ke_thua(bo_han):
+    """Chiều ngược: mục trích câu "ngày 10" đã có sẵn, sau đó model mới báo câu đó nói khác mục han_gui."""
+    moi = {"id": "han_gui_10", "kind": "luat", "name": "Hạn gửi ngày 10", "file": "b.md",
+           "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "certainty": "chac"}
+    assert extract.propose(bo_han, ["b.md"], runner=fake_co([], [moi]))["flags"] == 0
+    res = extract.propose(bo_han, ["b.md"], runner=fake_co(
+        [{"id": "han_gui", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10 của tháng sau."}]))
+    assert res["flags"] == 2
+    assert store.duyet_tat_ca(bo_han, ["han_gui_10"], by="po") == {"da_duyet": 0, "bo_qua_mau_thuan": 1}
+
+
+def test_muc_de_xuat_lai_duoi_ma_cu_khong_keo_co(bo_han):
+    """Model đề xuất lại mã đã có với một câu trích khác: mục cũ giữ nguyên, không nhận cờ theo câu trích nó không mang."""
+    lai = {"id": "han_gui", "kind": "luat", "name": "Hạn gửi", "file": "b.md",
+           "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "certainty": "chac"}
+    khac = {"id": "muc_khac", "kind": "luat", "name": "Mục khác", "file": "a.md", "quote": "# Quy trình"}
+    extract.propose(bo_han, ["a.md"], runner=fake_co([], [khac]))
+    extract.propose(bo_han, ["b.md"], runner=fake_co([{"id": "muc_khac", "file": "b.md",
+                                                       "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10 của tháng sau."}], [lai]))
+    assert [f["item"] for f in store.load(bo_han)["flags"]] == ["muc_khac"]
