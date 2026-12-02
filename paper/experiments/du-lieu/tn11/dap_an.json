@@ -6,7 +6,7 @@
     {"ma": "m01", "ma_muc": "luat_xu_ly_khieu_nai", "ma_cung_dung": ["qh_ke_toan_phan_hoi_khieu_nai"], "ngoai_nguong": false,
      "cau": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng ba ngày làm việc.",
      "ly_do": "Mục đã có: phản hồi trong vòng một ngày làm việc."},
-    {"ma": "m02", "ma_muc": "luat_luu_tru_nam_nam", "ma_cung_dung": ["qh_sao_mai_luu_ho_so", "qh_sao_mai_luu_to_khai"], "ngoai_nguong": false,
+    {"ma": "m02", "ma_muc": "luat_luu_tru_nam_nam", "ma_cung_dung": ["qh_sao_mai_luu_ho_so", "qh_sao_mai_luu_to_khai", "ho_so_khach_hang", "ngay_nop"], "ngoai_nguong": false,
      "cau": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ.",
      "ly_do": "Mục đã có: lưu ít nhất năm năm."},
     {"ma": "m03", "ma_muc": "luat_chi_nhan_qua_cong", "ma_cung_dung": ["cong_tai_len", "qh_hoa_don_qua_cong"], "ngoai_nguong": false,
