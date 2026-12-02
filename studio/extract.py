@@ -9,7 +9,7 @@ import json
 import re
 from typing import Callable
 
-from . import models, sources, store
+from . import models, query, sources, store
 
 CHUNK_CHARS = 60_000
 CHUNK_STRUCT_LINES = 40
@@ -43,6 +43,7 @@ liệu, "quote": câu NGUYÊN VĂN trong phần tài liệu dưới đây nói k
 thể cùng đúng; nói thêm chi tiết mà không trái nhau thì không báo. Không có thì bỏ khoá này.
 """
 DINH_NGHIA_DA_CO = 120  # số ký tự định nghĩa của mỗi mục đã có được đưa vào prompt
+MUC_DA_CO_TOI_DA = 200  # số mục đã có tối đa đưa vào prompt mỗi khối
 
 HUONG_DAN_CAU_TRUC = """
 Hướng dẫn riêng cho văn bản cấu trúc dữ liệu (dòng BẢNG, CỘT, KHOÁ NGOẠI):
@@ -306,8 +307,37 @@ def _ghim(domain: str, names: list[str]) -> None:
         sources.ghim(domain, n)
 
 
+def _tu(van_ban: str) -> set[str]:
+    return {t for t in query.chuan_hoa(van_ban).split() if len(t) >= 2}
+
+
+def chon_muc_da_co(van_ban: str, known: dict[str, tuple[str, str]], da_bo: dict[str, str],
+                   toi_da: int = MUC_DA_CO_TOI_DA) -> list[str]:
+    """Chọn tối đa `toi_da` mã mục đã có (kể cả mục đã bỏ) liên quan nhất tới `van_ban`.
+
+    Điểm = số từ (sau `query.chuan_hoa`, bỏ từ < 2 ký tự) của tên (×3) cộng số từ của định nghĩa có mặt trong
+    `van_ban`. Hoà điểm giữ thứ tự lưu; tổng mục ≤ `toi_da` thì trả hết theo thứ tự lưu.
+    """
+    if toi_da <= 0:
+        return []
+    tat_ca = [(k, ten, dn) for k, (ten, dn) in known.items()]
+    tat_ca += [(k, ten, "") for k, ten in da_bo.items() if k not in known]
+    if len(tat_ca) <= toi_da:
+        return [k for k, _, _ in tat_ca]
+    tu_vb = _tu(van_ban)
+
+    def _diem(muc: tuple[str, str, str]) -> int:
+        _, ten, dn = muc
+        return len(_tu(ten) & tu_vb) * 3 + len(_tu(dn) & tu_vb)
+
+    # `sort` của Python ổn định nên các mục hoà điểm giữ nguyên thứ tự lưu.
+    tat_ca.sort(key=lambda m: -_diem(m))
+    return [k for k, _, _ in tat_ca[:toi_da]]
+
+
 def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[str], str] | None = None,
-            max_items: int = 60, progress: Callable[[str], None] = lambda s: None) -> dict:
+            max_items: int = 60, progress: Callable[[str], None] = lambda s: None,
+            toi_da_da_co: int = MUC_DA_CO_TOI_DA) -> dict:
     """Đọc tài liệu, đề xuất, kiểm câu trích, thêm vào hàng chờ duyệt."""
     runner = runner or _mac_dinh()
     names = names or [s["name"] for s in sources.listing(domain)]
@@ -319,7 +349,7 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
     nguon = {i["id"]: i.get("source") or {} for i in doc["items"]}
     blocks = chunks(domain, names)
     _ghim(domain, names)  # giữ bản chữ của lượt này để câu trích còn kiểm lại được sau khi tài liệu đổi
-    total_added = total_skipped = total_flags = 0
+    total_added = total_skipped = total_flags = muc_da_co_dua_vao = 0
     rejected: list[dict] = []
     for n, (block, la_cau_truc) in enumerate(blocks, 1):
         progress(f"Đang đọc phần {n}/{len(blocks)}")
@@ -327,11 +357,17 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
         if known or da_bo:
             # Mục đã bỏ chỉ nêu mã và tên (để model không đề xuất lại); mục còn dùng nêu thêm định nghĩa để model
             # thấy được khi tài liệu nói khác.
-            ds = [f"{k} ({ten})" + (f": {dn[:DINH_NGHIA_DA_CO]}" if dn else "") for k, (ten, dn) in known.items()]
-            ds += [f"{k} ({ten})" for k, ten in da_bo.items()]
-            known_txt = ("Các mục ĐÃ CÓ (không đề xuất lại; dùng đúng id này khi làm quan hệ): "
-                         + "; ".join(ds[:200]) + "\n")
-            known_txt += HUONG_DAN_MAU_THUAN.format()
+            chon = chon_muc_da_co(block, known, da_bo, toi_da=toi_da_da_co)
+            muc_da_co_dua_vao = max(muc_da_co_dua_vao, len(chon))
+            if chon:
+                ds = [
+                    (f"{k} ({known[k][0]})" + (f": {known[k][1][:DINH_NGHIA_DA_CO]}" if known[k][1] else ""))
+                    if k in known else f"{k} ({da_bo[k]})"
+                    for k in chon
+                ]
+                known_txt = ("Các mục ĐÃ CÓ (không đề xuất lại; dùng đúng id này khi làm quan hệ): "
+                             + "; ".join(ds) + "\n")
+                known_txt += HUONG_DAN_MAU_THUAN.format()
         huong_dan = HUONG_DAN_CAU_TRUC if la_cau_truc else ""
         text = runner(PROMPT.format(max_items=max_items, huong_dan=huong_dan, known=known_txt, docs=block))
         raw = parse(text)
@@ -350,7 +386,7 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
         known.update({i["id"]: (i["name"], i["definition"]) for i in moi})
         nguon.update({i["id"]: i["source"] for i in moi})
     return {"added": total_added, "skipped": total_skipped, "rejected": rejected, "parts": len(blocks),
-            "flags": total_flags}
+            "flags": total_flags, "muc_da_co_dua_vao": muc_da_co_dua_vao}
 
 
 PROMPT_CHAM = """Bạn kiểm lại các mục ontology do một model khác đề xuất từ tài liệu dưới đây. Mỗi mục có tên, định nghĩa và một câu trích
