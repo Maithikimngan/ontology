@@ -545,3 +545,167 @@ def test_chon_muc_trong_so_ten_va_bo_tu_ngan():
     assert chon == ["khop_ten", "khop_dn"]
 
 
+# ── Rà mâu thuẫn toàn ontology ───────────────────────────────────────────────
+
+def _tao_bo_hai_muc_trai_nhau(ten_bo: str) -> str:
+    store.create(ten_bo, "Rà soát")
+    sources.add(ten_bo, "a.md", HAN_5.encode())
+    sources.add(ten_bo, "b.md", HAN_10.encode())
+    extract.propose(ten_bo, ["a.md"], runner=fake([
+        {"id": "han_gui_5", "kind": "luat", "name": "Hạn gửi ngày 5", "definition": "Gửi chậm nhất ngày 5.",
+         "file": "a.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5", "certainty": "chac"},
+    ]))
+    extract.propose(ten_bo, ["b.md"], runner=fake([
+        {"id": "han_gui_10", "kind": "luat", "name": "Hạn gửi ngày 10", "definition": "Gửi chậm nhất ngày 10.",
+         "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "certainty": "chac"},
+    ]))
+    return ten_bo
+
+
+def test_ra_soat_tao_co():
+    bo = _tao_bo_hai_muc_trai_nhau("ra-soat")
+    # Thêm một mục đã bỏ để chắc chắn không bị đưa vào lô rà.
+    sources.add(bo, "c.md", "Quy định phụ đã hết hiệu lực từ năm ngoái.\n".encode())
+    extract.propose(bo, ["c.md"], runner=fake([
+        {"id": "muc_bo", "kind": "luat", "name": "Mục bỏ", "definition": "Đã bỏ.",
+         "file": "c.md", "quote": "Quy định phụ đã hết hiệu lực từ năm ngoái."}
+    ]))
+    store.decide(bo, "muc_bo", "bo", by="po")
+
+    prompts: list[str] = []
+
+    def runner(prompt: str) -> str:
+        prompts.append(prompt)
+        if len(prompts) == 1:
+            return json.dumps({"conflicts": [
+                {"id": "han_gui_10", "file": "a.md",
+                 "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5", "note": "ngày 5 trái với ngày 10"}
+            ]}, ensure_ascii=False)
+        return json.dumps({"conflicts": []})
+
+    kq = extract.ra_soat_mau_thuan(bo, runner=runner, lo=1)
+    assert len(prompts) == 2
+    assert "muc_bo" not in prompts[0] and "muc_bo" not in prompts[1]
+    assert "han_gui_5" in prompts[0] and "han_gui_10" in prompts[0]
+    assert kq["lo"] == 2
+    assert kq["co_moi"] == 1
+    assert kq["co_ke_thua"] == 1
+    assert kq["bi_loai"] == 0
+    co = store.load(bo)["flags"]
+    assert {f["item"] for f in co} == {"han_gui_5", "han_gui_10"}
+    assert all(f["by"] == "ra-soat" and f["status"] == "mo" for f in co)
+
+
+def test_ra_soat_muc_lien_quan_ngoai_nguong():
+    store.create("ra-soat-lq", "Rà liên quan")
+    sources.add("ra-soat-lq", "goc.md", (
+        "Tài liệu nghiệp vụ chung của đơn vị.\n"
+        "Hạn mức tín dụng tối đa là 500 triệu đồng.\n"
+        "Hạn mức tín dụng tối đa là 1 tỷ đồng.\n"
+    ).encode())
+    muc = [
+        {"id": "hm_500", "kind": "quy_dinh", "name": "Hạn mức tín dụng",
+         "definition": "Tối đa 500 triệu đồng.", "certainty": "chac", "note": "",
+         "source": {"file": "goc.md", "line": 2, "quote": "Hạn mức tín dụng tối đa là 500 triệu đồng."}},
+    ] + [
+        {"id": f"phu_{i}", "kind": "thuc_the", "name": f"Khái niệm {i}",
+         "definition": f"Giải thích chung thứ {i}.", "certainty": "chac", "note": "",
+         "source": {"file": "goc.md", "line": 1, "quote": "Tài liệu nghiệp vụ chung của đơn vị."}}
+        for i in range(8)
+    ] + [
+        {"id": "hm_1ty", "kind": "quy_dinh", "name": "Hạn mức tín dụng mới",
+         "definition": "Tối đa 1 tỷ đồng.", "certainty": "chac", "note": "",
+         "source": {"file": "goc.md", "line": 3, "quote": "Hạn mức tín dụng tối đa là 1 tỷ đồng."}},
+    ]
+    store.add_items("ra-soat-lq", muc)
+    prompts: list[str] = []
+
+    def runner(prompt: str) -> str:
+        prompts.append(prompt)
+        return json.dumps({"conflicts": []})
+
+    extract.ra_soat_mau_thuan("ra-soat-lq", runner=runner, lo=2, toi_da_da_co=2)
+    assert "hm_1ty" in prompts[0]
+
+
+def test_ra_soat_bo_nho():
+    store.create("bo-nho", "Bộ nhỏ")
+    van_ban = (
+        "Mỗi hồ sơ có một mã định danh duy nhất.\n"
+        "Nhân viên tiếp nhận kiểm tra chữ ký số.\n"
+        "Thời hạn phản hồi khách hàng là 3 ngày làm việc.\n"
+        "Biểu mẫu kê khai lưu dưới dạng điện tử.\n"
+        "Thời hạn phản hồi khách hàng là 7 ngày làm việc.\n"
+    )
+    sources.add("bo-nho", "quy-trinh.md", van_ban.encode())
+    dong = van_ban.splitlines()
+    muc = [
+        {"id": f"muc_{i}", "kind": "luat", "name": f"Quy tắc {i + 1}", "definition": dong[i],
+         "file": "quy-trinh.md", "quote": dong[i]}
+        for i in range(5)
+    ]
+    extract.propose("bo-nho", runner=fake(muc))
+    prompts: list[str] = []
+
+    def runner(prompt: str) -> str:
+        prompts.append(prompt)
+        return json.dumps({"conflicts": [
+            {"id": "muc_2", "file": "quy-trinh.md",
+             "quote": "Thời hạn phản hồi khách hàng là 7 ngày làm việc.", "note": "3 ngày vs 7 ngày"}
+        ]}, ensure_ascii=False)
+
+    kq = extract.ra_soat_mau_thuan("bo-nho", runner=runner)
+    assert len(prompts) == 1
+    assert kq["lo"] == 1 and kq["co_moi"] == 1 and kq["co_ke_thua"] == 1
+    co = store.load("bo-nho")["flags"]
+    assert {f["item"] for f in co} == {"muc_2", "muc_4"}
+    assert all(f["by"] == "ra-soat" for f in co)
+
+
+def test_ra_soat_khong_trung():
+    bo = _tao_bo_hai_muc_trai_nhau("khong-trung")
+    tra_loi = json.dumps({"conflicts": [
+        {"id": "han_gui_5", "file": "b.md",
+         "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "note": "trái ngày"}
+    ]}, ensure_ascii=False)
+    lan_1 = extract.ra_soat_mau_thuan(bo, runner=lambda p: tra_loi)
+    assert lan_1["co_moi"] == 1 and lan_1["co_ke_thua"] == 1
+    so_co = len(store.load(bo)["flags"])
+
+    lan_2 = extract.ra_soat_mau_thuan(bo, runner=lambda p: tra_loi)
+    assert lan_2["co_moi"] == 0 and lan_2["co_ke_thua"] == 0
+    assert len(store.load(bo)["flags"]) == so_co
+
+    # Đã xử lý cờ rồi rà lại cũng không mở lại hay tạo cờ trùng.
+    store.decide(bo, "han_gui_5", "dong_y", by="po", note="Theo văn bản mới")
+    lan_3 = extract.ra_soat_mau_thuan(bo, runner=lambda p: tra_loi)
+    assert lan_3["co_moi"] == 0 and lan_3["co_ke_thua"] == 0
+
+
+def test_ra_soat_cau_trich_bia():
+    bo = _tao_bo_hai_muc_trai_nhau("trich-bia")
+    tra_loi = json.dumps({"conflicts": [
+        {"id": "han_gui_5", "file": "b.md", "quote": "Câu này hoàn toàn bịa không có trong tệp.", "note": "bịa"},
+        {"id": "muc_khong_ton_tai", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "note": "lạ"},
+        {"id": "han_gui_5", "file": "a.md", "quote": "gửi hoá đơn chậm nhất vào ngày 5", "note": "trùng chính nó"},
+    ]}, ensure_ascii=False)
+    kq = extract.ra_soat_mau_thuan(bo, runner=lambda p: tra_loi)
+    assert kq["co_moi"] == 0 and kq["co_ke_thua"] == 0 and kq["bi_loai"] == 3
+    assert store.load(bo).get("flags", []) == []
+
+
+def test_ra_soat_tai_lieu_da_go():
+    bo = _tao_bo_hai_muc_trai_nhau("da-go")
+    sources.remove(bo, "a.md")
+    tra_loi = json.dumps({"conflicts": [
+        {"id": "han_gui_10", "file": "a.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5", "note": "tệp đã gỡ"},
+        {"id": "han_gui_5", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10", "note": "tệp còn"},
+    ]}, ensure_ascii=False)
+    kq = extract.ra_soat_mau_thuan(bo, runner=lambda p: tra_loi)
+    assert kq["bi_loai"] == 1
+    assert kq["co_moi"] == 1
+    co = store.load(bo)["flags"]
+    assert any(f["item"] == "han_gui_5" and f["by"] == "ra-soat" for f in co)
+
+
+
