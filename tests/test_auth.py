@@ -135,7 +135,8 @@ def test_bang_quyen_dung_spec():
               ("POST", "/api/dang-xuat")]:
         assert q[k] is None, k
     for k in [("GET", "/api/phien"), ("GET", "/api/domains"), ("GET", "/api/{domain}"),
-              ("GET", "/api/{domain}/graph"), ("GET", "/api/{domain}/diff"), ("GET", "/api/{domain}/export.yaml"),
+              ("GET", "/api/{domain}/thong-ke-duyet"), ("GET", "/api/{domain}/graph"),
+              ("GET", "/api/{domain}/diff"), ("GET", "/api/{domain}/export.yaml"),
               ("GET", "/api/cau-truc/ket-noi")]:
         assert q[k] == "xem", k
     for k in [("POST", "/api/{domain}/sources"), ("DELETE", "/api/{domain}/sources/{name}"),
