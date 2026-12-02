@@ -5,6 +5,7 @@ Máy chỉ được đề xuất; mỗi mục phải kèm câu trích nguyên v�
 """
 from __future__ import annotations
 
+import difflib
 import json
 import re
 from typing import Callable
@@ -352,19 +353,25 @@ def chon_muc_da_co(van_ban: str, known: dict[str, tuple[str, str]], da_bo: dict[
 
 def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[str], str] | None = None,
             max_items: int = 60, progress: Callable[[str], None] = lambda s: None,
-            toi_da_da_co: int = MUC_DA_CO_TOI_DA) -> dict:
-    """Đọc tài liệu, đề xuất, kiểm câu trích, thêm vào hàng chờ duyệt."""
+            toi_da_da_co: int = MUC_DA_CO_TOI_DA, khoi: list[tuple[str, bool]] | None = None,
+            thay_the: set[str] | frozenset[str] = frozenset()) -> dict:
+    """Đọc tài liệu, đề xuất, kiểm câu trích, thêm vào hàng chờ duyệt.
+
+    `khoi`: các khối đã dựng sẵn (cập nhật theo vùng đổi) thay cho chia cả tài liệu. `thay_the`: mã mục bị mở lại vì
+    tài liệu đổi; model được nhờ đề xuất lại chúng theo bản mới, giữ mã, và bản mới thay chữ của mục cũ."""
     runner = runner or _mac_dinh()
     names = names or [s["name"] for s in sources.listing(domain)]
     if not names:
         raise ValueError("Chưa có tài liệu nào.")
     doc = store.load(domain)
-    known = {i["id"]: (i["name"], i.get("definition") or "") for i in doc["items"] if i.get("status") != "da_bo"}
+    known = {i["id"]: (i["name"], i.get("definition") or "") for i in doc["items"]
+             if i.get("status") != "da_bo" and i["id"] not in thay_the}
+    lam_lai = {i["id"]: (i["name"], i.get("definition") or "") for i in doc["items"] if i["id"] in thay_the}
     da_bo = {i["id"]: i["name"] for i in doc["items"] if i.get("status") == "da_bo"}
     nguon = {i["id"]: i.get("source") or {} for i in doc["items"]}
-    blocks = chunks(domain, names)
+    blocks = khoi if khoi is not None else chunks(domain, names)
     _ghim(domain, names)  # giữ bản chữ của lượt này để câu trích còn kiểm lại được sau khi tài liệu đổi
-    total_added = total_skipped = total_flags = muc_da_co_dua_vao = 0
+    total_added = total_skipped = total_flags = muc_da_co_dua_vao = total_thay = 0
     rejected: list[dict] = []
     for n, (block, la_cau_truc) in enumerate(blocks, 1):
         progress(f"Đang đọc phần {n}/{len(blocks)}")
@@ -383,11 +390,17 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
                 known_txt = ("Các mục ĐÃ CÓ (không đề xuất lại; dùng đúng id này khi làm quan hệ): "
                              + "; ".join(ds) + "\n")
                 known_txt += HUONG_DAN_MAU_THUAN.format()
+        if lam_lai:
+            known_txt += ("Các mục CẦN ĐỀ XUẤT LẠI theo bản tài liệu mới (câu trích cũ không còn): nếu phần tài liệu dưới "
+                          "đây vẫn nói về điều đó, đề xuất lại với ĐÚNG mã này, định nghĩa và câu trích theo bản mới: "
+                          + "; ".join(f"{k} ({t})" + (f": {d[:DINH_NGHIA_DA_CO]}" if d else "")
+                                      for k, (t, d) in lam_lai.items()) + "\n")
         huong_dan = HUONG_DAN_CAU_TRUC if la_cau_truc else ""
         text = runner(PROMPT.format(max_items=max_items, huong_dan=huong_dan, known=known_txt, docs=block))
         raw = parse(text)
-        kept, rej = verify(domain, raw, names, set(known) | set(da_bo))
-        res = store.add_items(domain, kept)
+        kept, rej = verify(domain, raw, names, set(known) | set(da_bo) | set(lam_lai))
+        res = store.add_items(domain, kept, thay_the=thay_the)
+        total_thay += res.get("thay", 0)
         total_added += res["added"]
         total_skipped += res["skipped"]
         rejected += rej
@@ -401,7 +414,7 @@ def propose(domain: str, names: list[str] | None = None, *, runner: Callable[[st
         known.update({i["id"]: (i["name"], i["definition"]) for i in moi})
         nguon.update({i["id"]: i["source"] for i in moi})
     return {"added": total_added, "skipped": total_skipped, "rejected": rejected, "parts": len(blocks),
-            "flags": total_flags, "muc_da_co_dua_vao": muc_da_co_dua_vao}
+            "flags": total_flags, "muc_da_co_dua_vao": muc_da_co_dua_vao, "thay": total_thay}
 
 
 PROMPT_CHAM = """Bạn kiểm lại các mục ontology do một model khác đề xuất từ tài liệu dưới đây. Mỗi mục có tên, định nghĩa và một câu trích
@@ -586,3 +599,102 @@ def ra_soat_mau_thuan(domain: str, *, runner: Callable[[str], str] | None = None
         bi_loai += len(rej_co)
     co_ke_thua = store.add_flags(domain, _co_ke_thua(store.load(domain)))["added"]
     return {"lo": len(lots), "co_moi": co_moi, "co_ke_thua": co_ke_thua, "bi_loai": bi_loai}
+
+
+def vung_doi(cu: str, moi: str, *, le: int = 3) -> list[tuple[int, int]]:
+    """Các khoảng dòng (tính từ 1, nửa mở) trong `moi` bị thêm hoặc sửa so với `cu`, mở rộng `le` dòng hai phía và gộp
+    khoảng chồng nhau. Chỗ bị xoá thành khoảng rỗng tại vị trí xoá rồi mở rộng, để model thấy ngữ cảnh quanh chỗ đó."""
+    a, b = cu.splitlines(), moi.splitlines()
+    n = len(b)
+    ra: list[list[int]] = []
+    for tag, _, _, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        tu, den = max(1, j1 + 1 - le), min(n + 1, j2 + 1 + le)
+        if tu >= den:
+            continue
+        if ra and tu <= ra[-1][1]:
+            ra[-1][1] = max(ra[-1][1], den)
+        else:
+            ra.append([tu, den])
+    return [(x, y) for x, y in ra]
+
+
+def _ban_cu(domain: str, muc: list[dict], sha_moi: str | None) -> str | None:
+    """Bản chữ cũ gần nhất của tài liệu mà các mục đang trích: bản ghim (khác bản hiện tại) được ghim muộn nhất."""
+    cac_sha = {(i.get("source") or {}).get("sha256") for i in muc} - {None, sha_moi}
+    ung_vien = []
+    for sha in cac_sha:
+        f = sources._dir(domain) / "ghim" / f"{sha}.txt"
+        if f.exists():
+            ung_vien.append((f.stat().st_mtime_ns, sha))
+    return sources.ban_ghim(domain, max(ung_vien)[1]) if ung_vien else None
+
+
+def cap_nhat(domain: str, name: str, *, runner: Callable[[str], str] | None = None,
+             progress: Callable[[str], None] = lambda s: None) -> dict:
+    """Tài liệu `name` đã được tải lại (hoặc bị gỡ): đối chiếu mục đang trích nó với bản mới.
+
+    - Tài liệu đã gỡ: mọi mục của nó nhận cờ "tài liệu đổi" và về hàng chờ duyệt; không gọi model.
+    - Câu trích không còn trong bản mới: cờ "tài liệu đổi", mục về hàng chờ duyệt (duyệt lại phải ghi căn cứ).
+    - Câu trích còn: chỉ cập nhật dòng và mã băm.
+    - Chỉ các vùng đổi được gửi cho model để đề xuất mục mới; mục mất câu trích được nhờ đề xuất lại, giữ mã.
+    """
+    doc = store.load(domain)
+    muc = [i for i in doc["items"] if i.get("status") != "da_bo" and (i.get("source") or {}).get("file") == name]
+    if not muc:
+        raise ValueError(f"Chưa có mục nào lấy từ tài liệu {name}.")
+    kq = {"vung": 0, "dong_doi": 0, "muc_mat_trich": 0, "muc_doi_dong": 0, "added": 0, "thay": 0, "flags": 0}
+    sha_moi = sources.ma_bam_hien_tai(domain, name)
+
+    def co(it: dict, note: str) -> dict:
+        return {"item": it["id"], "loai": "tai_lieu_doi", "note": note, "by": "cap-nhat",
+                "source": {"file": name, "line": None, "quote": it["source"].get("quote") or "", "sha256": sha_moi}}
+
+    if sha_moi is None:
+        kq["flags"] = store.add_flags(domain, [co(i, "Tài liệu đã xoá.") for i in muc])["added"]
+        store.mo_lai_vi_tai_lieu(domain, [i["id"] for i in muc], ly_do="Tài liệu nguồn đã bị gỡ.")
+        kq["muc_mat_trich"] = len(muc)
+        return kq
+
+    progress("Đang đối chiếu câu trích với bản mới")
+    moi = sources.text_of(domain, name)
+    mat, doi_dong = [], {}
+    for it in muc:
+        if it["source"].get("sha256") == sha_moi:
+            continue
+        dong = sources.locate(moi, it["source"].get("quote") or "")
+        if dong is None:
+            mat.append(it)
+        else:
+            doi_dong[it["id"]] = (dong, sha_moi)
+    kq["flags"] = store.add_flags(domain, [co(i, "Câu trích không còn trong tài liệu.") for i in mat])["added"]
+    store.mo_lai_vi_tai_lieu(domain, [i["id"] for i in mat], ly_do="Tài liệu đổi, câu trích không còn.")
+    kq["muc_mat_trich"] = len(mat)
+    dong_cu = {i["id"]: i["source"].get("line") for i in muc}
+    kq["muc_doi_dong"] = sum(1 for k, (d, _) in doi_dong.items() if d != dong_cu[k])
+    store.cap_nhat_nguon(domain, doi_dong)  # mục cùng dòng vẫn nhận mã băm bản mới
+
+    cu = _ban_cu(domain, muc, sha_moi)
+    dong_moi = moi.splitlines()
+    vung = vung_doi(cu, moi) if cu is not None else ([(1, len(dong_moi) + 1)] if dong_moi else [])
+    kq["vung"] = len(vung)
+    kq["dong_doi"] = sum(b - a for a, b in vung)
+    if not vung:
+        return kq
+    la_cau_truc = any(s.get("cau_truc") for s in sources.listing(domain) if s["name"] == name)
+    khoi: list[tuple[str, bool]] = []
+    cur = ""
+    for a, b in vung:
+        doan = f"(dòng {a}–{b - 1})\n" + "\n".join(dong_moi[a - 1:b - 1])
+        if cur and len(cur) + len(doan) > CHUNK_CHARS:
+            khoi.append((f"=== TÀI LIỆU: {name} ===\n" + cur, la_cau_truc))
+            cur = ""
+        cur = (cur + "\n...\n" + doan) if cur else doan
+    if cur:
+        khoi.append((f"=== TÀI LIỆU: {name} ===\n" + cur, la_cau_truc))
+    res = propose(domain, [name], runner=runner, progress=progress, khoi=khoi, thay_the={i["id"] for i in mat})
+    kq["added"], kq["thay"] = res["added"], res["thay"]
+    kq["flags"] += res["flags"]
+    kq["rejected"] = res["rejected"]
+    return kq

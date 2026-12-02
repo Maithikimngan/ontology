@@ -75,14 +75,38 @@ def _save(domain: str, doc: dict[str, Any]) -> None:
     atomic_write(domain_dir(domain) / "approved.yaml", export_yaml(domain, doc))
 
 
-def add_items(domain: str, items: list[dict]) -> dict[str, int]:
-    """Thêm mục đề xuất mới. Mã đã có (dù đã duyệt hay đã bỏ) thì giữ nguyên, không ghi đè quyết định của người."""
+TRUONG_DE_XUAT_LAI = ("kind", "name", "definition", "certainty", "note", "source", "from", "to")
+
+
+def add_items(domain: str, items: list[dict], *, thay_the: set[str] | frozenset[str] = frozenset()) -> dict[str, int]:
+    """Thêm mục đề xuất mới. Mã đã có (dù đã duyệt hay đã bỏ) thì giữ nguyên, không ghi đè quyết định của người.
+
+    Ngoại lệ duy nhất: mã nằm trong `thay_the` (mục bị mở lại vì tài liệu đổi) và mục đó đang chờ duyệt thì nhận chữ và
+    nguồn của bản đề xuất mới. Mục đã duyệt hay đã bỏ vẫn không bị đụng. Cờ "tài liệu đổi" của mục được thay coi như đã
+    xử lý (câu trích mới có trong bản hiện tại); người vẫn phải duyệt lại mục."""
     with _LOCK:
         doc = load(domain)
-        have = {i["id"] for i in doc["items"]}
-        added = skipped = 0
+        theo_ma = {i["id"]: i for i in doc["items"]}
+        have = set(theo_ma)
+        added = skipped = thay = 0
         for it in items:
             if it["id"] in have:
+                cu = theo_ma.get(it["id"])
+                if it["id"] in thay_the and cu is not None and cu.get("status", "de_xuat") == "de_xuat":
+                    luc = _now()
+                    for k in TRUONG_DE_XUAT_LAI:
+                        if k in it:
+                            cu[k] = it[k]
+                    cu.pop("nli", None)
+                    doc.get("cham", {}).pop(it["id"], None)
+                    cu.setdefault("history", []).append({"action": "de_xuat_lai", "by": it.get("proposed_by", "may"),
+                                                         "at": luc})
+                    for f in co_mo(doc, it["id"]):
+                        if f.get("loai") == "tai_lieu_doi":
+                            f["status"] = "da_xu_ly"
+                            f["xu_ly"] = {"action": "de_xuat_lai", "by": "cap-nhat", "at": luc}
+                    thay += 1
+                    continue
                 skipped += 1
                 continue
             it = dict(it, status="de_xuat", history=[{"action": "de_xuat", "by": it.get("proposed_by", "may"),
@@ -91,7 +115,39 @@ def add_items(domain: str, items: list[dict]) -> dict[str, int]:
             have.add(it["id"])
             added += 1
         _save(domain, doc)
-        return {"added": added, "skipped": skipped}
+        return {"added": added, "skipped": skipped, "thay": thay}
+
+
+def mo_lai_vi_tai_lieu(domain: str, ids: list[str], *, ly_do: str) -> int:
+    """Đưa mục đã duyệt về hàng chờ duyệt vì tài liệu nguồn đổi; trả số mục đã mở lại. Mục đang chờ duyệt hay đã bỏ
+    giữ nguyên. Cờ "tài liệu đổi" đi kèm khiến duyệt lại phải ghi căn cứ."""
+    can = set(ids)
+    with _LOCK:
+        doc = load(domain)
+        luc = _now()
+        n = 0
+        for it in doc["items"]:
+            if it["id"] in can and it.get("status") == "da_duyet":
+                it["status"] = "de_xuat"
+                it.setdefault("history", []).append({"action": "mo_lai", "by": "cap-nhat", "at": luc, "note": ly_do})
+                n += 1
+        if n:
+            _save(domain, doc)
+        return n
+
+
+def cap_nhat_nguon(domain: str, moi: dict[str, tuple[int, str]]) -> int:
+    """Câu trích còn nguyên trong bản tài liệu mới: chỉ đổi dòng và mã băm bản. Không đổi trạng thái."""
+    with _LOCK:
+        doc = load(domain)
+        n = 0
+        for it in doc["items"]:
+            if it["id"] in moi and isinstance(it.get("source"), dict):
+                it["source"]["line"], it["source"]["sha256"] = moi[it["id"]]
+                n += 1
+        if n:
+            _save(domain, doc)
+        return n
 
 
 def co_mo(doc: dict, item_id: str) -> list[dict]:
@@ -114,8 +170,14 @@ def add_flags(domain: str, flags: list[dict]) -> dict[str, int]:
         co = doc.setdefault("flags", [])
         added = skipped = 0
         for f in flags:
-            trung = any(c["item"] == f["item"] and c["source"]["file"] == f["source"]["file"]
-                        and sources.trung_trich(c["source"]["quote"], f["source"]["quote"]) for c in co)
+            if f.get("loai"):
+                # Cờ có loại (tài liệu đổi): một cờ cho mỗi bản tài liệu, không so câu trích (câu trích là câu cũ).
+                trung = any(c["item"] == f["item"] and c.get("loai") == f["loai"]
+                            and c["source"].get("sha256") == f["source"].get("sha256") for c in co)
+            else:
+                trung = any(c["item"] == f["item"] and not c.get("loai")
+                            and c["source"]["file"] == f["source"]["file"]
+                            and sources.trung_trich(c["source"]["quote"], f["source"]["quote"]) for c in co)
             if f["item"] not in con or trung:
                 skipped += 1
                 continue
