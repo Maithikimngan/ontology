@@ -1,7 +1,10 @@
-# Ontology Studio
+# VerbaOnto
 
 Bỏ tài liệu nghiệp vụ vào, máy đề xuất ontology (thực thể, thuộc tính, quan hệ, trạng thái, luật nội bộ, quy định
 pháp luật), mỗi mục kèm câu trích nguyên văn. Người duyệt từng mục, chốt phiên bản, xuất YAML cho AI agent dùng.
+
+Tên cũ: Ontology Studio. Tên gói Python (`studio`), lệnh `onto-mcp` và tên MCP server `ontology-studio` giữ nguyên để
+không làm hỏng cài đặt đang có.
 
 Người sửa mã đọc thêm [docs/kien-truc.md](docs/kien-truc.md): các module, luồng dữ liệu, bất biến và ranh giới an toàn.
 
@@ -166,7 +169,7 @@ Công cụ: `danh_sach_bo`, `tim`, `xem_muc`, `lien_quan`. Mỗi lời gọi `ti
 
 ## Triển khai server
 
-Chạy Ontology Studio trên server Linux cho nhiều người dùng (`ONTO_MODE=server`), đặt sau Caddy HTTPS. Ứng dụng không
+Chạy VerbaOnto trên server Linux cho nhiều người dùng (`ONTO_MODE=server`), đặt sau Caddy HTTPS. Ứng dụng không
 cần truy cập mạng ngoài ngoại trừ API của nhà cung cấp model đã chọn.
 
 > **Lưu ý:** chỉ chạy một worker (`--workers 1`) vì khoá ghi dữ liệu nằm trong một tiến trình. Không nhân bản nhiều
