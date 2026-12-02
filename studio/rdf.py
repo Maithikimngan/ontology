@@ -30,10 +30,12 @@ def _nfc(s) -> str:
 def _excerpt(g: Graph, os: Namespace, src: dict, ghi_chu: str | None = None) -> BNode:
     ex = BNode()
     g.add((ex, RDF.type, os.Excerpt))
-    g.add((ex, os.file, Literal(_nfc(src.get("file") or ""))))
-    if isinstance(src.get("line"), int):
+    if src.get("file"):
+        g.add((ex, os.file, Literal(_nfc(src["file"]))))
+    if type(src.get("line")) is int and src["line"] >= 1:  # bool cũng là int trong Python
         g.add((ex, os.line, Literal(src["line"], datatype=XSD.integer)))
-    g.add((ex, os.quote, Literal(_nfc(src.get("quote") or ""))))
+    if src.get("quote"):
+        g.add((ex, os.quote, Literal(_nfc(src["quote"]))))
     if src.get("sha256"):
         g.add((ex, os.sha256, Literal(src["sha256"])))
     if ghi_chu:
@@ -52,14 +54,17 @@ def version_ttl(domain: str, n: int, *, co_so: str = "urn:onto:") -> str:
     g.bind("prov", PROV)
     g.bind("dcterms", DCTERMS)
 
-    def iri(ma: str) -> URIRef:
-        return URIRef(f"{co_so}{domain}/{quote(ma, safe='')}")
+    # Mỗi loại tài nguyên một nhánh đường dẫn, để mã mục "v1" không trùng scheme, mã "po" không trùng người chốt.
+    bo = quote(domain, safe="")
 
-    scheme = URIRef(f"{co_so}{domain}/v{n}")
+    def iri(ma: str) -> URIRef:
+        return URIRef(f"{co_so}{bo}/muc/{quote(ma, safe='')}")
+
+    scheme = URIRef(f"{co_so}{bo}/ban-chot/v{n}")
     g.add((scheme, RDF.type, SKOS.ConceptScheme))
     g.add((scheme, DCTERMS.identifier, Literal(f"{domain} v{n}")))
     if meta.get("by"):
-        g.add((scheme, PROV.wasAttributedTo, URIRef(f"{co_so}nguoi/{quote(meta['by'], safe='')}")))
+        g.add((scheme, PROV.wasAttributedTo, URIRef(f"{co_so}nguoi/{quote(_nfc(meta['by']), safe='')}")))
     if meta.get("at"):
         g.add((scheme, PROV.generatedAtTime, Literal(meta["at"], datatype=XSD.dateTime)))
     if meta.get("note"):
@@ -76,17 +81,20 @@ def version_ttl(domain: str, n: int, *, co_so: str = "urn:onto:") -> str:
             g.add((s, RDF.type, SKOS.Concept))
             g.add((s, SKOS.prefLabel, Literal(_nfc(v.get("name") or ma), lang="vi")))
         g.add((s, SKOS.inScheme, scheme))
-        g.add((s, os.kind, Literal(v.get("kind") or "")))
+        g.add((s, os.kind, Literal(_nfc(v.get("kind") or ""))))
         if v.get("certainty"):
-            g.add((s, os.certainty, Literal(v["certainty"])))
+            g.add((s, os.certainty, Literal(_nfc(v["certainty"]))))
         if v.get("definition"):
             g.add((s, SKOS.definition, Literal(_nfc(v["definition"]), lang="vi")))
         if v.get("review_note"):
             g.add((s, SKOS.editorialNote, Literal(_nfc(v["review_note"]), lang="vi")))
-        if v.get("source"):
+        # Mục không có câu trích vẫn xuất được, nhưng không có prov:wasDerivedFrom nên shapes.ttl báo không đạt:
+        # đó là điều shapes cần bắt.
+        if isinstance(v.get("source"), dict) and v["source"]:
             g.add((s, PROV.wasDerivedFrom, _excerpt(g, os, v["source"])))
         for k in v.get("noi_khac") or []:
-            g.add((s, os.conflictingExcerpt, _excerpt(g, os, k, k.get("note"))))
+            if isinstance(k, dict):
+                g.add((s, os.conflictingExcerpt, _excerpt(g, os, k, k.get("note"))))
     return g.serialize(format="turtle")
 
 
