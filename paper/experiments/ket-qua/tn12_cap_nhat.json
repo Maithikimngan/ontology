@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "commit": "dc852ad-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.334 (Claude Code)",
+    "chay_luc": "2026-12-02T09:18:27+00:00",
+    "so_luot": 3
+  },
+  "tai_lieu": "quy-trinh-lap-to-khai.md",
+  "dap_an": {
+    "sua_so": [
+      "luat_chenh_doanh_thu_can_duyet"
+    ],
+    "chen": [],
+    "xoa": [
+      "tt_tk_cho_soat",
+      "vong_doi_to_khai"
+    ]
+  },
+  "phep_sua": [
+    {
+      "ten": "sua_so",
+      "kieu": "thay",
+      "moi": "mười lăm phần trăm",
+      "neo": "hai mươi phần trăm"
+    },
+    {
+      "ten": "chen",
+      "kieu": "chen_cuoi",
+      "moi": "\nPhiếu chi là chứng từ ghi khoản tiền hộ kinh doanh đã chi cho hoạt động kinh doanh trong kỳ khai.\nChủ hộ gửi phiếu chi cùng hoá đơn của kỳ qua cổng tải lên của khách hàng.\nKế toán phụ trách lưu phiếu chi trong hồ sơ khách hàng theo từng kỳ khai.\nPhiếu chi không được tính vào doanh thu kỳ.\nPhiếu chi thiếu chữ ký của chủ hộ phải được gửi lại cho chủ hộ ký trước khi lưu.\n",
+      "neo": "con số này chưa được đối chiếu với văn bản hiện hành."
+    },
+    {
+      "ten": "xoa",
+      "kieu": "xoa_dong",
+      "so_dong": 4,
+      "neo": "## 3. Vòng đời tờ khai"
+    }
+  ],
+  "ghi_chu": "dung/thieu/thua: mục nhận cờ tài_lieu_doi so với đáp án tính trước từ câu trích. ky_tu_ca_tai_lieu: prompt của propose chạy lại cả tài liệu bản mới (đếm, không gọi model). ky_tu_tai_lieu_*: chỉ phần tài liệu của prompt; phần còn lại (hướng dẫn, mục đã có) gần như cố định mỗi lời gọi nên với tài liệu ngắn vùng đổi tiết kiệm ít trên tổng ký tự. chi_phi_ca_tai_lieu_uoc: chi phí thật nhân tỉ lệ ký tự, giả định chi phí tỉ lệ với prompt.",
+  "bang": {
+    "so_luot_da_chay": 3,
+    "dung": {
+      "tb": 3.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        3,
+        3,
+        3
+      ]
+    },
+    "thieu": {
+      "tb": 0.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "thua": {
+      "tb": 0.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "mo_lai": {
+      "tb": 3.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        3,
+        3,
+        3
+      ]
+    },
+    "vung": {
+      "tb": 2.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2,
+        2,
+        2
+      ]
+    },
+    "dong_doi": {
+      "tb": 20.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        20,
+        20,
+        20
+      ]
+    },
+    "muc_doi_dong": {
+      "tb": 20.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        20,
+        20,
+        20
+      ]
+    },
+    "added": {
+      "tb": 11.666666666666666,
+      "do_lech": 1.5275252316519468,
+      "n": 3,
+      "cac_luot": [
+        12,
+        13,
+        10
+      ]
+    },
+    "thay": {
+      "tb": 2.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2,
+        2,
+        2
+      ]
+    },
+    "flags": {
+      "tb": 3.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        3,
+        3,
+        3
+      ]
+    },
+    "ky_tu_gui": {
+      "tb": 19835.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        19835,
+        19835,
+        19835
+      ]
+    },
+    "so_loi_goi": {
+      "tb": 1.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ky_tu_ca_tai_lieu": {
+      "tb": 20497.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        20497,
+        20497,
+        20497
+      ]
+    },
+    "so_loi_goi_ca_tai_lieu": {
+      "tb": 1.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ti_le_ky_tu": {
+      "tb": 0.9677,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0.9677,
+        0.9677,
+        0.9677
+      ]
+    },
+    "ky_tu_tai_lieu_gui": {
+      "tb": 1754.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        1754,
+        1754,
+        1754
+      ]
+    },
+    "ky_tu_tai_lieu_ca_tai_lieu": {
+      "tb": 2601.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2601,
+        2601,
+        2601
+      ]
+    },
+    "ti_le_ky_tu_tai_lieu": {
+      "tb": 0.6744,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0.6744,
+        0.6744,
+        0.6744
+      ]
+    },
+    "chi_phi_usd": {
+      "tb": 0.1417,
+      "do_lech": 0.07464295010247116,
+      "n": 3,
+      "cac_luot": [
+        0.2274,
+        0.1068,
+        0.0909
+      ]
+    },
+    "chi_phi_ca_tai_lieu_uoc": {
+      "tb": 0.14643333333333333,
+      "do_lech": 0.0771433946189389,
+      "n": 3,
+      "cac_luot": [
+        0.235,
+        0.1104,
+        0.0939
+      ]
+    }
+  }
+}

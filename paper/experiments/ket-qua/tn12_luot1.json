@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "commit": "dc852ad",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.334 (Claude Code)",
+    "chay_luc": "2026-12-02T09:17:14+00:00",
+    "so_luot": 1
+  },
+  "luot": 1,
+  "workspace": "workspaces/tn12-luot1-vung-doi",
+  "tai_lieu": "quy-trinh-lap-to-khai.md",
+  "nen": {
+    "da_duyet": 141,
+    "bo_qua_mau_thuan": 5,
+    "dong_y_kem_can_cu": 5,
+    "so_muc_tai_lieu": 32,
+    "muc_doi_dong_du_kien": 20
+  },
+  "cap_nhat": {
+    "vung": 2,
+    "dong_doi": 20,
+    "muc_mat_trich": 3,
+    "muc_doi_dong": 20,
+    "added": 12,
+    "thay": 2,
+    "flags": 3
+  },
+  "bi_loai": [],
+  "do": {
+    "dap_an": [
+      "luat_chenh_doanh_thu_can_duyet",
+      "tt_tk_cho_soat",
+      "vong_doi_to_khai"
+    ],
+    "muc_bao": [
+      "luat_chenh_doanh_thu_can_duyet",
+      "tt_tk_cho_soat",
+      "vong_doi_to_khai"
+    ],
+    "dung": 3,
+    "thieu": [],
+    "thua": [],
+    "so_co_tai_lieu_doi": 3,
+    "mo_lai": [
+      "luat_chenh_doanh_thu_can_duyet",
+      "tt_tk_cho_soat",
+      "vong_doi_to_khai"
+    ],
+    "trang_thai_muc_dap_an": {
+      "luat_chenh_doanh_thu_can_duyet": {
+        "status": "de_xuat",
+        "de_xuat_lai": true,
+        "co_mo": 0
+      },
+      "tt_tk_cho_soat": {
+        "status": "de_xuat",
+        "de_xuat_lai": false,
+        "co_mo": 1
+      },
+      "vong_doi_to_khai": {
+        "status": "de_xuat",
+        "de_xuat_lai": true,
+        "co_mo": 0
+      }
+    },
+    "ky_tu_gui": 19835,
+    "so_loi_goi": 1,
+    "ky_tu_ca_tai_lieu": 20497,
+    "so_loi_goi_ca_tai_lieu": 1,
+    "ti_le_ky_tu": 0.9677,
+    "ky_tu_tai_lieu_gui": 1754,
+    "ky_tu_tai_lieu_ca_tai_lieu": 2601,
+    "ti_le_ky_tu_tai_lieu": 0.6744,
+    "chi_phi_usd": 0.2274,
+    "chi_phi_ca_tai_lieu_uoc": 0.235
+  },
+  "loi_goi": [
+    {
+      "nhan": "tn12",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.22736019999999998,
+      "giay": 36.5,
+      "ky_tu_prompt": 19835
+    }
+  ]
+}
