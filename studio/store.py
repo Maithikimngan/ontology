@@ -127,21 +127,17 @@ def chu_cua(item: dict) -> tuple[str, str]:
     return item.get("name") or "", item.get("definition") or ""
 
 
-def chu_nli(item: dict) -> str:
-    """Phần chữ của mục mà nhãn NLI nói về: tên và định nghĩa lúc gắn nhãn."""
-    return "\n".join(chu_cua(item))
-
-
-def set_nli(domain: str, ket_qua: dict[str, dict]) -> list[str]:
-    """Ghi nhãn NLI theo mã mục; trả các mã đã ghi. Mục đã bị sửa từ lúc đọc (khác `chu`) hoặc đã bỏ thì bỏ qua,
-    vì nhãn là về chữ cũ. Không đổi trạng thái hay độ chắc của mục: NLI chỉ là nhãn để người duyệt nhìn."""
+def set_nli(domain: str, ket_qua: dict[str, dict], chu_hien_tai) -> list[str]:
+    """Ghi nhãn NLI theo mã mục; trả các mã đã ghi. `chu_hien_tai(item, theo_ma)` dựng lại phần chữ nhãn nói về
+    (`nli.chu`): khác `kq["chu"]` nghĩa là mục, câu trích hay tên đầu quan hệ đã đổi từ lúc đọc, nhãn là về chữ cũ nên
+    bỏ qua. Mục đã bỏ cũng bỏ qua. Không đổi trạng thái hay độ chắc: NLI chỉ là nhãn để người duyệt nhìn."""
     with _LOCK:
         doc = load(domain)
         theo_ma = {i["id"]: i for i in doc["items"]}
         da_ghi = []
         for iid, kq in ket_qua.items():
             it = theo_ma.get(iid)
-            if it is None or it.get("status") == "da_bo" or kq.get("chu") != chu_nli(it):
+            if it is None or it.get("status") == "da_bo" or kq.get("chu") != chu_hien_tai(it, theo_ma):
                 continue
             it["nli"] = {k: kq[k] for k in ("nhan", "diem", "mo_hinh", "chu")}
             da_ghi.append(iid)
@@ -193,6 +189,10 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
             item["status"] = "da_duyet"
             doc.get("cham", {}).pop(item_id, None)  # nhận xét của máy chấm là về chữ cũ
             item.pop("nli", None)  # nhãn NLI cũng vậy
+            if "name" in changes:  # nhãn của quan hệ dựng từ tên hai đầu: đổi tên đầu thì nhãn quan hệ cũ đi
+                for r in doc["items"]:
+                    if r.get("kind") == "quan_he" and item_id in (r.get("from"), r.get("to")):
+                        r.pop("nli", None)
         elif action == "dong_y":
             if can_can_cu(doc, item) and not note:
                 raise ValueError("Mục này các nguồn nói khác nhau: ghi căn cứ (văn bản, người xác nhận) rồi mới đồng ý.")

@@ -522,6 +522,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         <div class="t-dim" style="font-size:var(--fs-small); margin-top:2px">${esc(job.message || "Bắt đầu")}</div>
         <div class="t-faint" style="margin-top:4px">Đã <span data-since="${esc(job.started_at || "")}">${job.started_at ? since(job.started_at) : ""}</span> · Bước này thường mất vài phút, không phải bị treo. Bạn có thể duyệt mục cũ trong lúc chờ.</div></div></div>`;
     }
+    if (job.state === "loi" && job.viec === "nli") {
+      return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}Lần gắn nhãn NLI vừa rồi bị lỗi</div>
+        <p class="t-dim" style="margin-top:6px">${esc(job.message || "")}</p>
+        <p class="t-faint" style="margin-top:6px">Lần đầu máy cần mạng để tải mô hình NLI. Kiểm tra mạng rồi bấm Gắn nhãn NLI lại.</p></div>`;
+    }
     if (job.state === "loi") {
       const m = data.model || {};
       const hint = m.gui_toi
@@ -561,7 +566,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
             <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.
               <label class="chk" title="Sau khi đề xuất, một model đọc lại từng mục và đánh dấu mục có định nghĩa không khớp tài liệu. Tốn thêm lời gọi model. Máy chấm không loại mục nào."><input type="checkbox" id="cham-chon" ${chamChon() ? "checked" : ""} ${busy || running ? "disabled" : ""}> Nhờ máy chấm đọc lại trước khi tôi duyệt</label></span>
             ${data.nli_san_sang ? `<button class="btn btn-ghost" data-nli title="Mô hình NLI chạy trên máy xét câu trích của từng mục có kéo theo định nghĩa không. Không loại mục nào." ${busy || running || !data.items.length ? "disabled" : ""}>${icon("scale")}Gắn nhãn NLI</button>` : ""}
-            <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
+            <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running && data.job.viec !== "nli" ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
           </div>` : "";
     return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
       <p class="t-lead">${editable ? "Tải lên quy định, quy trình, spec, mẫu biểu, rồi bấm Đề xuất ontology. Mỗi mục máy đề xuất đều kèm câu trích nguyên văn để bạn đối chiếu." : "Danh sách tài liệu nguồn của bộ ontology này. Mỗi mục đề xuất đều kèm câu trích nguyên văn để đối chiếu."}</p>
@@ -896,11 +901,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const ring = (ok, now, n) => `<span class="ring ${ok ? "ok" : now ? "now" : ""}">${ok ? icon("check") : n}</span>`;
     const steps = [
       [data.sources.length > 0, !data.sources.length, "Tải tài liệu", data.sources.length ? `${data.sources.length} tệp` : "Chưa"],
-      [total > 0 && job !== "dang_chay", job === "dang_chay", "Máy đề xuất", job === "dang_chay" ? "Đang làm" : total ? `${total} mục` : "Chưa"],
+      [total > 0 && job !== "dang_chay", job === "dang_chay", "Máy đề xuất", job === "dang_chay" ? (data.job.viec === "nli" ? "Đang gắn nhãn" : "Đang làm") : total ? `${total} mục` : "Chưa"],
       [total > 0 && !s.de_xuat, s.de_xuat > 0, "Duyệt", total ? `${s.da_duyet + s.da_bo} / ${total}` : "Chưa"],
       [data.versions.length > 0 && !s.de_xuat, false, "Chốt phiên bản", data.versions.length ? `Bản ${data.versions.length}` : "Chưa"],
     ];
-    const state = job === "dang_chay" ? ["Đang đề xuất", ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
+    const state = job === "dang_chay" ? [data.job.viec === "nli" ? "Đang gắn nhãn NLI" : "Đang đề xuất", ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
     return `<aside class="stack">
       <div class="card"><div class="panel-head"><span class="panel-icon">${icon("network")}</span>
         <div style="min-width:0"><div class="t-card" style="font-weight:700; overflow-wrap:anywhere">${esc(data.title)}</div>

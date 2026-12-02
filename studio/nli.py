@@ -25,10 +25,15 @@ _NHAN_LOAI = {"thuc_the": "là", "thuoc_tinh": "có thuộc tính", "quan_he": "
 MoHinh = Callable[[list[tuple[str, str]]], list[dict]]  # [(tiền đề, giả thuyết)] -> [{"nhan", "diem"}]
 _NAP: MoHinh | None = None
 _KHOA_NAP = threading.Lock()
+_KHOA_CHAY = threading.Lock()  # tokenizer (Rust) và mô hình dùng chung cả tiến trình: hai bộ chạy cùng lúc phải xếp hàng
 
 
 def san_sang() -> bool:
-    return all(importlib.util.find_spec(m) is not None for m in ("transformers", "torch"))
+    try:
+        return all(importlib.util.find_spec(m) is not None
+                   for m in ("transformers", "torch", "sentencepiece", "google.protobuf"))
+    except ModuleNotFoundError:  # find_spec("google.protobuf") khi không có gói google
+        return False
 
 
 def _mo_hinh_mac_dinh() -> MoHinh:
@@ -48,9 +53,9 @@ def _mo_hinh_mac_dinh() -> MoHinh:
             ra: list[dict] = []
             for i in range(0, len(cap), LO):
                 lo = cap[i:i + LO]
-                vao = tok([p for p, _ in lo], [h for _, h in lo], truncation=True, max_length=512,
-                          padding=True, return_tensors="pt")
-                with torch.no_grad():
+                with _KHOA_CHAY, torch.no_grad():
+                    vao = tok([p for p, _ in lo], [h for _, h in lo], truncation=True, max_length=512,
+                              padding=True, return_tensors="pt")
                     xs = torch.softmax(model(**vao).logits, dim=-1)
                 for hang in xs:
                     k = int(hang.argmax())
@@ -73,6 +78,12 @@ def gia_thuyet(item: dict, theo_ma: dict[str, dict]) -> str:
     return f"{dau}: {dn}" if dn else dau
 
 
+def chu(item: dict, theo_ma: dict[str, dict]) -> str:
+    """Phần chữ mà nhãn nói về: câu trích và giả thuyết (với quan hệ, gồm cả tên hai đầu lúc gắn nhãn).
+    Khác lúc ghi là nhãn đã cũ, không ghi."""
+    return f"{(item.get('source') or {}).get('quote') or ''}\n{gia_thuyet(item, theo_ma)}"
+
+
 def phan_loai(cap: list[tuple[str, str]], *, mo_hinh: MoHinh | None = None) -> list[dict]:
     if not cap:
         return []
@@ -93,7 +104,7 @@ def gan_nli(domain: str, ids: list[str] | None = None, *, mo_hinh: MoHinh | None
             and (can is None or i["id"] in can)]
     gt = [gia_thuyet(i, theo_ma) for i in chon]
     kq = phan_loai([(i["source"]["quote"], h) for i, h in zip(chon, gt)], mo_hinh=mo_hinh)
-    ghi = {i["id"]: dict(r, chu=store.chu_nli(i)) for i, r in zip(chon, kq)}
-    da_ghi = store.set_nli(domain, ghi)
+    ghi = {i["id"]: dict(r, chu=chu(i, theo_ma)) for i, r in zip(chon, kq)}
+    da_ghi = store.set_nli(domain, ghi, chu)
     dem = [ghi[k]["nhan"] for k in da_ghi]
     return {"da_gan": len(da_ghi), "mau_thuan": dem.count("mau_thuan"), "trung_lap": dem.count("trung_lap")}

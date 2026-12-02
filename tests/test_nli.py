@@ -65,11 +65,21 @@ def test_gia_thuyet_quan_he_dung_ten(bo):
 
 def test_set_nli_bo_qua_khi_da_sua(bo):
     """Mục bị sửa trong lúc NLI chạy: nhãn là về chữ cũ, không ghi."""
-    cu = store.chu_nli(_muc(bo, "ho"))
-    store.decide(bo, "ho", "sua", by="po", changes={"definition": "Đối tác"})
+    theo_ma = {i["id"]: i for i in store.load(bo)["items"]}
+    cu_ho, cu_qh = nli.chu(theo_ma["ho"], theo_ma), nli.chu(theo_ma["ho_gui_han"], theo_ma)
+    store.decide(bo, "ho", "sua", by="po", changes={"name": "Hộ cá thể"})
     store.decide(bo, "ho", "mo_lai", by="po")
-    da_ghi = store.set_nli(bo, {"ho": {"nhan": "keo_theo", "diem": 0.8, "mo_hinh": "m", "chu": cu}})
-    assert da_ghi == [] and "nli" not in _muc(bo, "ho")
+    kq = {"nhan": "keo_theo", "diem": 0.8, "mo_hinh": "m"}
+    da_ghi = store.set_nli(bo, {"ho": dict(kq, chu=cu_ho), "ho_gui_han": dict(kq, chu=cu_qh)}, nli.chu)
+    assert da_ghi == [] and "nli" not in _muc(bo, "ho")  # quan hệ cũng cũ: tên đầu "ho" đã đổi
+
+
+def test_doi_ten_dau_xoa_nli_quan_he(bo):
+    nli.gan_nli(bo, mo_hinh=_gia())
+    assert "nli" in _muc(bo, "ho_gui_han")
+    store.decide(bo, "ho", "sua", by="po", changes={"name": "Hộ cá thể"})
+    assert "nli" not in _muc(bo, "ho_gui_han")
+    assert "nli" in _muc(bo, "han")
 
 
 def test_sua_xoa_nli(bo):
@@ -104,6 +114,21 @@ def test_api_nli_chua_cai(bo, monkeypatch):
     assert c.get("/api/thu").json()["nli_san_sang"] is False
     r = c.post("/api/thu/nli", json={}, headers=SAME)
     assert r.status_code == 400 and "uv sync --extra nli" in r.json()["detail"]
+
+
+def test_api_nli_bo_rong(monkeypatch):
+    monkeypatch.setattr(nli, "san_sang", lambda: True)
+    store.create("rong", "Rỗng")
+    c = TestClient(app, base_url="http://127.0.0.1:8030")
+    assert c.post("/api/rong/nli", json={}, headers=SAME).status_code == 400
+    assert jobs.status("rong")["state"] == "chua_chay"
+
+
+def test_api_nli_409_khi_dang_chay(bo, monkeypatch):
+    monkeypatch.setattr(nli, "san_sang", lambda: True)
+    monkeypatch.setitem(jobs._STATE, "thu", {"state": "dang_chay", "started_at": "x", "message": "", "by": "po"})
+    c = TestClient(app, base_url="http://127.0.0.1:8030")
+    assert c.post("/api/thu/nli", json={}, headers=SAME).status_code == 409
 
 
 def test_api_nli_chay_nen(bo, monkeypatch):

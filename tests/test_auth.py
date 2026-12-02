@@ -141,7 +141,7 @@ def test_bang_quyen_dung_spec():
     for k in [("POST", "/api/{domain}/sources"), ("DELETE", "/api/{domain}/sources/{name}"),
               ("POST", "/api/{domain}/propose"), ("POST", "/api/{domain}/decide"), ("POST", "/api/{domain}/versions"),
               ("POST", "/api/{domain}/cau-truc/file"), ("POST", "/api/{domain}/cau-truc/luu"),
-              ("POST", "/api/{domain}/duyet-tat-ca")]:
+              ("POST", "/api/{domain}/duyet-tat-ca"), ("POST", "/api/{domain}/nli")]:
         assert q[k] == "duyet", k
     for k in [("POST", "/api/domains"), ("POST", "/api/{domain}/cau-truc/ket-noi/{ten}")]:
         assert q[k] == "quan_tri", k
