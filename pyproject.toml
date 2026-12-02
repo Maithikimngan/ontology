@@ -18,6 +18,10 @@ dependencies = [
   "rdflib>=7",
 ]
 
+[project.optional-dependencies]
+# Nhãn NLI chạy trên máy (studio/nli.py). Không cài thì ứng dụng chạy như cũ, nút gắn nhãn ẩn.
+nli = ["transformers>=4.44", "torch>=2.4", "sentencepiece>=0.2", "protobuf>=5"]
+
 [project.scripts]
 onto-mcp = "studio.mcp_server:main"
 onto-user = "studio.tai_khoan:main"
