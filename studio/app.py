@@ -410,6 +410,7 @@ def ban_ghim(request: Request, domain: str, sha: str) -> PlainTextResponse:
 class Propose(BaseModel):
     names: list[str] | None = None
     cham: bool | None = None  # bỏ trống: theo ONTO_CHAM
+    ra_soat: bool = False
 
 
 def _cham_mac_dinh() -> bool:
@@ -422,7 +423,16 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
     if not sources.listing(domain):
         raise HTTPException(400, "Chưa có tài liệu nào.")
     cham = _cham_mac_dinh() if body.cham is None else body.cham
-    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham)
+    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham, ra_soat=body.ra_soat)
+
+
+@app.post("/api/{domain}/ra-soat")
+def ra_soat(request: Request, domain: str) -> dict:
+    doc = _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
+    if not any(i.get("status") != "da_bo" for i in doc["items"]):
+        raise HTTPException(400, "Chưa có mục nào để rà mâu thuẫn.")
+    return _guard(jobs.start_ra_soat, domain, by=_nguoi(request).ten)
 
 
 @app.post("/api/{domain}/nli")

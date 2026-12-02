@@ -92,7 +92,9 @@ def parse(text: str) -> list[dict]:
 def parse_mau_thuan(text: str) -> list[dict]:
     """Danh sách "conflicts" trong kết quả của model; không có hoặc sai dạng thì rỗng (khoá này là tuỳ chọn)."""
     data = _json(text)
-    co = data.get("conflicts") if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        return []
+    co = data.get("conflicts") if "conflicts" in data else data.get("mau_thuan")
     return [c for c in co if isinstance(c, dict)] if isinstance(co, list) else []
 
 
@@ -251,7 +253,14 @@ def verify_mau_thuan(domain: str, raw: list[dict], names: list[str],
     """Giữ cờ mâu thuẫn trỏ tới mục đã có và có câu trích thật; trả (giữ, loại kèm lý do). Cùng phép tìm câu trích với
     `verify`: cờ không có câu trích trong tài liệu thì bị loại như một mục bịa. `nguon_da_co` là nguồn của từng mục đã
     có (kể cả mục đã bỏ): cờ trích lại chính câu mà mục đang trích thì không phải chỗ nói khác, bị loại."""
-    texts = {n: sources.text_of(domain, n) for n in names}
+    texts: dict[str, str] = {}
+    for n in names:
+        if not n or n in texts:
+            continue
+        try:
+            texts[n] = sources.text_of(domain, n)
+        except OSError:
+            continue  # tài liệu đã bị gỡ: bỏ qua, không tìm câu trích trong tệp đó
     kept, rejected = [], []
     for r in raw:
         iid = _clean_id(r.get("id") or "")
@@ -291,13 +300,19 @@ def _co_ke_thua(doc: dict) -> list[dict]:
     for it in doc["items"]:
         if it.get("status") == "da_bo":
             continue
+        src_it = it.get("source") or {}
+        if not src_it.get("file") or not src_it.get("quote"):
+            continue
         for f in doc.get("flags", []):
             goc = theo_ma.get(f["item"])
+            src_f = f.get("source") or {}
+            src_goc = (goc or {}).get("source") or {}
             # Cờ kế thừa không sinh tiếp cờ kế thừa: nếu không, một câu được nhiều mục trích sẽ kéo cờ đi thành chuỗi.
-            if (f.get("ke_thua") or goc is None or f["item"] == it["id"] or f["source"]["file"] != it["source"]["file"]
-                    or not sources.trung_trich(f["source"]["quote"], it["source"]["quote"])):
+            if (f.get("ke_thua") or f.get("loai") or goc is None or f["item"] == it["id"]
+                    or not src_goc.get("quote") or src_f.get("file") != src_it.get("file")
+                    or not sources.trung_trich(src_f.get("quote") or "", src_it["quote"])):
                 continue
-            out.append({"item": it["id"], "source": dict(goc["source"]), "by": f.get("by", "may"), "ke_thua": True,
+            out.append({"item": it["id"], "source": dict(src_goc), "by": f.get("by", "may"), "ke_thua": True,
                         "note": f"Câu trích của mục này đã được báo là nói khác mục «{goc['name']}» ({goc['id']})."})
     return out
 
@@ -501,3 +516,73 @@ def kiem_lai(domain: str) -> list[dict]:
         elif line != src.get("line"):
             out.append({"id": it["id"], "tinh_trang": "doi_dong", "file": f, "dong_moi": line, "con_ban_ghim": con_ghim})
     return out
+
+
+RA_SOAT_MOI_LO = 40
+PROMPT_RA_SOAT = """Bạn là kỹ sư tri thức. Rà soát các mục ontology dưới đây để tìm những cặp mục NÓI TRÁI NHAU (khác con số, thời hạn, điều
+kiện, người làm, hoặc quy tắc không thể cùng đúng).
+
+Tìm mâu thuẫn ở cả hai phạm vi:
+1. Giữa các mục TRONG LÔ với nhau.
+2. Giữa một mục TRONG LÔ với một mục trong DANH SÁCH THAM CHIẾU (nếu có).
+
+Chỉ báo khi hai mục thật sự trái nhau, không thể cùng đúng; một mục chỉ nói chi tiết hơn hoặc bổ sung mà không mâu thuẫn thì
+không báo. Mỗi cặp mâu thuẫn chỉ cần báo một chiều.
+
+Trả về DUY NHẤT một JSON hợp lệ dạng {{"conflicts": [{{"id": mã mục bị nói khác, "file": tên tệp của mục trong lô nói trái lại,
+"quote": câu trích NGUYÊN VĂN chép đúng từng ký tự từ trường "quote" của mục trong lô nói trái lại, "note": khác nhau ở điểm
+nào}}]}}, không markdown, không giải thích. Không thấy mâu thuẫn thì trả {{"conflicts": []}}.
+
+CÁC MỤC TRONG LÔ:
+{items}
+{tham_chieu}"""
+
+
+def ra_soat_mau_thuan(domain: str, *, runner: Callable[[str], str] | None = None, lo: int = RA_SOAT_MOI_LO,
+                      progress: Callable[[str], None] = lambda s: None,
+                      toi_da_da_co: int = MUC_DA_CO_TOI_DA) -> dict:
+    """Rà mâu thuẫn trên toàn bộ các mục chưa bỏ của bộ, chia theo lô `lo`."""
+    if lo <= 0:
+        raise ValueError("Kích thước lô phải dương.")
+    doc = store.load(domain)
+    muc = [i for i in doc["items"] if i.get("status") != "da_bo"]
+    if not muc:
+        return {"lo": 0, "co_moi": 0, "co_ke_thua": 0, "bi_loai": 0}
+    runner = runner or _mac_dinh()
+    nguon_da_co = {i["id"]: i.get("source") or {} for i in muc}
+    theo_ma = {i["id"]: i for i in muc}
+    names = [n for n in dict.fromkeys(
+        [s["name"] for s in sources.listing(domain)]
+        + [(i.get("source") or {}).get("file") or "" for i in muc]
+    ) if n]
+    lots = [muc[i:i + lo] for i in range(0, len(muc), lo)]
+    co_moi = bi_loai = 0
+    for n, lot in enumerate(lots, 1):
+        progress(f"Rà mâu thuẫn: lô {n}/{len(lots)}")
+        ma_trong_lo = {i["id"] for i in lot}
+        ngoai_lo = {i["id"]: (i["name"], i.get("definition") or "") for i in muc if i["id"] not in ma_trong_lo}
+        van_ban_lo = "\n".join(
+            f"{i.get('name') or ''} {i.get('definition') or ''} {(i.get('source') or {}).get('quote') or ''}"
+            for i in lot
+        )
+        chon = chon_muc_da_co(van_ban_lo, ngoai_lo, {}, toi_da=toi_da_da_co)
+        tham_chieu = ""
+        if chon:
+            ds = []
+            for k in chon:
+                ten, dn = ngoai_lo[k]
+                mo_ta = dn or ((theo_ma[k].get("source") or {}).get("quote") or "")
+                ds.append(f"- {k} ({ten})" + (f": {mo_ta[:DINH_NGHIA_DA_CO]}" if mo_ta else ""))
+            tham_chieu = "\nDANH SÁCH THAM CHIẾU (các mục ngoài lô):\n" + "\n".join(ds)
+        muc_lo = [{"id": i["id"], "name": i["name"], "definition": i.get("definition") or "",
+                   "file": (i.get("source") or {}).get("file") or "",
+                   "quote": (i.get("source") or {}).get("quote") or ""} for i in lot]
+        tra_loi = runner(PROMPT_RA_SOAT.format(items=json.dumps(muc_lo, ensure_ascii=False, indent=1),
+                                               tham_chieu=tham_chieu))
+        co, rej_co = verify_mau_thuan(domain, parse_mau_thuan(tra_loi), names, nguon_da_co)
+        for c in co:
+            c["by"] = "ra-soat"
+        co_moi += store.add_flags(domain, co)["added"]
+        bi_loai += len(rej_co)
+    co_ke_thua = store.add_flags(domain, _co_ke_thua(store.load(domain)))["added"]
+    return {"lo": len(lots), "co_moi": co_moi, "co_ke_thua": co_ke_thua, "bi_loai": bi_loai}
