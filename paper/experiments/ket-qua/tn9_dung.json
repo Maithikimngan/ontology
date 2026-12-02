@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "commit": "ae5fd0d",
+    "model": "mac-dinh-cli",
+    "claude_version": "2.1.334 (Claude Code)",
+    "chay_luc": "2026-12-02T09:27:47+00:00",
+    "so_luot": 3
+  },
+  "cac_luot": [
+    {
+      "luot": 1,
+      "de_xuat": {
+        "added": 168,
+        "skipped": 0,
+        "parts": 4,
+        "flags": 6,
+        "muc_da_co_dua_vao": 102,
+        "so_loai": 0
+      },
+      "c": {
+        "da_duyet": 162,
+        "bo_qua_mau_thuan": 6,
+        "phien_ban": 1,
+        "tong_muc": 168
+      },
+      "c-trich": {
+        "da_duyet": 162,
+        "bo_qua_mau_thuan": 6,
+        "phien_ban": 1,
+        "tong_muc": 168,
+        "muc_them": 168,
+        "muc_khong_luu_duoc": 0
+      }
+    },
+    {
+      "luot": 2,
+      "de_xuat": {
+        "added": 145,
+        "skipped": 0,
+        "parts": 4,
+        "flags": 7,
+        "muc_da_co_dua_vao": 86,
+        "so_loai": 0
+      },
+      "c": {
+        "da_duyet": 138,
+        "bo_qua_mau_thuan": 7,
+        "phien_ban": 1,
+        "tong_muc": 145
+      },
+      "c-trich": {
+        "da_duyet": 138,
+        "bo_qua_mau_thuan": 7,
+        "phien_ban": 1,
+        "tong_muc": 145,
+        "muc_them": 145,
+        "muc_khong_luu_duoc": 0
+      }
+    },
+    {
+      "luot": 3,
+      "de_xuat": {
+        "added": 148,
+        "skipped": 0,
+        "parts": 4,
+        "flags": 5,
+        "muc_da_co_dua_vao": 88,
+        "so_loai": 0
+      },
+      "c": {
+        "da_duyet": 143,
+        "bo_qua_mau_thuan": 5,
+        "phien_ban": 1,
+        "tong_muc": 148
+      },
+      "c-trich": {
+        "da_duyet": 143,
+        "bo_qua_mau_thuan": 5,
+        "phien_ban": 1,
+        "tong_muc": 148,
+        "muc_them": 148,
+        "muc_khong_luu_duoc": 0
+      }
+    }
+  ]
+}
