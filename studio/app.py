@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 
-from . import auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, models, query, rdf, sources, store, tai_khoan
+from . import auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, models, nli, query, rdf, sources, store, tai_khoan
 from .cau_truc import CauTruc
 from .tai_khoan import TaiKhoan
 
@@ -368,7 +368,7 @@ def board(request: Request, domain: str) -> dict[str, Any]:
             "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses, "chua_chot": chua_chot,
             "flags": doc.get("flags", []), "cham": doc.get("cham", {}), "lech": extract.kiem_lai(domain),
             "mau_thuan_mo": sum(1 for i in doc["items"] if i.get("status") == "da_duyet" and store.co_mo(doc, i["id"])),
-            "cham_mac_dinh": _cham_mac_dinh(),
+            "cham_mac_dinh": _cham_mac_dinh(), "nli_san_sang": nli.san_sang(),
             "mcp_cmd": f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"}
 
 
@@ -421,6 +421,15 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
         raise HTTPException(400, "Chưa có tài liệu nào.")
     cham = _cham_mac_dinh() if body.cham is None else body.cham
     return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham)
+
+
+@app.post("/api/{domain}/nli")
+def gan_nli(request: Request, domain: str) -> dict:
+    """Gắn nhãn NLI (câu trích có kéo theo định nghĩa không) cho mục chưa có nhãn, chạy nền."""
+    _guard(store.load, domain)
+    if not nli.san_sang():
+        raise HTTPException(400, "Chưa cài gói nli (uv sync --extra nli).")
+    return _guard(jobs.start_nli, domain, by=_nguoi(request).ten)
 
 
 class Decision(BaseModel):

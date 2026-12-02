@@ -518,7 +518,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const job = data.job || {};
     if (job.state === "dang_chay") {
       return `<div class="card working" aria-live="polite"><span class="spinner" aria-hidden="true"></span>
-        <div><div class="t-card" style="font-weight:500">Máy đang đọc tài liệu và đề xuất</div>
+        <div><div class="t-card" style="font-weight:500">${job.viec === "nli" ? "Máy đang gắn nhãn NLI cho từng mục" : "Máy đang đọc tài liệu và đề xuất"}</div>
         <div class="t-dim" style="font-size:var(--fs-small); margin-top:2px">${esc(job.message || "Bắt đầu")}</div>
         <div class="t-faint" style="margin-top:4px">Đã <span data-since="${esc(job.started_at || "")}">${job.started_at ? since(job.started_at) : ""}</span> · Bước này thường mất vài phút, không phải bị treo. Bạn có thể duyệt mục cũ trong lúc chờ.</div></div></div>`;
     }
@@ -533,7 +533,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     }
     if (job.state === "xong") {
       const rej = (job.result && job.result.rejected) || [];
-      return `<div class="card"><div class="okline">${icon("circle-check")}<span>Lần đề xuất gần nhất: ${esc(job.message || "")}.</span>
+      return `<div class="card"><div class="okline">${icon("circle-check")}<span>${job.viec === "nli" ? "Lần gắn nhãn NLI gần nhất" : "Lần đề xuất gần nhất"}: ${esc(job.message || "")}.</span>
           ${data.summary.de_xuat ? `<button class="link" data-view="review">Đi duyệt ${data.summary.de_xuat} mục</button>` : ""}</div>
         ${rej.length ? `<details style="margin-top:12px"><summary>${rej.length} mục bị loại vì câu trích không khớp tài liệu hoặc trỏ tới thực thể không có</summary>
           <ul class="list" style="margin-top:8px">${rej.map((r) => `<li><span class="grow" title="${esc(r.name || r.id)}">${esc(r.name || r.id)}</span><span class="t-caption">${esc(r.reason)}</span></li>`).join("")}</ul></details>` : ""}</div>`;
@@ -560,6 +560,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const proposeHtml = editable ? `<div class="spread" style="margin-top:14px">
             <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.
               <label class="chk" title="Sau khi đề xuất, một model đọc lại từng mục và đánh dấu mục có định nghĩa không khớp tài liệu. Tốn thêm lời gọi model. Máy chấm không loại mục nào."><input type="checkbox" id="cham-chon" ${chamChon() ? "checked" : ""} ${busy || running ? "disabled" : ""}> Nhờ máy chấm đọc lại trước khi tôi duyệt</label></span>
+            ${data.nli_san_sang ? `<button class="btn btn-ghost" data-nli title="Mô hình NLI chạy trên máy xét câu trích của từng mục có kéo theo định nghĩa không. Không loại mục nào." ${busy || running || !data.items.length ? "disabled" : ""}>${icon("scale")}Gắn nhãn NLI</button>` : ""}
             <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
           </div>` : "";
     return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
@@ -692,7 +693,12 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const lech = l ? `<div class="flag flag-soft">${icon("file-warning")}<div><b>${esc(LECH[l.tinh_trang] || l.tinh_trang)}</b>
         ${l.tinh_trang === "doi_dong" ? ` Dòng hiện tại: ${esc(l.dong_moi)}.` : ""}
         <span class="t-caption" style="display:block">${l.con_ban_ghim ? `Bản tài liệu lúc đề xuất vẫn được giữ${canDuyet() ? `: <a class="link" target="_blank" rel="noopener" href="${D()}/ghim/${esc((i.source || {}).sha256 || "")}">mở bản đó</a>` : ""}.` : "Mục này được đề xuất trước khi Studio giữ bản tài liệu theo lượt."}</span></div></div>` : "";
-    return co + cham + lech;
+    // Nhãn NLI: mô hình nhỏ chạy trên máy xét câu trích có nói đúng điều định nghĩa nói không. Chỉ hiện khi không kéo theo.
+    const n = i.nli;
+    const nliHtml = i.status === "de_xuat" && n && n.nhan !== "keo_theo"
+      ? `<div class="flag flag-soft">${icon("scale")}<div><b>${n.nhan === "mau_thuan" ? "Câu trích có vẻ nói ngược định nghĩa." : "Câu trích chưa đủ để suy ra định nghĩa."}</b>
+          <span class="t-caption" style="display:block">Nhãn NLI (độ tin ${Math.round((n.diem || 0) * 100)}%), chỉ để tham khảo. Bạn vẫn là người quyết định.</span></div></div>` : "";
+    return co + cham + nliHtml + lech;
   }
 
   function itemHtml(i) {
@@ -1398,6 +1404,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.new !== undefined) createDomain();
     else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
     else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", { cham: chamChon() }));
+    else if (b.dataset.nli !== undefined) act("nli", () => post(D() + "/nli", {}));
     else if (b.dataset.ctDoc) {
       const ten = b.dataset.ctDoc;
       cauTruc.xong = "";
