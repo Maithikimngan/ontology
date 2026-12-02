@@ -9,6 +9,12 @@ from . import extract
 from .config import atomic_write, domain_dir
 
 _STATE: dict[str, dict] = {}
+
+
+class DangChay(ValueError):
+    """Bộ đang có việc chạy nền. Route trả 409 (khác lỗi dữ liệu 400)."""
+
+
 _LOCK = threading.Lock()
 
 
@@ -30,7 +36,7 @@ def start(domain: str, names: list[str] | None = None, runner=None, by: str = "n
     `cham`: đề xuất xong thì cho máy chấm đọc lại các mục chờ duyệt (thêm lời gọi model)."""
     with _LOCK:
         if _STATE.get(domain, {}).get("state") == "dang_chay":
-            raise ValueError("Đang đề xuất cho bộ này, chờ xong đã.")
+            raise DangChay("Đang đề xuất cho bộ này, chờ xong đã.")
         _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu", "by": by}
 
     def progress(msg: str) -> None:
@@ -78,12 +84,14 @@ def _chay_nen(domain: str, by: str, ten: str, viec) -> dict:
     """Chạy `viec(progress) -> (result, message)` ở nền theo cùng khoá một-việc-mỗi-bộ như đề xuất."""
     with _LOCK:
         if _STATE.get(domain, {}).get("state") == "dang_chay":
-            raise ValueError("Đang có việc chạy cho bộ này, chờ xong đã.")
+            raise DangChay("Đang có việc chạy cho bộ này, chờ xong đã.")
         _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu", "by": by, "viec": ten}
 
     def progress(msg: str) -> None:
         with _LOCK:
             _STATE[domain]["message"] = msg
+
+    tep = domain_dir(domain) / "last_job.json"  # lấy đường dẫn ngay, không đọc lại cấu hình từ thread nền
 
     def work() -> None:
         try:
@@ -93,7 +101,7 @@ def _chay_nen(domain: str, by: str, ten: str, viec) -> dict:
             final = {"state": "loi", "message": str(exc)[:500]}
         with _LOCK:
             final.update(started_at=_STATE[domain]["started_at"], by=by, viec=ten, finished_at=_now())
-        atomic_write(domain_dir(domain) / "last_job.json", json.dumps(final, ensure_ascii=False, indent=2))
+        atomic_write(tep, json.dumps(final, ensure_ascii=False, indent=2))
         with _LOCK:
             _STATE.pop(domain, None)
 

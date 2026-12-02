@@ -113,6 +113,8 @@ def _chi_server() -> None:
 def _guard(fn, *a, **kw):
     try:
         return fn(*a, **kw)
+    except jobs.DangChay as exc:
+        raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -426,7 +428,8 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
 @app.post("/api/{domain}/nli")
 def gan_nli(request: Request, domain: str) -> dict:
     """Gắn nhãn NLI (câu trích có kéo theo định nghĩa không) cho mục chưa có nhãn, chạy nền."""
-    _guard(store.load, domain)
+    if not _guard(store.load, domain)["items"]:
+        raise HTTPException(400, "Chưa có mục nào.")
     if not nli.san_sang():
         raise HTTPException(400, "Chưa cài gói nli (uv sync --extra nli).")
     return _guard(jobs.start_nli, domain, by=_nguoi(request).ten)
