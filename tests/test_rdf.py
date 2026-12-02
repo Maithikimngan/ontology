@@ -114,8 +114,8 @@ def test_iri_khong_va_cham():
 def test_shacl_bat_nguon_xau():
     """Tệp rỗng, dòng là bool hoặc 0, mục không có câu trích: xuất được, nhưng SHACL không cho qua."""
     khong_nguon = {k: v for k, v in _items()[0].items() if k != "source"}
-    for bo, it in (("tep_rong", dict(_items()[0], source={"file": "", "line": 1, "quote": "abc"})),
-                   ("khong_nguon", khong_nguon)):
+    for bo, it in (("tep-rong", dict(_items()[0], source={"file": "", "line": 1, "quote": "abc"})),
+                   ("khong-nguon", khong_nguon)):
         n = _chot(bo, [it])
         ok, _ = rdf.kiem_shacl(rdf.version_ttl(bo, n))
         assert not ok, bo
