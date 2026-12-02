@@ -41,18 +41,18 @@ def _g(ttl):
 def test_ttl_parse_lai():
     n = _chot("thu", _items())
     g = _g(rdf.version_ttl("thu", n))
-    c = URIRef("urn:onto:thu/ho_so")
+    c = URIRef("urn:onto:thu/muc/ho_so")
     assert (c, RDF.type, SKOS.Concept) in g
     assert (c, SKOS.prefLabel, Literal("Hồ sơ", lang="vi")) in g
-    assert (c, SKOS.inScheme, URIRef("urn:onto:thu/v1")) in g
+    assert (c, SKOS.inScheme, URIRef("urn:onto:thu/ban-chot/v1")) in g
     ex = g.value(c, PROV.wasDerivedFrom)
     assert g.value(ex, OS.quote) == Literal("Hồ sơ là một lần làm việc")
     assert g.value(ex, OS.sha256) == Literal(SHA)
     assert int(g.value(ex, OS.line)) == 3
-    r = URIRef("urn:onto:thu/ho_so_cua_ho")
+    r = URIRef("urn:onto:thu/muc/ho_so_cua_ho")
     assert (r, RDF.type, OS.Relation) in g
     assert g.value(r, OS["from"]) == c
-    assert g.value(URIRef("urn:onto:thu/v1"), PROV.wasAttributedTo) is not None
+    assert g.value(URIRef("urn:onto:thu/ban-chot/v1"), PROV.wasAttributedTo) is not None
 
 
 def test_ttl_qua_shacl():
@@ -69,7 +69,7 @@ def test_ttl_ky_tu_kho():
     n = _chot("thu", items)
     ttl = rdf.version_ttl("thu", n)
     g = _g(ttl)
-    c = URIRef("urn:onto:thu/a%2Fb%20c")
+    c = URIRef("urn:onto:thu/muc/a%2Fb%20c")
     assert str(g.value(c, SKOS.prefLabel)) == unicodedata.normalize("NFC", ten_nfd)
     ok, bao_cao = rdf.kiem_shacl(ttl)
     assert ok, bao_cao
@@ -82,7 +82,7 @@ def test_ttl_quan_he_toi_quan_he():
     n = _chot("thu", items)
     ttl = rdf.version_ttl("thu", n)
     g = _g(ttl)
-    assert g.value(URIRef("urn:onto:thu/qh2"), OS["from"]) == URIRef("urn:onto:thu/ho_so_cua_ho")
+    assert g.value(URIRef("urn:onto:thu/muc/qh2"), OS["from"]) == URIRef("urn:onto:thu/muc/ho_so_cua_ho")
     ok, bao_cao = rdf.kiem_shacl(ttl)
     assert ok, bao_cao
 
@@ -99,6 +99,30 @@ def test_shacl_bat_loi():
     g2.set((ex, OS.sha256, Literal("khong-phai-sha")))
     ok, _ = rdf.kiem_shacl(g2.serialize(format="turtle"))
     assert not ok
+
+
+def test_iri_khong_va_cham():
+    """Mã mục trùng tên bản chốt hoặc tên người chốt không gộp node."""
+    items = [dict(_items()[0], id="v1"), dict(_items()[1], id="po")]
+    n = _chot("thu", items, by="po")
+    g = _g(rdf.version_ttl("thu", n))
+    assert (URIRef("urn:onto:thu/ban-chot/v1"), RDF.type, SKOS.Concept) not in g
+    assert len(set(g.subjects(RDF.type, SKOS.Concept))) == 2
+    assert g.value(URIRef("urn:onto:thu/ban-chot/v1"), PROV.wasAttributedTo) != URIRef("urn:onto:thu/muc/po")
+
+
+def test_shacl_bat_nguon_xau():
+    """Tệp rỗng, dòng là bool hoặc 0, mục không có câu trích: xuất được, nhưng SHACL không cho qua."""
+    khong_nguon = {k: v for k, v in _items()[0].items() if k != "source"}
+    for bo, it in (("tep_rong", dict(_items()[0], source={"file": "", "line": 1, "quote": "abc"})),
+                   ("khong_nguon", khong_nguon)):
+        n = _chot(bo, [it])
+        ok, _ = rdf.kiem_shacl(rdf.version_ttl(bo, n))
+        assert not ok, bo
+    bo = "dong"
+    n = _chot(bo, [dict(_items()[0], source=dict(_items()[0]["source"], line=True))])
+    g = _g(rdf.version_ttl(bo, n))
+    assert not list(g.objects(None, OS.line))  # bool không thành số dòng
 
 
 def test_ttl_du_lieu_cu():
@@ -120,7 +144,7 @@ def test_ttl_ban_chot_co_noi_khac():
     f.write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
     ttl = rdf.version_ttl("thu", n)
     g = _g(ttl)
-    assert g.value(URIRef("urn:onto:thu/ho"), OS.conflictingExcerpt) is not None
+    assert g.value(URIRef("urn:onto:thu/muc/ho"), OS.conflictingExcerpt) is not None
     ok, bao_cao = rdf.kiem_shacl(ttl)
     assert ok, bao_cao
 
