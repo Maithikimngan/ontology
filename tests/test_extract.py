@@ -478,3 +478,70 @@ def test_muc_de_xuat_lai_duoi_ma_cu_khong_keo_co(bo_han):
     extract.propose(bo_han, ["b.md"], runner=fake_co([{"id": "muc_khac", "file": "b.md",
                                                        "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10 của tháng sau."}], [lai]))
     assert [f["item"] for f in store.load(bo_han)["flags"]] == ["muc_khac"]
+
+
+# ── Chọn mục đã có theo độ liên quan ─────────────────────────────────────────
+
+def test_chon_muc_lien_quan_vuot_nguong():
+    known = {f"muc_{i}": (f"Mục thứ {i}", f"Mô tả chung số {i}.") for i in range(295)}
+    known["muc_250"] = ("Hạn mức tín dụng", "Giới hạn tối đa được cấp.")
+    da_bo = {f"bo_{i}": f"Mục bỏ {i}" for i in range(5)}
+    da_bo["bo_4"] = "Hạn mức bảo lãnh"
+    van_ban = "Quy định mới về hạn mức tín dụng và hạn mức bảo lãnh áp dụng từ quý sau."
+    chon = extract.chon_muc_da_co(van_ban, known, da_bo)
+    assert len(chon) == extract.MUC_DA_CO_TOI_DA == 200
+    assert "muc_250" in chon
+    assert "bo_4" in chon
+    assert chon[0] == "muc_250"
+    # Các mục cùng 0 điểm giữ nguyên thứ tự lưu.
+    khong_diem = [m for m in chon if m not in ("muc_250", "bo_4")]
+    assert khong_diem == [f"muc_{i}" for i in range(len(khong_diem))]
+
+
+def test_chon_muc_it_giu_thu_tu():
+    known = {
+        "a": ("Hồ sơ", "Tập giấy tờ."),
+        "b": ("Biểu mẫu", "Mẫu khai."),
+        "c": ("Hạn mức tín dụng", "Giới hạn vay."),
+    }
+    da_bo = {"d": "Tài sản bảo đảm"}
+    chon = extract.chon_muc_da_co("Điều chỉnh hạn mức tín dụng.", known, da_bo, toi_da=10)
+    assert chon == ["a", "b", "c", "d"]
+
+
+def test_propose_prompt_co_muc_lien_quan():
+    store.create("lq", "Liên quan")
+    sources.add("lq", "goc.md", "Tài liệu gốc về các quy tắc nghiệp vụ.\n".encode())
+    muc = [
+        {"id": f"muc_{i}", "kind": "thuc_the", "name": f"Thực thể {i}", "definition": f"Khái niệm số {i}.",
+         "certainty": "chac", "note": "",
+         "source": {"file": "goc.md", "line": 1, "quote": "Tài liệu gốc về các quy tắc nghiệp vụ."}}
+        for i in range(10)
+    ]
+    muc[8]["name"] = "Hạn mức tín dụng"
+    muc[8]["definition"] = "Tối đa 500 triệu đồng mỗi khách hàng."
+    store.add_items("lq", muc)
+
+    sources.add("lq", "moi.md", "Chính sách mới: hạn mức tín dụng nâng lên 1 tỷ đồng.\n".encode())
+    seen = []
+
+    def runner(prompt: str) -> str:
+        seen.append(prompt)
+        return json.dumps({"items": []})
+
+    res = extract.propose("lq", ["moi.md"], runner=runner, toi_da_da_co=3)
+    assert res["muc_da_co_dua_vao"] == 3
+    assert "muc_8 (Hạn mức tín dụng)" in seen[0]
+    assert "muc_9 (Thực thể 9)" not in seen[0]
+
+
+def test_chon_muc_trong_so_ten_va_bo_tu_ngan():
+    known = {
+        "tu_ngan": ("A B C", "x y z"),
+        "khop_dn": ("Không liên quan", "hạn mức tối đa"),  # 2 từ khớp định nghĩa -> 2 điểm
+        "khop_ten": ("Hạn", "không trùng gì"),             # 1 từ khớp tên -> 3 điểm
+    }
+    chon = extract.chon_muc_da_co("A B C x y z hạn mức", known, {}, toi_da=2)
+    assert chon == ["khop_ten", "khop_dn"]
+
+
