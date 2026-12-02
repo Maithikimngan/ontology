@@ -339,7 +339,7 @@ def _nhap_mat_khau() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="onto-user", description="Quản lý tài khoản Ontology Studio (chế độ server).")
+    ap = argparse.ArgumentParser(prog="onto-user", description="Quản lý tài khoản VerbaOnto (chế độ server).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     p = sub.add_parser("add", help="thêm tài khoản")
     p.add_argument("ten")

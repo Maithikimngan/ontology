@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Bật/tắt dịch vụ nền (launchd) để Ontology Studio tự chạy khi đăng nhập máy.
+# Bật/tắt dịch vụ nền (launchd) để VerbaOnto tự chạy khi đăng nhập máy.
 #   scripts/service.sh install   cài và bật
 #   scripts/service.sh restart   khởi động lại (sau khi sửa code)
 #   scripts/service.sh uninstall gỡ
