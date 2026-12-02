@@ -516,22 +516,30 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   function jobHtml() {
     const job = data.job || {};
+    const laRaSoat = job.loai === "ra_soat";
     if (job.state === "dang_chay") {
       return `<div class="card working" aria-live="polite"><span class="spinner" aria-hidden="true"></span>
-        <div><div class="t-card" style="font-weight:500">Máy đang đọc tài liệu và đề xuất</div>
+        <div><div class="t-card" style="font-weight:500">${laRaSoat ? "Máy đang rà mâu thuẫn toàn bộ ontology" : "Máy đang đọc tài liệu và đề xuất"}</div>
         <div class="t-dim" style="font-size:var(--fs-small); margin-top:2px">${esc(job.message || "Bắt đầu")}</div>
         <div class="t-faint" style="margin-top:4px">Đã <span data-since="${esc(job.started_at || "")}">${job.started_at ? since(job.started_at) : ""}</span> · Bước này thường mất vài phút, không phải bị treo. Bạn có thể duyệt mục cũ trong lúc chờ.</div></div></div>`;
     }
     if (job.state === "loi") {
       const m = data.model || {};
+      const nut = laRaSoat ? "Rà mâu thuẫn toàn bộ" : "Đề xuất";
       const hint = m.gui_toi
-        ? `Kiểm tra cấu hình model và mạng tới ${esc(m.gui_toi)}, rồi bấm Đề xuất lại.`
-        : "Kiểm tra cấu hình model, rồi bấm Đề xuất lại.";
-      return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}Lần đề xuất vừa rồi bị lỗi</div>
+        ? `Kiểm tra cấu hình model và mạng tới ${esc(m.gui_toi)}, rồi bấm ${nut} lại.`
+        : `Kiểm tra cấu hình model, rồi bấm ${nut} lại.`;
+      return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}${laRaSoat ? "Lần rà mâu thuẫn vừa rồi bị lỗi" : "Lần đề xuất vừa rồi bị lỗi"}</div>
         <p class="t-dim" style="margin-top:6px">${esc(job.message || "")}</p>
         <p class="t-faint" style="margin-top:6px">${hint}</p></div>`;
     }
     if (job.state === "xong") {
+      if (laRaSoat) {
+        const rs = job.ra_soat || job.result || {};
+        const tb = job.message || `${rs.co_moi || 0} cờ mới`;
+        return `<div class="card"><div class="okline">${icon("circle-check")}<span>Lần rà mâu thuẫn gần nhất: ${esc(tb)}.</span>
+            ${(data.summary.de_xuat || data.mau_thuan_mo) ? `<button class="link" data-view="review">${data.summary.de_xuat ? `Đi duyệt ${data.summary.de_xuat} mục` : "Đi xem mục có cờ mâu thuẫn"}</button>` : ""}</div></div>`;
+      }
       const rej = (job.result && job.result.rejected) || [];
       return `<div class="card"><div class="okline">${icon("circle-check")}<span>Lần đề xuất gần nhất: ${esc(job.message || "")}.</span>
           ${data.summary.de_xuat ? `<button class="link" data-view="review">Đi duyệt ${data.summary.de_xuat} mục</button>` : ""}</div>
@@ -557,10 +565,14 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
               <span class="t-faint">.md, .txt, .docx, .pdf <span class="term" title="PDF chụp ảnh (scan) không có chữ để máy đọc. Hãy dùng PDF xuất từ Word hoặc bản .docx.">có chữ</span>. Chọn được nhiều tệp một lúc.</span></span>
             <input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx" ${busy || running ? "disabled" : ""}>
           </label>` : "";
+    const coMuc = (data.summary.de_xuat + data.summary.da_duyet) > 0;
     const proposeHtml = editable ? `<div class="spread" style="margin-top:14px">
             <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.
               <label class="chk" title="Sau khi đề xuất, một model đọc lại từng mục và đánh dấu mục có định nghĩa không khớp tài liệu. Tốn thêm lời gọi model. Máy chấm không loại mục nào."><input type="checkbox" id="cham-chon" ${chamChon() ? "checked" : ""} ${busy || running ? "disabled" : ""}> Nhờ máy chấm đọc lại trước khi tôi duyệt</label></span>
-            <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
+            <div class="row" style="gap:10px">
+              <button class="btn btn-secondary btn-lg" data-ra-soat ${busy || running || !coMuc ? "disabled" : ""} title="Đối chiếu toàn bộ các mục trong bộ để tìm cặp nói trái nhau">${icon("scan-search")}${running && data.job.loai === "ra_soat" ? "Đang rà mâu thuẫn…" : "Rà mâu thuẫn toàn bộ"}</button>
+              <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running && data.job.loai !== "ra_soat" ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
+            </div>
           </div>` : "";
     return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
       <p class="t-lead">${editable ? "Tải lên quy định, quy trình, spec, mẫu biểu, rồi bấm Đề xuất ontology. Mỗi mục máy đề xuất đều kèm câu trích nguyên văn để bạn đối chiếu." : "Danh sách tài liệu nguồn của bộ ontology này. Mỗi mục đề xuất đều kèm câu trích nguyên văn để đối chiếu."}</p>
@@ -894,7 +906,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       [total > 0 && !s.de_xuat, s.de_xuat > 0, "Duyệt", total ? `${s.da_duyet + s.da_bo} / ${total}` : "Chưa"],
       [data.versions.length > 0 && !s.de_xuat, false, "Chốt phiên bản", data.versions.length ? `Bản ${data.versions.length}` : "Chưa"],
     ];
-    const state = job === "dang_chay" ? ["Đang đề xuất", ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
+    const state = job === "dang_chay" ? [data.job.loai === "ra_soat" ? "Đang rà mâu thuẫn" : "Đang đề xuất", ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
     return `<aside class="stack">
       <div class="card"><div class="panel-head"><span class="panel-icon">${icon("network")}</span>
         <div style="min-width:0"><div class="t-card" style="font-weight:700; overflow-wrap:anywhere">${esc(data.title)}</div>
@@ -1370,7 +1382,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     if (b.dataset.view) {
       view = b.dataset.view === "back" ? (data ? "docs" : "") : b.dataset.view;
       flash = ""; dtc = dtcMoi();
-      if (view === "review") tab = "de_xuat";
+      if (view === "review") tab = data && !data.summary.de_xuat && data.mau_thuan_mo ? "da_duyet" : "de_xuat";
       if (view === "graph" && !graph.data && !graph.loading) { loadGraph(); return; }
       render();
       if (view === "docs") loadKetNoi();
@@ -1398,6 +1410,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.new !== undefined) createDomain();
     else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
     else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", { cham: chamChon() }));
+    else if (b.dataset.raSoat !== undefined) act("ra-soat", () => post(D() + "/ra-soat", {}));
     else if (b.dataset.ctDoc) {
       const ten = b.dataset.ctDoc;
       cauTruc.xong = "";

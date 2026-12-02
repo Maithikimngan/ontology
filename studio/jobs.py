@@ -12,6 +12,10 @@ _STATE: dict[str, dict] = {}
 _LOCK = threading.Lock()
 
 
+class DangChay(ValueError):
+    """Đã có một việc nền đang chạy cho bộ này."""
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -24,14 +28,12 @@ def status(domain: str) -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"state": "chua_chay"}
 
 
-def start(domain: str, names: list[str] | None = None, runner=None, by: str = "nguoi-duyet", cham: bool = False,
-          cham_runner=None) -> dict:
-    """Bắt đầu đề xuất ở nền; `by` là tên người bấm Đề xuất, lưu vào trạng thái và last_job.json.
-    `cham`: đề xuất xong thì cho máy chấm đọc lại các mục chờ duyệt (thêm lời gọi model)."""
+def _chay_nen(domain: str, by: str, mo_dau: str, loai: str, ten_luong: str,
+              lam) -> dict:
     with _LOCK:
         if _STATE.get(domain, {}).get("state") == "dang_chay":
-            raise ValueError("Đang đề xuất cho bộ này, chờ xong đã.")
-        _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu", "by": by}
+            raise DangChay("Đang chạy việc cho bộ này, chờ xong đã.")
+        _STATE[domain] = {"state": "dang_chay", "loai": loai, "started_at": _now(), "message": mo_dau, "by": by}
 
     def progress(msg: str) -> None:
         with _LOCK:
@@ -39,26 +41,9 @@ def start(domain: str, names: list[str] | None = None, runner=None, by: str = "n
 
     def work() -> None:
         try:
-            kw = {"progress": progress}
-            if runner:
-                kw["runner"] = runner
-            res = extract.propose(domain, names, **kw)
-            message = f"Thêm {res['added']} mục, loại {len(res['rejected'])}"
-            if res.get("flags"):
-                message += f", {res['flags']} chỗ nói khác mục đã có"
-            if cham:
-                try:
-                    kw_cham = {"progress": progress}
-                    if cham_runner:
-                        kw_cham["runner"] = cham_runner
-                    res["cham"] = extract.cham(domain, **kw_cham)
-                    message += f", máy chấm nghi ngờ {res['cham']['nghi_ngo']} mục"
-                except Exception as exc:  # noqa: BLE001 - máy chấm hỏng không được làm mất kết quả đề xuất
-                    res["cham"] = {"loi": str(exc)[:300]}
-                    message += ", máy chấm bị lỗi"
-            final = {"state": "xong", "result": res, "message": message}
+            final = lam(progress)
         except Exception as exc:  # noqa: BLE001 - báo lỗi cho người dùng thấy
-            final = {"state": "loi", "message": str(exc)[:500]}
+            final = {"state": "loi", "loai": loai, "message": str(exc)[:500]}
         with _LOCK:
             final["started_at"] = _STATE[domain]["started_at"]
             final["by"] = by
@@ -69,6 +54,63 @@ def start(domain: str, names: list[str] | None = None, runner=None, by: str = "n
         with _LOCK:
             _STATE.pop(domain, None)
 
-    t = threading.Thread(target=work, daemon=True, name=f"propose-{domain}")
+    t = threading.Thread(target=work, daemon=True, name=ten_luong)
     t.start()
     return {"state": "dang_chay"}
+
+
+def start(domain: str, names: list[str] | None = None, runner=None, by: str = "nguoi-duyet", cham: bool = False,
+          cham_runner=None, ra_soat: bool = False) -> dict:
+    """Bắt đầu đề xuất ở nền; `by` là tên người bấm Đề xuất, lưu vào trạng thái và last_job.json.
+    `ra_soat`: đề xuất xong thì rà mâu thuẫn toàn bộ trước khi máy chấm đọc.
+    `cham`: cho máy chấm đọc lại các mục chờ duyệt (thêm lời gọi model)."""
+    def lam(progress) -> dict:
+        kw = {"progress": progress}
+        if runner:
+            kw["runner"] = runner
+        res = extract.propose(domain, names, **kw)
+        message = f"Thêm {res['added']} mục, loại {len(res['rejected'])}"
+        if res.get("flags"):
+            message += f", {res['flags']} chỗ nói khác mục đã có"
+        if ra_soat:
+            try:
+                kw_rs = {"progress": progress}
+                if runner:
+                    kw_rs["runner"] = runner
+                kq_rs = extract.ra_soat_mau_thuan(domain, **kw_rs)
+                res["ra_soat"] = kq_rs
+                message += f", rà mâu thuẫn: {kq_rs['co_moi']} cờ mới"
+            except Exception as exc:  # noqa: BLE001 - rà mâu thuẫn hỏng không được làm mất kết quả đề xuất
+                res["ra_soat"] = {"loi": str(exc)[:300]}
+                message += ", rà mâu thuẫn bị lỗi"
+        if cham:
+            try:
+                kw_cham = {"progress": progress}
+                if cham_runner:
+                    kw_cham["runner"] = cham_runner
+                res["cham"] = extract.cham(domain, **kw_cham)
+                message += f", máy chấm nghi ngờ {res['cham']['nghi_ngo']} mục"
+            except Exception as exc:  # noqa: BLE001 - máy chấm hỏng không được làm mất kết quả đề xuất
+                res["cham"] = {"loi": str(exc)[:300]}
+                message += ", máy chấm bị lỗi"
+        final: dict = {"state": "xong", "result": res, "message": message}
+        if ra_soat:
+            final["ra_soat"] = res["ra_soat"]
+        return final
+
+    return _chay_nen(domain, by, "Bắt đầu", "de_xuat", f"propose-{domain}", lam)
+
+
+def start_ra_soat(domain: str, runner=None, by: str = "nguoi-duyet") -> dict:
+    """Chạy riêng lượt rà mâu thuẫn toàn bộ các mục chưa bỏ ở nền."""
+    def lam(progress) -> dict:
+        kw = {"progress": progress}
+        if runner:
+            kw["runner"] = runner
+        kq = extract.ra_soat_mau_thuan(domain, **kw)
+        message = f"{kq['co_moi']} cờ mới"
+        if kq["co_ke_thua"]:
+            message += f" ({kq['co_ke_thua']} cờ kế thừa)"
+        return {"state": "xong", "loai": "ra_soat", "result": kq, "ra_soat": kq, "message": message}
+
+    return _chay_nen(domain, by, "Bắt đầu rà mâu thuẫn", "ra_soat", f"ra-soat-{domain}", lam)
