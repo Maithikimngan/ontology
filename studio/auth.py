@@ -54,6 +54,7 @@ QUYEN: dict[tuple[str, str], str | None] = {
     ("GET", "/api/phien"): "xem",
     ("GET", "/api/domains"): "xem",
     ("GET", "/api/{domain}"): "xem",
+    ("GET", "/api/{domain}/thong-ke-duyet"): "xem",
     ("GET", "/api/{domain}/graph"): "xem",
     ("GET", "/api/{domain}/diff"): "xem",
     ("GET", "/api/{domain}/export.yaml"): "xem",

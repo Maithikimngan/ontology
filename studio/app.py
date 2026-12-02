@@ -364,7 +364,14 @@ def board(request: Request, domain: str) -> dict[str, Any]:
     if versions:
         d = store.diff(domain, versions[-1]["version"])
         chua_chot = len(d["added"]) + len(d["removed"]) + len(d["changed"])
-    return {"domain": domain, "title": doc.get("title", domain), "items": doc["items"],
+    items = doc["items"]
+    if tai_khoan.CAP[_nguoi(request).vai_tro] >= tai_khoan.CAP["duyet"]:
+        cache: dict[str, tuple[str, list[str]] | None] = {}
+        items = []
+        for it in doc["items"]:
+            bc = store.bang_chung_muc(domain, it, _cache=cache)
+            items.append({**it, "bang_chung": bc} if bc is not None else it)
+    return {"domain": domain, "title": doc.get("title", domain), "items": items,
             "summary": store.summary(domain, doc), "sources": sources.listing(domain),
             "versions": versions, "job": jobs.status(domain), "model": models.thong_tin(),
             "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses, "chua_chot": chua_chot,
@@ -450,13 +457,19 @@ class Decision(BaseModel):
     action: str
     changes: dict[str, str] | None = None
     note: str = ""
+    giay: float | None = None
 
 
 @app.post("/api/{domain}/decide")
 def decide(request: Request, domain: str, body: Decision) -> dict:
     item = _guard(store.decide, domain, body.item_id, body.action, by=_nguoi(request).ten, changes=body.changes,
-                  note=body.note)
+                  note=body.note, giay=body.giay)
     return {"item": item, "summary": store.summary(domain)}
+
+
+@app.get("/api/{domain}/thong-ke-duyet")
+def thong_ke_duyet(request: Request, domain: str) -> dict:
+    return _guard(store.thong_ke_duyet, domain)
 
 
 class DuyetTatCa(BaseModel):

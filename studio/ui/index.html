@@ -150,6 +150,9 @@ select.field { width:auto; padding-right:8px; }
 .item .rel { display:flex; align-items:center; gap:8px; margin-top:8px; color:var(--text-dim); font-size:var(--fs-small); flex-wrap:wrap; }
 .item .rel b { font-weight:500; color:var(--text); padding:2px 8px; border-radius:var(--r-sm); background:var(--raised); }
 .quote { margin-top:12px; padding:10px 14px; border-left:3px solid var(--card-border); background:var(--canvas); border-radius:0 var(--r) var(--r) 0; font-size:var(--fs-small); color:var(--text-dim); word-break:break-word; }
+.quote-bc { border-left-color:var(--accent); }
+.quote .bc-text { white-space:pre-wrap; }
+.quote .trich { font-weight:700; color:var(--text); background:var(--accent-soft); padding:0 2px; border-radius:3px; }
 .quote cite { display:flex; align-items:center; gap:6px; margin-top:6px; font-style:normal; font-size:var(--fs-caption); color:var(--text-faint); }
 .quote cite svg { width:13px; height:13px; }
 .item .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center; }
@@ -326,6 +329,9 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
   let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
+  let theThayLuc = {};      // mã mục -> mốc ms khi thẻ >= 50% trong khung nhìn
+  let mocQuyetDinhCuoi = 0; // mốc ms của lần quyết định thành công gần nhất
+  let cardObs = null;       // IntersectionObserver theo dõi thẻ chờ duyệt
   // Cấu trúc dữ liệu vừa đọc (chưa lưu): nằm ngoài docsHtml() để poll và ô tìm không làm mất ô đã chọn.
   const CT_CHON_SAN = 50;
   let cauTruc = { ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "" };
@@ -718,9 +724,68 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     return co + cham + nliHtml + lech;
   }
 
+  function toDamTrich(doan, quote) {
+    if (!quote) return esc(doan);
+    const idx = doan.indexOf(quote);
+    if (idx >= 0) {
+      return esc(doan.slice(0, idx)) + `<mark class="trich">${esc(doan.slice(idx, idx + quote.length))}</mark>` + esc(doan.slice(idx + quote.length));
+    }
+    const q = quote.trim();
+    if (q) {
+      const pat = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+      const m = new RegExp(pat).exec(doan);
+      if (m) {
+        return esc(doan.slice(0, m.index)) + `<mark class="trich">${esc(m[0])}</mark>` + esc(doan.slice(m.index + m[0].length));
+      }
+    }
+    return esc(doan);
+  }
+
+  function bangChungHtml(i) {
+    const src = i.source || {};
+    const bc = i.bang_chung;
+    if (bc && bc.doan) {
+      const dong = bc.tu_dong != null && bc.den_dong != null ? ` (dòng ${bc.tu_dong}–${bc.den_dong})` : "";
+      return `<blockquote class="quote quote-bc"><div class="bc-text">${toDamTrich(bc.doan, src.quote || "")}</div><cite>${icon("file-text")}<span class="mono">${esc(src.file)} · dòng ${esc(src.line)}${esc(dong)}</span></cite></blockquote>`;
+    }
+    if (src.quote) {
+      return `<blockquote class="quote">“<strong class="trich">${esc(src.quote)}</strong>”<cite>${icon("file-text")}<span class="mono">${esc(src.file)} · dòng ${esc(src.line)}</span></cite></blockquote>`;
+    }
+    return "";
+  }
+
+  function ngungQuanSat() {
+    if (cardObs) { cardObs.disconnect(); cardObs = null; }
+  }
+
+  function quanSatThe() {
+    ngungQuanSat();
+    if (view !== "review" || tab !== "de_xuat" || !canDuyet() || !window.IntersectionObserver) return;
+    const cards = root.querySelectorAll('article.item[data-status="de_xuat"][data-item-id]');
+    if (!cards.length) return;
+    cardObs = new IntersectionObserver((entries) => {
+      const now = Date.now();
+      for (const e of entries) {
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+          const id = e.target.dataset.itemId;
+          if (id && !theThayLuc[id]) theThayLuc[id] = now;
+        }
+      }
+    }, { threshold: 0.5 });
+    cards.forEach((el) => cardObs.observe(el));
+  }
+
+  function giayCua(id) {
+    const thay = theThayLuc[id] || 0;
+    const moc = Math.max(thay, mocQuyetDinhCuoi);
+    if (!moc) return null;
+    const g = (Date.now() - moc) / 1000;
+    return g > 0 ? Math.round(g * 100) / 100 : null;
+  }
+
   function itemHtml(i) {
     const c = CERT[i.certainty] || [i.certainty, "var(--unknown)", ""];
-    const id = esc(i.id), src = i.source || {}, dis = busy ? "disabled" : "";
+    const id = esc(i.id), dis = busy ? "disabled" : "";
     const editable = canDuyet();
     const dec = lastDecider(i);
     const head = `<div class="item-head"><h3 class="t-card">${esc(i.name)}</h3>
@@ -751,11 +816,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         ${i.review_note ? `<span>Ghi chú: ${esc(i.review_note)}</span>` : ""}
         ${editable ? `<button class="link" style="margin-left:auto" data-act="mo_lai" data-id="${id}" ${dis}>Mở lại</button>` : ""}</div>`;
     }
-    return `<article class="card item">${head}
+    return `<article class="card item" data-item-id="${id}" data-status="${esc(i.status)}">${head}
+      ${bangChungHtml(i)}
       ${i.definition && !(editable && editing === i.id) ? `<p class="def">${esc(i.definition)}</p>` : ""}
       ${i.kind === "quan_he" ? `<div class="rel"><b>${esc(nameOf(i.from))}</b>${icon("arrow-right")}<b>${esc(nameOf(i.to))}</b></div>` : ""}
       ${i.note ? `<p class="t-faint" style="margin-top:6px">${esc(i.note)}</p>` : ""}
-      ${src.quote ? `<blockquote class="quote">“${esc(src.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(src.file)} · dòng ${esc(src.line)}</span></cite></blockquote>` : ""}
       ${canhBaoHtml(i)}
       ${body}</article>`;
   }
@@ -1320,6 +1385,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   /* ---------- vẽ ---------- */
   function render() {
+    ngungQuanSat();
     destroyCy(view === "graph");
     userBar.innerHTML = userBarHtml();
     side.innerHTML = sideHtml();
@@ -1339,6 +1405,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         : `${flashHtml()}<div class="card"><div class="empty"><div class="ring">${icon("folder")}</div><div class="e-title">Chưa có bộ ontology nào</div><div class="t-caption">Nhờ quản trị tạo bộ đầu tiên.</div></div></div>`;
     } else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : view === "graph" ? graphHtml() : docsHtml());
     if (window.lucide) lucide.createIcons();
+    quanSatThe();
     if (view === "graph" && data && graph.data && graph.data.nut.length && window.cytoscape) mountGraph(false);
     if ((view === "new" || !domains.length) && canQuanTri() && view !== "accounts") { const f = document.getElementById("nd-title"); if (f && !busy) f.focus(); }
   }
@@ -1355,6 +1422,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   function selectDomain(d) {
     domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null; resetGraph();
     cauTruc = ctMoi(); dtc = dtcMoi();
+    theThayLuc = {}; mocQuyetDinhCuoi = 0;
     history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
   }
   function upload(fileList) {
@@ -1409,6 +1477,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         const ids = dtc.ids.slice();
         act("dtc", async () => {
           const r = await post(D() + "/duyet-tat-ca", { ids });
+          mocQuyetDinhCuoi = Date.now();
           dtc = dtcMoi();
           dtc.ketQua = `Đã duyệt ${r.da_duyet} mục.` + (r.bo_qua_mau_thuan
             ? ` Còn ${r.bo_qua_mau_thuan} mục các nguồn nói khác nhau: ghi căn cứ rồi đồng ý từng mục.` : "");
@@ -1441,14 +1510,37 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       });
     }
     else if (b.dataset.save) {
+      const id = b.dataset.save;
       const changes = { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
             note = document.getElementById("e-note").value;
+      const payload = { item_id: id, action: "sua", changes, note };
+      const giay = giayCua(id);
+      if (giay !== null) payload.giay = giay;
       dtc = dtcMoi();
-      act("save", async () => { await post(D() + "/decide", { item_id: b.dataset.save, action: "sua", changes, note }); editing = null; invalidateGraph(); });
+      act("save", async () => {
+        await post(D() + "/decide", payload);
+        mocQuyetDinhCuoi = Date.now();
+        delete theThayLuc[id];
+        editing = null;
+        invalidateGraph();
+      });
     } else if (b.dataset.act) {
-      const id = b.dataset.id, note = drafts[id] || "";
+      const id = b.dataset.id, action = b.dataset.act, note = drafts[id] || "";
+      const payload = { item_id: id, action, note };
+      if (action !== "mo_lai") {
+        const giay = giayCua(id);
+        if (giay !== null) payload.giay = giay;
+      }
       dtc = dtcMoi();
-      act("decide", async () => { await post(D() + "/decide", { item_id: id, action: b.dataset.act, note }); delete drafts[id]; invalidateGraph(); });
+      act("decide", async () => {
+        await post(D() + "/decide", payload);
+        if (action !== "mo_lai") {
+          mocQuyetDinhCuoi = Date.now();
+          delete theThayLuc[id];
+        }
+        delete drafts[id];
+        invalidateGraph();
+      });
     } else if (b.dataset.freeze !== undefined) {
       act("freeze", async () => { await post(D() + "/versions", { note: drafts.freeze || "" }); drafts.freeze = ""; invalidateGraph(); });
     } else if (b.dataset.diff !== undefined) {
