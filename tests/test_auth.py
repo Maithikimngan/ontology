@@ -160,7 +160,7 @@ def _route_hien_co():
 
 
 def _dien(path: str) -> str:
-    gia_tri = {"domain": "thue", "name": "khong-co.md", "ten": "muc-tieu", "path": "fonts.css"}
+    gia_tri = {"domain": "thue", "name": "khong-co.md", "ten": "muc-tieu", "path": "fonts.css", "n": "1"}
     return re.sub(r"\{(\w+)(?::\w+)?\}", lambda m: gia_tri.get(m.group(1), "x"), path)
 
 
