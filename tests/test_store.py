@@ -35,7 +35,7 @@ def test_create_and_list(bo):
 def test_add_items_never_overwrites_reviewed(bo):
     store.decide(bo, "ho", "sua", by="po", changes={"name": "Hộ cá thể"})
     res = store.add_items(bo, [dict(_items()[1], name="Bị ghi đè")])
-    assert res == {"added": 0, "skipped": 1}
+    assert res == {"added": 0, "skipped": 1, "thay": 0}
     assert next(i for i in store.load(bo)["items"] if i["id"] == "ho")["name"] == "Hộ cá thể"
 
 

@@ -433,6 +433,15 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
     return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham, ra_soat=body.ra_soat)
 
 
+@app.post("/api/{domain}/sources/{name}/cap-nhat")
+def cap_nhat(request: Request, domain: str, name: str) -> dict:
+    """Tài liệu đã tải lại: mục mất câu trích về hàng duyệt, đề xuất trên vùng đổi (chạy nền)."""
+    doc = _guard(store.load, domain)
+    if not any((i.get("source") or {}).get("file") == name and i.get("status") != "da_bo" for i in doc["items"]):
+        raise HTTPException(400, f"Chưa có mục nào lấy từ tài liệu {name}.")
+    return _guard(jobs.start_cap_nhat, domain, name, by=_nguoi(request).ten)
+
+
 @app.post("/api/{domain}/ra-soat")
 def ra_soat(request: Request, domain: str) -> dict:
     doc = _guard(store.load, domain)
