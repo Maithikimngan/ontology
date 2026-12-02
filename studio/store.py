@@ -14,6 +14,8 @@ Phiên bản: "chốt" chụp lại toàn bộ mục đã duyệt vào versions/
 from __future__ import annotations
 
 import json
+import math
+import statistics
 import threading
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -26,8 +28,10 @@ from .config import atomic_write, data_dir, domain_dir
 KINDS = ("thuc_the", "thuoc_tinh", "quan_he", "trang_thai", "luat", "quy_dinh")
 CERTAINTY = ("chac", "can_doi_chieu", "mau_thuan")
 ACTIONS = ("dong_y", "sua", "bo", "mo_lai")
+QUYET_DINH_DUYET = ("dong_y", "sua", "bo")
 STATUSES = ("de_xuat", "da_duyet", "da_bo")
 EDITABLE = ("name", "definition")
+XEM_TOI_DA_GIAY = 3600
 _LOCK = threading.RLock()
 
 
@@ -166,7 +170,7 @@ def set_cham(domain: str, ket_qua: dict[str, dict], da_doc: Optional[dict[str, t
 
 
 def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional[dict] = None,
-           note: str = "") -> dict[str, Any]:
+           note: str = "", giay: Optional[float] = None) -> dict[str, Any]:
     if action not in ACTIONS:
         raise ValueError(f"Thao tác không hợp lệ: {action}. Chỉ nhận: {', '.join(ACTIONS)}.")
     note = (note or "").strip()
@@ -204,6 +208,14 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         if note:
             entry["note"] = note
             item["review_note"] = note
+        if action in QUYET_DINH_DUYET and giay is not None and not isinstance(giay, bool) and isinstance(giay, (int, float)):
+            g = float(giay)
+            if math.isfinite(g) and g > 0:
+                if g > XEM_TOI_DA_GIAY:
+                    entry["giay"] = float(XEM_TOI_DA_GIAY)
+                    entry["kep"] = True
+                else:
+                    entry["giay"] = g
         if action in ("dong_y", "sua"):
             # Người đã duyệt mục và ghi căn cứ khi thấy cờ: đóng cờ, ghi ai và lúc nào. Bỏ mục không đóng cờ (bỏ không
             # đòi căn cứ), nên mở lại rồi duyệt vẫn phải ghi căn cứ. Mở lại mục không mở lại cờ đã đóng.
@@ -213,6 +225,76 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         item.setdefault("history", []).append(entry)
         _save(domain, doc)
         return item
+
+
+def _tong_hop_duyet(cac_muc: list[tuple[str, float]]) -> dict[str, Any]:
+    so_the = len(cac_muc)
+    if not so_the:
+        return {
+            "so_the": 0,
+            "giay_tb": 0.0,
+            "giay_trung_vi": 0.0,
+            "ti_le": {a: 0.0 for a in QUYET_DINH_DUYET},
+        }
+    ds_giay = [g for _, g in cac_muc]
+    return {
+        "so_the": so_the,
+        "giay_tb": statistics.fmean(ds_giay),
+        "giay_trung_vi": float(statistics.median(ds_giay)),
+        "ti_le": {a: sum(1 for act, _ in cac_muc if act == a) / so_the for a in QUYET_DINH_DUYET},
+    }
+
+
+def thong_ke_duyet(domain: str, doc: Optional[dict] = None) -> dict[str, Any]:
+    """Thống kê công duyệt từ các dòng lịch sử có `giay` (bỏ qua duyệt hàng loạt và quyết định không ghi thời gian)."""
+    doc = doc or load(domain)
+    tat_ca: list[tuple[str, float]] = []
+    theo_nguoi: dict[str, list[tuple[str, float]]] = {}
+    for item in doc.get("items", []):
+        for h in item.get("history") or []:
+            act = h.get("action")
+            g = h.get("giay")
+            if act not in QUYET_DINH_DUYET or isinstance(g, bool) or not isinstance(g, (int, float)):
+                continue
+            gf = float(g)
+            if not (math.isfinite(gf) and gf > 0):
+                continue
+            tat_ca.append((act, gf))
+            nguoi = h.get("by") or "khong_ro"
+            theo_nguoi.setdefault(nguoi, []).append((act, gf))
+    kq = _tong_hop_duyet(tat_ca)
+    kq["theo_nguoi"] = {nguoi: _tong_hop_duyet(ds) for nguoi, ds in sorted(theo_nguoi.items())}
+    return kq
+
+
+def bang_chung_muc(domain: str, item: dict, *, le: int = 2,
+                   _cache: Optional[dict[str, Optional[tuple[str, list[str]]]]] = None) -> Optional[dict[str, Any]]:
+    """Đoạn văn bản ±`le` dòng quanh câu trích lấy từ bản ghim; trả None nếu thiếu mã băm hoặc không còn bản ghim."""
+    src = item.get("source") or {}
+    sha = src.get("sha256")
+    quote = src.get("quote") or ""
+    if not sha or not quote:
+        return None
+    if _cache is not None and sha in _cache:
+        ban = _cache[sha]
+    else:
+        text = sources.ban_ghim(domain, sha)
+        ban = (text, text.splitlines()) if text is not None else None
+        if _cache is not None:
+            _cache[sha] = ban
+    if ban is None:
+        return None
+    text, lines = ban
+    if not lines:
+        return None
+    line = src.get("line")
+    bd = line if isinstance(line, int) and not isinstance(line, bool) and 1 <= line <= len(lines) else sources.locate(text, quote)
+    if bd is None:
+        return None
+    kt = min(len(lines), bd + quote.count("\n"))
+    tu = max(1, bd - le)
+    den = min(len(lines), kt + le)
+    return {"tu_dong": tu, "den_dong": den, "doan": "\n".join(lines[tu - 1 : den])}
 
 
 def duyet_tat_ca(domain: str, ids: list[str], *, by: str) -> dict[str, int]:
