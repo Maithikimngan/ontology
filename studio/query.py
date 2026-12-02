@@ -9,6 +9,7 @@ từ trong chuỗi đích sau chuẩn hoá; mọi chữ phải khớp, không c�
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 
@@ -146,7 +147,7 @@ def xem_muc(bo: str, ma: str, phien_ban: int | None = None) -> dict:
     r = {"ma": ma, "loai": v.get("kind"), "ten": v.get("name"), "dinh_nghia": v.get("definition") or "",
          "do_chac": v.get("certainty") or "khong_ro", "note": v.get("note") or "",
          "review_note": v.get("review_note") or "", "nguon": _nguon(v)}
-    if v.get("noi_khac"):
+    if v.get("noi_khac") and os.environ.get("ONTO_AN_CANH_BAO") != "1":
         # Lúc chốt mục này còn chỗ tài liệu khác nói khác mà chưa ai xem: agent phải biết để không trả lời chắc chắn.
         r["canh_bao"] = "Có tài liệu khác nói khác mục này và chưa được người duyệt xem lại."
         r["noi_khac"] = [{"tep": x.get("file"), "dong": x.get("line"), "trich": x.get("quote"),

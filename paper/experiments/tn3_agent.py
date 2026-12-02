@@ -19,9 +19,10 @@ import sys
 import time
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import common
-from common import GOC, KQ, REPO, ghi, goi_claude
+from common import GOC, KQ, REPO, Ngansach, claude_bin, ghi, goi_claude
 
 WS = GOC / "workspaces"
 CAU_HOI = json.loads((GOC / "tn3_cau_hoi.json").read_text(encoding="utf-8"))
@@ -50,10 +51,9 @@ def _tu(s: str) -> list[str]:
     return re.findall(r"[a-z0-9_]+", "".join(c for c in s if unicodedata.category(c) != "Mn"))
 
 
-def _doan() -> list[tuple[str, str]]:
+def _doan(thu_muc_nguon: Path) -> list[tuple[str, str]]:
     ra = []
-    src = WS / "luot1" / "thue" / "sources"
-    for f in sorted(src.glob("*.txt")):
+    for f in sorted(thu_muc_nguon.glob("*.txt")):
         ten = f.name[:-4]
         chu = f.read_text(encoding="utf-8")
         if ten.endswith(".cau-truc"):  # mỗi bảng một đoạn, khoá ngoại một đoạn
@@ -77,41 +77,66 @@ def _doan() -> list[tuple[str, str]]:
     return ra
 
 
-DOAN = _doan()
-_TOK = [_tu(d) for _, d in DOAN]
-_DF: dict[str, int] = {}
-for tk in _TOK:
-    for w in set(tk):
-        _DF[w] = _DF.get(w, 0) + 1
-_TB = sum(len(t) for t in _TOK) / len(_TOK)
+_CHI_MUC_MAC_DINH: dict | None = None
 
 
-def bm25(hoi: str, k: int = 4) -> list[tuple[str, str]]:
+def chi_muc(thu_muc_nguon: Path) -> dict:
+    """Dựng chỉ mục BM25 lười từ thư mục nguồn (`sources/` chứa các tệp `*.txt`)."""
+    doan = _doan(thu_muc_nguon)
+    tok = [_tu(d) for _, d in doan]
+    df: dict[str, int] = {}
+    for tk in tok:
+        for w in set(tk):
+            df[w] = df.get(w, 0) + 1
+    tb = sum(len(t) for t in tok) / len(tok) if tok else 0.0
+    return {"doan": doan, "tok": tok, "df": df, "tb": tb}
+
+
+def _chi_muc_mac_dinh() -> dict:
+    global _CHI_MUC_MAC_DINH
+    if _CHI_MUC_MAC_DINH is None:
+        _CHI_MUC_MAC_DINH = chi_muc(WS / "luot1" / "thue" / "sources")
+    return _CHI_MUC_MAC_DINH
+
+
+def bm25(hoi: str, k: int = 4, *, cm: dict | None = None) -> list[tuple[str, str]]:
+    du_lieu = cm if cm is not None else _chi_muc_mac_dinh()
+    doan, tok, df, tb = du_lieu["doan"], du_lieu["tok"], du_lieu["df"], du_lieu["tb"]
+    if not tok:
+        return []
     q = _tu(hoi)
     diem = []
-    for n, tk in enumerate(_TOK):
+    for n, tk in enumerate(tok):
         s = 0.0
         for w in q:
             f = tk.count(w)
             if f:
-                idf = math.log(1 + (len(_TOK) - _DF[w] + 0.5) / (_DF[w] + 0.5))
-                s += idf * f * 2.5 / (f + 1.5 * (0.25 + 0.75 * len(tk) / _TB))
+                idf = math.log(1 + (len(tok) - df[w] + 0.5) / (df[w] + 0.5))
+                s += idf * f * 2.5 / (f + 1.5 * (0.25 + 0.75 * len(tk) / tb))
         diem.append((s, n))
-    return [DOAN[n] for s, n in sorted(diem, reverse=True)[:k] if s > 0]
+    return [doan[n] for s, n in sorted(diem, reverse=True)[:k] if s > 0]
 
 
-def tra_loi_rag(hoi: str) -> str:
-    nguon = "\n\n".join(f"(từ {ten}) {d}" for ten, d in bm25(hoi)) or "(không tìm thấy đoạn nào)"
-    return goi_claude(f"{LUAT}\n\nNGUỒN ĐƯỢC CẤP:\n{nguon}\n\nCÂU HỎI: {hoi}", nhan="agent_b")
+def tra_loi_rag(hoi: str, *, cm: dict | None = None, ngansach: Ngansach | None = None, model: str = "") -> str:
+    nguon = "\n\n".join(f"(từ {ten}) {d}" for ten, d in bm25(hoi, cm=cm)) or "(không tìm thấy đoạn nào)"
+    return goi_claude(f"{LUAT}\n\nNGUỒN ĐƯỢC CẤP:\n{nguon}\n\nCÂU HỎI: {hoi}",
+                      nhan="agent_b", model=model, ngansach=ngansach)
 
 
 # ---------- a, c: onto-mcp ----------
-def tra_loi_mcp(hoi: str, thu_muc: str, nhan: str) -> str:
-    cfg = {"mcpServers": {"onto": {"command": str(REPO / ".venv/bin/onto-mcp"), "args": [],
-                                    "env": {"ONTO_DATA": str(WS / thu_muc)}}}}
-    cmd = ["/opt/homebrew/bin/claude", "-p", "--tools", "", "--strict-mcp-config", "--mcp-config", json.dumps(cfg),
+def tra_loi_mcp(hoi: str, thu_muc: Path | str, nhan: str, *,
+                ngansach: Ngansach | None = None, an_canh_bao: bool = False, model: str = "") -> str:
+    duong_dan = thu_muc if isinstance(thu_muc, Path) else (WS / thu_muc)
+    mcp_bin = shutil.which("onto-mcp") or str(REPO / ".venv/bin/onto-mcp")
+    mcp_env = {"ONTO_DATA": str(duong_dan)}
+    if an_canh_bao:
+        mcp_env["ONTO_AN_CANH_BAO"] = "1"
+    cfg = {"mcpServers": {"onto": {"command": mcp_bin, "args": [], "env": mcp_env}}}
+    cmd = [claude_bin(), "-p", "--tools", "", "--strict-mcp-config", "--mcp-config", json.dumps(cfg),
            "--allowedTools", "mcp__onto__danh_sach_bo,mcp__onto__tim,mcp__onto__xem_muc,mcp__onto__lien_quan",
            "--no-session-persistence", "--output-format", "json"]
+    if model:
+        cmd += ["--model", model]
     prompt = (f"{LUAT}\n\nNGUỒN ĐƯỢC CẤP: ontology nghiệp vụ của bộ \"thue\", tra bằng các công cụ mcp__onto__ (tim, xem_muc, "
               f"lien_quan). Hãy tra trước khi trả lời; thử vài từ khoá khác nhau nếu lần đầu không ra.\n\nCÂU HỎI: {hoi}")
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL")}
@@ -121,9 +146,14 @@ def tra_loi_mcp(hoi: str, thu_muc: str, nhan: str) -> str:
     if proc.returncode != 0:
         raise RuntimeError(f"claude lỗi: {(proc.stderr or proc.stdout)[-300:]}")
     out = json.loads(proc.stdout)
+    if out.get("is_error"):
+        raise RuntimeError(f"claude báo lỗi: {str(out.get('result'))[:300]}")
+    chi_phi = out.get("total_cost_usd")
     common.SO_GOI.append({"nhan": nhan, "model": sorted((out.get("modelUsage") or {}).keys()),
-                          "chi_phi_usd": out.get("total_cost_usd"), "giay": round(time.time() - t0, 1),
+                          "chi_phi_usd": chi_phi, "giay": round(time.time() - t0, 1),
                           "so_luot": out.get("num_turns")})
+    if ngansach is not None:
+        ngansach.cong(chi_phi)
     return out.get("result") or ""
 
 
