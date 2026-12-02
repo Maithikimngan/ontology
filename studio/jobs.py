@@ -72,3 +72,42 @@ def start(domain: str, names: list[str] | None = None, runner=None, by: str = "n
     t = threading.Thread(target=work, daemon=True, name=f"propose-{domain}")
     t.start()
     return {"state": "dang_chay"}
+
+
+def _chay_nen(domain: str, by: str, ten: str, viec) -> dict:
+    """Chạy `viec(progress) -> (result, message)` ở nền theo cùng khoá một-việc-mỗi-bộ như đề xuất."""
+    with _LOCK:
+        if _STATE.get(domain, {}).get("state") == "dang_chay":
+            raise ValueError("Đang có việc chạy cho bộ này, chờ xong đã.")
+        _STATE[domain] = {"state": "dang_chay", "started_at": _now(), "message": "Bắt đầu", "by": by, "viec": ten}
+
+    def progress(msg: str) -> None:
+        with _LOCK:
+            _STATE[domain]["message"] = msg
+
+    def work() -> None:
+        try:
+            res, message = viec(progress)
+            final = {"state": "xong", "result": res, "message": message}
+        except Exception as exc:  # noqa: BLE001 - báo lỗi cho người dùng thấy
+            final = {"state": "loi", "message": str(exc)[:500]}
+        with _LOCK:
+            final.update(started_at=_STATE[domain]["started_at"], by=by, viec=ten, finished_at=_now())
+        atomic_write(domain_dir(domain) / "last_job.json", json.dumps(final, ensure_ascii=False, indent=2))
+        with _LOCK:
+            _STATE.pop(domain, None)
+
+    threading.Thread(target=work, daemon=True, name=f"{ten}-{domain}").start()
+    return {"state": "dang_chay"}
+
+
+def start_nli(domain: str, by: str = "nguoi-duyet", mo_hinh=None) -> dict:
+    """Gắn nhãn NLI cho các mục chưa có nhãn, ở nền (nạp mô hình lần đầu mất vài giây, CPU chậm với bộ lớn)."""
+    from . import nli
+
+    def viec(progress):
+        progress("Đang nạp mô hình NLI")
+        kq = nli.gan_nli(domain, mo_hinh=mo_hinh)
+        return {"nli": kq}, f"Gắn nhãn {kq['da_gan']} mục, {kq['mau_thuan']} mục câu trích nói ngược định nghĩa"
+
+    return _chay_nen(domain, by, "nli", viec)
