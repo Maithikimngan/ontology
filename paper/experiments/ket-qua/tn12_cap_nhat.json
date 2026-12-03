@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "commit": "eff0af6-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:18:56+00:00",
+    "so_luot": 3
+  },
+  "tai_lieu": "quy-trinh-lap-to-khai.md",
+  "dap_an": {
+    "sua_so": [
+      "luat_chenh_doanh_thu_can_duyet"
+    ],
+    "chen": [],
+    "xoa": [
+      "tt_tk_cho_soat",
+      "vong_doi_to_khai"
+    ]
+  },
+  "phep_sua": [
+    {
+      "ten": "sua_so",
+      "kieu": "thay",
+      "moi": "mười lăm phần trăm",
+      "neo": "hai mươi phần trăm"
+    },
+    {
+      "ten": "chen",
+      "kieu": "chen_cuoi",
+      "moi": "\nPhiếu chi là chứng từ ghi khoản tiền hộ kinh doanh đã chi cho hoạt động kinh doanh trong kỳ khai.\nChủ hộ gửi phiếu chi cùng hoá đơn của kỳ qua cổng tải lên của khách hàng.\nKế toán phụ trách lưu phiếu chi trong hồ sơ khách hàng theo từng kỳ khai.\nPhiếu chi không được tính vào doanh thu kỳ.\nPhiếu chi thiếu chữ ký của chủ hộ phải được gửi lại cho chủ hộ ký trước khi lưu.\n",
+      "neo": "con số này chưa được đối chiếu với văn bản hiện hành."
+    },
+    {
+      "ten": "xoa",
+      "kieu": "xoa_dong",
+      "so_dong": 4,
+      "neo": "## 3. Vòng đời tờ khai"
+    }
+  ],
+  "ghi_chu": "dung/thieu/thua: mục nhận cờ tài_lieu_doi so với đáp án tính trước từ câu trích. *_ca_tai_lieu: mốc chạy thật propose lại cả tài liệu bản mới trên bản chép riêng, các mục mất câu trích được mở lại và đưa vào cùng thay_the như cap_nhat; ký tự và chi phí lấy từ nhật ký lời gọi. ky_tu_tai_lieu_*: chỉ phần tài liệu của prompt; ky_tu_khung_*: phần còn lại (hướng dẫn, mục đã có, mục cần đề xuất lại), có thể khác nhau giữa hai bên vì danh sách mục đã có chọn theo khối gửi đi; với tài liệu ngắn khung chiếm phần lớn prompt nên vùng đổi tiết kiệm ít trên tổng ký tự. Chi phí CLI phụ thuộc bộ nhớ đệm prompt và độ dài trả lời, không tỉ lệ với ký tự; thứ tự hai lời gọi đảo theo lượt.",
+  "bang": {
+    "so_luot_da_chay": 3,
+    "dung": {
+      "tb": 3.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        3,
+        3,
+        3
+      ]
+    },
+    "thieu": {
+      "tb": 0.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "thua": {
+      "tb": 0.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "mo_lai": {
+      "tb": 3.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        3,
+        3,
+        3
+      ]
+    },
+    "vung": {
+      "tb": 2.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2,
+        2,
+        2
+      ]
+    },
+    "dong_doi": {
+      "tb": 20.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        20,
+        20,
+        20
+      ]
+    },
+    "muc_doi_dong": {
+      "tb": 20.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        20,
+        20,
+        20
+      ]
+    },
+    "added": {
+      "tb": 12.333333333333334,
+      "do_lech": 0.5773502691896257,
+      "n": 3,
+      "cac_luot": [
+        12,
+        12,
+        13
+      ]
+    },
+    "thay": {
+      "tb": 1.6666666666666667,
+      "do_lech": 0.5773502691896257,
+      "n": 3,
+      "cac_luot": [
+        2,
+        2,
+        1
+      ]
+    },
+    "flags": {
+      "tb": 3.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        3,
+        3,
+        3
+      ]
+    },
+    "ky_tu_gui": {
+      "tb": 19835.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        19835,
+        19835,
+        19835
+      ]
+    },
+    "so_loi_goi": {
+      "tb": 1.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ky_tu_ca_tai_lieu": {
+      "tb": 20682.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        20682,
+        20682,
+        20682
+      ]
+    },
+    "so_loi_goi_ca_tai_lieu": {
+      "tb": 1.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ti_le_ky_tu": {
+      "tb": 0.959,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0.959,
+        0.959,
+        0.959
+      ]
+    },
+    "ky_tu_tai_lieu_gui": {
+      "tb": 1754.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        1754,
+        1754,
+        1754
+      ]
+    },
+    "ky_tu_tai_lieu_ca_tai_lieu": {
+      "tb": 2601.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2601,
+        2601,
+        2601
+      ]
+    },
+    "ti_le_ky_tu_tai_lieu": {
+      "tb": 0.6744,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        0.6744,
+        0.6744,
+        0.6744
+      ]
+    },
+    "ky_tu_khung_gui": {
+      "tb": 18081.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        18081,
+        18081,
+        18081
+      ]
+    },
+    "ky_tu_khung_ca_tai_lieu": {
+      "tb": 18081.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        18081,
+        18081,
+        18081
+      ]
+    },
+    "chi_phi_usd": {
+      "tb": 0.14386666666666667,
+      "do_lech": 0.07267009930730338,
+      "n": 3,
+      "cac_luot": [
+        0.2277,
+        0.1051,
+        0.0988
+      ]
+    },
+    "chi_phi_ca_tai_lieu_usd": {
+      "tb": 0.16863333333333333,
+      "do_lech": 0.08125271277522575,
+      "n": 3,
+      "cac_luot": [
+        0.2616,
+        0.1331,
+        0.1112
+      ]
+    },
+    "ti_le_chi_phi": {
+      "tb": 0.8494999999999999,
+      "do_lech": 0.052658427625594736,
+      "n": 3,
+      "cac_luot": [
+        0.8704,
+        0.7896,
+        0.8885
+      ]
+    },
+    "added_ca_tai_lieu": {
+      "tb": 15.666666666666666,
+      "do_lech": 2.516611478423583,
+      "n": 3,
+      "cac_luot": [
+        16,
+        18,
+        13
+      ]
+    },
+    "thay_ca_tai_lieu": {
+      "tb": 2.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2,
+        2,
+        2
+      ]
+    }
+  }
+}
