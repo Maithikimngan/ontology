@@ -1,13 +1,15 @@
 {
   "meta": {
-    "commit": "dc852ad-dirty",
+    "commit": "eff0af6-dirty",
     "model": "mac-dinh-cua-cli",
-    "claude_version": "2.1.334 (Claude Code)",
-    "chay_luc": "2026-12-02T09:17:53+00:00",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:17:40+00:00",
     "so_luot": 1
   },
   "luot": 2,
   "workspace": "workspaces/tn12-luot2-vung-doi",
+  "workspace_moc": "workspaces/tn12-luot2-ca-tai-lieu",
+  "thu_tu": "vung_doi_truoc",
   "tai_lieu": "quy-trinh-lap-to-khai.md",
   "nen": {
     "da_duyet": 141,
@@ -21,7 +23,8 @@
     "dong_doi": 20,
     "muc_mat_trich": 3,
     "muc_doi_dong": 20,
-    "added": 13,
+    "mo_lai": 3,
+    "added": 12,
     "thay": 2,
     "flags": 3
   },
@@ -65,14 +68,20 @@
     },
     "ky_tu_gui": 19835,
     "so_loi_goi": 1,
-    "ky_tu_ca_tai_lieu": 20497,
+    "ky_tu_ca_tai_lieu": 20682,
     "so_loi_goi_ca_tai_lieu": 1,
-    "ti_le_ky_tu": 0.9677,
+    "ti_le_ky_tu": 0.959,
     "ky_tu_tai_lieu_gui": 1754,
     "ky_tu_tai_lieu_ca_tai_lieu": 2601,
     "ti_le_ky_tu_tai_lieu": 0.6744,
-    "chi_phi_usd": 0.1068,
-    "chi_phi_ca_tai_lieu_uoc": 0.1104
+    "ky_tu_khung_gui": 18081,
+    "ky_tu_khung_ca_tai_lieu": 18081,
+    "chi_phi_usd": 0.1051,
+    "chi_phi_ca_tai_lieu_usd": 0.1331,
+    "ti_le_chi_phi": 0.7896,
+    "added_ca_tai_lieu": 18,
+    "thay_ca_tai_lieu": 2,
+    "bi_loai_ca_tai_lieu": 0
   },
   "loi_goi": [
     {
@@ -80,9 +89,20 @@
       "model": [
         "claude-opus-5-5"
       ],
-      "chi_phi_usd": 0.10683,
-      "giay": 37.9,
+      "chi_phi_usd": 0.10508999999999999,
+      "giay": 37.6,
       "ky_tu_prompt": 19835
+    }
+  ],
+  "loi_goi_ca_tai_lieu": [
+    {
+      "nhan": "tn12",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.13313180000000002,
+      "giay": 46.6,
+      "ky_tu_prompt": 20682
     }
   ]
 }
