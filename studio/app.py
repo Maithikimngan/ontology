@@ -452,6 +452,21 @@ def ra_soat(request: Request, domain: str) -> dict:
     return _guard(jobs.start_ra_soat, domain, by=_nguoi(request).ten)
 
 
+class DeXuatAnhXa(BaseModel):
+    dung_llm: bool = True
+    ids: list[str] | None = Field(default=None, max_length=20_000)
+
+
+@app.post("/api/{domain}/anh-xa/de-xuat")
+def de_xuat_anh_xa(request: Request, domain: str, body: DeXuatAnhXa | None = None) -> dict:
+    _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
+    if not extract.van_ban_cau_truc(domain):
+        raise HTTPException(400, "Chưa có cấu trúc dữ liệu nào.")
+    b = body or DeXuatAnhXa()
+    return _guard(jobs.start_de_xuat_anh_xa, domain, dung_llm=b.dung_llm, ids=b.ids, by=_nguoi(request).ten)
+
+
 @app.post("/api/{domain}/nli")
 def gan_nli(request: Request, domain: str) -> dict:
     """Gắn nhãn NLI (câu trích có kéo theo định nghĩa không) cho mục chưa có nhãn, chạy nền."""
