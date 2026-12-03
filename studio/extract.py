@@ -213,6 +213,8 @@ def verify(domain: str, raw: list[dict], names: list[str], known_ids: set[str]) 
             why = "thiếu mã hoặc tên"
         elif kind not in store.KINDS:
             why = f"loại không hợp lệ: {kind}"
+        elif kind == "anh_xa":
+            why = "ánh xạ chỉ đề xuất qua them_anh_xa (cần dòng cấu trúc làm căn cứ thứ hai)"
         elif iid in ids:
             why = "trùng mã trong cùng lượt"
         line = None
@@ -247,6 +249,100 @@ def verify(domain: str, raw: list[dict], names: list[str], known_ids: set[str]) 
             continue
         final.append(it)
     return final, rejected
+
+
+def van_ban_cau_truc(domain: str) -> dict[str, str]:
+    """Văn bản của mọi tài liệu cấu trúc dữ liệu (`.cau-truc`) của bộ, theo tên tệp."""
+    return {s["name"]: sources.text_of(domain, s["name"]) for s in sources.listing(domain) if s.get("cau_truc")}
+
+
+def dong_cua_cot(text: str, cot: str) -> tuple[int, str] | None:
+    """Dòng (tính từ 1) và câu trích của `cot` trong văn bản cấu trúc. `cot` là `bang` hoặc `bang.cot`.
+
+    Cột: nguyên dòng `CỘT bang.cot: ...`. Bảng: chỉ `BẢNG bang`, không lấy `(bảng, N cột)`, để thêm hay xoá một cột khác
+    không làm câu trích của ánh xạ cấp bảng mất. So đúng từng ký tự (không chuỗi con như `sources.locate`): câu trích cắt
+    dở dòng thì không khớp."""
+    for n, dong in enumerate(text.splitlines(), 1):
+        if "." in cot and dong.startswith(f"CỘT {cot}:"):
+            return n, dong
+        if "." not in cot and dong.startswith(f"BẢNG {cot} ("):
+            return n, f"BẢNG {cot}"
+    return None
+
+
+def verify_anh_xa(domain: str, raw: list[dict], muc_co: dict[str, dict]) -> tuple[list[dict], list[dict]]:
+    """Kiểm hai căn cứ của từng ánh xạ; trả (giữ, loại kèm lý do).
+
+    Mỗi phần tử raw: {"muc", "cot", "file", "quote", tuỳ chọn "quote_ct", "note"}. Nhận khi: `muc` là mục có sẵn (chưa
+    bỏ) và không phải ánh xạ; `quote` có trong một tài liệu thường của bộ; `cot` có dòng trong một tài liệu cấu trúc; và
+    nếu có `quote_ct` thì nó phải đúng bằng dòng đó. Dòng cấu trúc làm căn cứ do máy lấy theo `cot`, không do model chép.
+    """
+    ct = van_ban_cau_truc(domain)
+    thuong = {s["name"] for s in sources.listing(domain) if not s.get("cau_truc")}
+    texts: dict[str, str] = {}
+    kept, rejected, ids = [], [], set()
+    for r in raw:
+        if not isinstance(r, dict):
+            continue
+        muc = _clean_id(r.get("muc") or "")
+        cot = " ".join(str(r.get("cot") or "").split())
+        file = str(r.get("file") or "").strip()
+        quote = str(r.get("quote") or "").strip()
+        quote_ct = " ".join(str(r.get("quote_ct") or "").split())
+        iid = f"anh_xa_{muc}__{_clean_id(cot)}"
+        why, line, tim_ct = None, None, None
+        m = muc_co.get(muc)
+        if m is None or m.get("status") == "da_bo":
+            why = "mục không có (hoặc đã bỏ)"
+        elif m.get("kind") == "anh_xa":
+            why = "không ánh xạ được một ánh xạ"
+        elif not cot:
+            why = "thiếu cột"
+        elif iid in ids:
+            why = "trùng ánh xạ trong cùng lượt"
+        if not why:
+            for f, t in ct.items():
+                d = dong_cua_cot(t, cot)
+                if d:
+                    tim_ct = (f, d[0], d[1], sources.ma_bam(t))
+                    break
+            if not tim_ct:
+                why = f"{cot} không có trong cấu trúc dữ liệu"
+            elif quote_ct and quote_ct != tim_ct[2]:
+                why = f"dòng cấu trúc không khớp: cần đúng {tim_ct[2]!r}"
+        if not why:
+            cands = [file] if file in thuong else sorted(thuong)
+            for f in cands:
+                if f not in texts:
+                    texts[f] = sources.text_of(domain, f)
+                line = sources.locate(texts[f], quote)
+                if line:
+                    file = f
+                    break
+            if not line:
+                why = "câu trích không có trong tài liệu"
+        if why:
+            rejected.append({"id": iid, "name": f"{muc} ↔ {cot}", "reason": why, "quote": quote[:200]})
+            continue
+        f_ct, l_ct, q_ct, sha_ct = tim_ct
+        kept.append({"id": iid, "kind": "anh_xa", "name": f"{m.get('name') or muc} ↔ {cot}", "definition": "",
+                     "certainty": "chac", "note": str(r.get("note") or "").strip(), "muc": muc, "cot": cot,
+                     "source": {"file": file, "line": line, "quote": " ".join(quote.split()),
+                                "sha256": sources.ma_bam(texts[file])},
+                     "source_ct": {"file": f_ct, "line": l_ct, "quote": q_ct, "sha256": sha_ct},
+                     "proposed_by": str(r.get("proposed_by") or models.ten_hien_tai())})
+        ids.add(iid)
+    return kept, rejected
+
+
+def them_anh_xa(domain: str, raw: list[dict], *, thay_the: set[str] | frozenset[str] = frozenset()) -> dict:
+    """Kiểm rồi thêm ánh xạ vào hàng chờ duyệt; ghim bản của mọi tài liệu làm căn cứ (cả tài liệu cấu trúc), để lần cập
+    nhật sau so được vùng đổi. Trả {"added", "skipped", "thay", "rejected"}."""
+    doc = store.load(domain)
+    kept, rejected = verify_anh_xa(domain, raw, {i["id"]: i for i in doc["items"]})
+    res = store.add_items(domain, kept, thay_the=thay_the)
+    _ghim(domain, sorted({i["source"]["file"] for i in kept} | {i["source_ct"]["file"] for i in kept}))
+    return dict(res, rejected=rejected)
 
 
 def verify_mau_thuan(domain: str, raw: list[dict], names: list[str],

@@ -71,6 +71,11 @@ def version_ttl(domain: str, n: int, *, co_so: str = "urn:onto:") -> str:
         g.add((scheme, SKOS.note, Literal(_nfc(meta["note"]), lang="vi")))
 
     for ma, v in snap.items():
+        if v.get("kind") == "anh_xa":
+            # Ánh xạ thành một thuộc tính của mục nghiệp vụ (bo_quan_he_treo đã bảo đảm mục đó có trong bản). Dòng cấu
+            # trúc làm căn cứ không xuất ra RDF; YAML và MCP có.
+            g.add((iri(v["muc"]), os.mapsTo, Literal(_nfc(v.get("cot") or ""), datatype=XSD.string)))
+            continue
         s = iri(ma)
         if v.get("kind") == "quan_he":
             g.add((s, RDF.type, os.Relation))

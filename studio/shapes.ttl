@@ -12,6 +12,7 @@ os:ConceptShape a sh:NodeShape ;
     sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ; sh:minLength 1 ] ;
     sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:class os:Excerpt ] ;
     sh:property [ sh:path os:conflictingExcerpt ; sh:class os:Excerpt ] ;
+    sh:property [ sh:path os:mapsTo ; sh:datatype xsd:string ; sh:minLength 1 ] ;
     sh:property [ sh:path skos:inScheme ; sh:minCount 1 ; sh:class skos:ConceptScheme ] .
 
 # Quan hệ: đúng một đầu đi, một đầu đến; đầu là khái niệm hoặc quan hệ khác. Có tên, thuộc bản chốt, có câu trích.
