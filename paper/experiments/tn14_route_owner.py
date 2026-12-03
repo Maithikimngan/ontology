@@ -396,6 +396,15 @@ def tra_loi_mcp(hoi: str, ws: Path, model: str, ns: Ngansach) -> str:
     return out.get("result") or ""
 
 
+def _danh_dau_co_muc(rows: list[dict], ws: Path) -> None:
+    """co_muc: bản chốt có mục đã duyệt mang đúng câu trích của CQ (tách "ontology thiếu" khỏi "trả lời sai")."""
+    _dat(ws)
+    from studio import sources, store
+    trich = [(i.get("source") or {}).get("quote") or "" for i in store.load(BO)["items"] if i.get("status") == "da_duyet"]
+    for r in rows:
+        r["co_muc"] = bool(r.get("cau_trich")) and any(sources.trung_trich(r["cau_trich"], q) for q in trich)
+
+
 def tra_loi(dks: list[str], luot: int, model: str, model_cham: str, ns: Ngansach) -> dict:
     cq = json.loads((KQ / "tn14_cq.json").read_text(encoding="utf-8"))["cq"]
     cham = ns.runner(model_cham, nhan="tn14_cham")
@@ -418,8 +427,11 @@ def tra_loi(dks: list[str], luot: int, model: str, model_cham: str, ns: Ngansach
                     nhan[x.get("k")] = x.get("nhan")
         for r in rows:
             r["nhan"] = nhan.get(r["k"])
+        _danh_dau_co_muc(rows, ws)
         dem = {n: sum(1 for r in rows if r["nhan"] == n) for n in ("dung", "thieu", "sai", "tu_choi")}
         dem["chua_cham"] = sum(1 for r in rows if r["nhan"] is None)
+        dem["co_muc"] = {n: sum(1 for r in rows if r["co_muc"] and r["nhan"] == n) for n in ("dung", "thieu", "sai", "tu_choi")}
+        dem["so_co_muc"] = sum(1 for r in rows if r["co_muc"])
         kq = {"meta": common.meta(f"{model} (trả lời); {model_cham} (chấm)", 1), "dieu_kien": dk, "luot": luot,
               "dem": dem, "theo_mien": {m: {n: sum(1 for r in rows if r["mien"] == m and r["nhan"] == n)
                                             for n in ("dung", "thieu", "sai", "tu_choi")} for m in MIEN_TEN},
@@ -475,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
     for dk in a.dieu_kien:
         duyet(dk, a.luot, a.ho, ns, a.model_vai)
     if a.tra_loi:
-        tra_loi(["g", "o", "t"], a.luot, a.model_tra_loi, a.model_cham, ns)
+        tra_loi(a.dieu_kien or ["g", "o", "t"], a.luot, a.model_tra_loi, a.model_cham, ns)
     if a.tong_hop:
         print(json.dumps(tong_hop(), ensure_ascii=False, indent=1))
     print(f"chi phí: {ns.da_dung:.4f} USD, lời gọi agy: {ns.so_loi_goi}")
