@@ -92,3 +92,142 @@ def test_ap_quyet_dinh_dem_muc_moi(tmp_path, monkeypatch):
 def test_kappa():
     assert tn9.cohen_kappa(["dung", "sai"], ["dung", "sai"]) == 1.0
     assert tn9.cohen_kappa([], []) is None
+
+
+@pytest.fixture
+def ws_tam(tmp_path, monkeypatch):
+    monkeypatch.setattr(tn9, "WS", tmp_path / "workspaces")
+    monkeypatch.setattr(common, "KQ", tmp_path / "ket-qua")
+    return tmp_path
+
+
+def _gan_co(ws, so_muc=2):
+    """Gắn cờ mâu thuẫn mở cho vài mục của bản gốc, như bước rà mâu thuẫn thật."""
+    from studio import store
+    with tn9.dung_ws(ws):
+        muc = [i for i in store.load(tn9.BO)["items"] if i["kind"] != "quan_he"][:so_muc]
+        store.add_flags(tn9.BO, [{"item": i["id"], "note": "nơi khác nói khác", "by": "claude",
+                                  "source": {"file": "quy-trinh-tiep-nhan.md", "line": 1, "quote": f"câu khác {n}"}}
+                                 for n, i in enumerate(muc)])
+    return [i["id"] for i in muc]
+
+
+def test_c_tu_duyet_ca_muc_co_co_va_giu_noi_khac(ws_tam):
+    tn9.dung((1,), tn9.runner_de_xuat_gia, model="gia")
+    co = _gan_co(tn9.thu_muc(1, "goc"))
+    kq = tn9.dung_lai_phai_sinh((1,), model="gia")[0]  # không gọi model: runner cấm gọi
+    from studio import store
+    for dk in ("c", "c-trich"):
+        ws = tn9.thu_muc(dk=dk, k=1)
+        with tn9.dung_ws(ws):
+            doc = store.load(tn9.BO)
+            v = store.versions(tn9.BO)[-1]
+        assert all(i["status"] == "da_duyet" for i in doc["items"])
+        assert all(f["status"] == "mo" for f in doc["flags"]) and len(doc["flags"]) == len(co)
+        snap = json.loads((ws / tn9.BO / "versions" / "v1.json").read_text(encoding="utf-8"))
+        assert {k for k, x in snap.items() if x.get("noi_khac")} == set(co)
+        assert v["mau_thuan_mo"] == len(co) and kq[dk]["mau_thuan_mo"] == len(co)
+    with tn9.dung_ws(tn9.thu_muc(1, "a")):
+        assert all(i["status"] == "de_xuat" for i in store.load(tn9.BO)["items"])
+    # tn9_dung.json gộp theo lượt, đọc lại số của lượt đã chốt.
+    tn9.dung((1,), tn9.runner_de_xuat_gia, model="gia")
+    d = json.loads((common.KQ / "tn9_dung.json").read_text(encoding="utf-8"))
+    assert [x["luot"] for x in d["cac_luot"]] == [1] and d["cac_luot"][0]["c"]["mau_thuan_mo"] == len(co)
+
+
+def test_dung_lai_phai_sinh_khong_xoa_a_da_duyet(ws_tam):
+    from studio import store
+    tn9.dung((1,), tn9.runner_de_xuat_gia, model="gia")
+    with tn9.dung_ws(tn9.thu_muc(1, "a")):
+        i = store.load(tn9.BO)["items"][0]
+        store.decide(tn9.BO, i["id"], "dong_y", by="nguoi", giay=3.0)
+    with pytest.raises(SystemExit):
+        tn9.dung_lai_phai_sinh((1,))
+    assert tn9.thu_muc(1, "c").exists()
+
+
+def test_b_tim_bang_cau_hoi_goc(monkeypatch):
+    import tn3_agent
+    ghi = {}
+    monkeypatch.setattr(tn3_agent, "chi_muc", lambda _p: {})
+    monkeypatch.setattr(tn3_agent, "bm25", lambda hoi, cm=None: ghi.setdefault("tim", hoi) and [("x.md", "đoạn")])
+    monkeypatch.setattr(tn3_agent, "goi_claude", lambda p, **_kw: ghi.setdefault("prompt", p))
+    tn9._tra_loi_that("m", common.Ngansach(1.0))("b", 1, "Tờ khai bổ sung là gì?")
+    assert ghi["tim"] == "Tờ khai bổ sung là gì?"
+    assert ghi["prompt"].endswith("Tờ khai bổ sung là gì?" + tn9.DAN_NGUON)
+
+
+def test_tra_loi_dung_khi_vuot_tran(monkeypatch):
+    ns = common.Ngansach(1.0)
+    ns.da_dung = 2.0
+    with pytest.raises(RuntimeError):
+        tn9._tra_loi_that("m", ns)("c", 1, "x")
+
+
+def test_ap_quyet_dinh_khop_chat_va_de_muc_can_can_cu(ws_tam):
+    from studio import store
+    tn9.dung((1, 2), tn9.runner_de_xuat_gia, model="gia")
+    with tn9.dung_ws(tn9.thu_muc(2, "a")):
+        doc = store.load(tn9.BO)
+        muc = [i for i in doc["items"] if i["kind"] != "quan_he"]
+        doi_trich, co_co = muc[0]["id"], muc[1]["id"]
+        muc[0]["source"]["quote"] = "Một câu khác hẳn, cùng mã với lượt 1."
+        store._save(tn9.BO, doc)
+    _gan_co(tn9.thu_muc(2, "a"), so_muc=2)  # muc[0], muc[1] có cờ ở lượt 2
+    with tn9.dung_ws(tn9.thu_muc(2, "a")):  # bỏ cờ của muc[0] để chỉ còn lý do lệch câu trích
+        doc = store.load(tn9.BO)
+        doc["flags"] = [f for f in doc["flags"] if f["item"] != doi_trich]
+        store._save(tn9.BO, doc)
+    with tn9.dung_ws(tn9.thu_muc(1, "a")):  # người đồng ý mọi mục, không ghi chú
+        for i in store.load(tn9.BO)["items"]:
+            store.decide(tn9.BO, i["id"], "dong_y", by="nguoi", giay=2.0)
+        store.freeze(tn9.BO, "x", "nguoi")
+    kq = tn9.ap_quyet_dinh((2,))[2]
+    assert set(kq["ma_chua_co"]) == {doi_trich, co_co} and kq["ap_dung"]["can_can_cu"] == 1
+    with tn9.dung_ws(tn9.thu_muc(2, "a")):
+        doc = store.load(tn9.BO)
+    ap = [i for i in doc["items"] if i["status"] == "da_duyet"]
+    assert ap and all("review_note" not in i for i in ap)  # không bịa ghi chú
+    assert all(f["status"] == "mo" for f in doc["flags"])
+
+
+def test_ap_quyet_dinh_khop_khac_ma_cung_trich():
+    q = {"cu": {"action": "dong_y", "note": "", "kind": "luat", "file": "a.md", "trich": "câu một", "from": None,
+                "to": None}}
+    i = {"id": "moi", "kind": "luat", "source": {"file": "a.md", "quote": "Câu  một"}}
+    assert tn9._tim_quyet_dinh(i, q) is q["cu"]
+    assert tn9._tim_quyet_dinh(dict(i, kind="thuc_the"), q) is None
+    assert tn9._tim_quyet_dinh(dict(i, source={"file": "b.md", "quote": "câu một"}), q) is None
+    assert tn9._tim_quyet_dinh(dict(i, kind="quan_he"), dict(cu=dict(q["cu"], kind="quan_he"))) is None
+
+
+def test_cham_lo_doi_k_va_khong_luu_khi_thieu_nhan(ws_tam):
+    rows = [{"k": n, "tra_loi": "x", "dap_an_chuan": "y"} for n in range(3)]
+    ra = tn9._cham_lo(rows, lambda _p: json.dumps({"ket_qua": [{"k": 0, "nhan": "dung"}, {"k": 25, "nhan": "sai"}]}))
+    assert set(ra) == {0}
+    common.ghi_ket_qua("tn9_tra_loi_luot1_b", {"meta": {"model": "sonnet"}, "tra_loi": [
+        {"id": "c01", "tra_loi": "a"}, {"id": "c02", "tra_loi": "b"}]})
+    cau = tn9.nap_cau_hoi()
+    thieu = lambda _p: json.dumps({"ket_qua": [{"k": 0, "nhan": "dung"}]})  # noqa: E731
+    assert tn9.cham((1,), ("b",), cau, thieu, model_cham="opus") == []
+    assert not common.da_co("tn9_cham_luot1_b")
+
+
+def test_model_cham_phai_khac_model_tra_loi():
+    assert tn9.cung_model("sonnet", "claude-sonnet-4-5") and not tn9.cung_model("sonnet", "claude-opus-4-5")
+    for tra_loi, cham in (("mac-dinh-cli", "opus"), ("", "opus"), ("sonnet", "claude-sonnet-4-5")):
+        with pytest.raises(SystemExit):
+            tn9.kiem_model_cham(tra_loi, cham)
+    tn9.kiem_model_cham("sonnet", "opus")
+
+
+def test_ma_muc_dan():
+    nguon = {"to_khai": "a.md", "to_khai_bo_sung": "b.md"}
+    assert tn9.ma_muc_dan("Xem (to_khai_bo_sung).", nguon) == {"to_khai_bo_sung": "b.md"}
+
+
+def test_mau_cham_tay_che_dieu_kien(tmp_path):
+    tn9.chay_kho(tmp_path, so_cau=3)
+    mau = json.loads((tmp_path / "ket-qua" / "tn9_mau_cham_tay.json").read_text(encoding="utf-8"))["mau"]
+    assert all("dk" not in m and "luot" not in m for m in mau)
+    assert (tmp_path / "ket-qua" / "tn9_mau_cham_tay_khoa.json").exists()

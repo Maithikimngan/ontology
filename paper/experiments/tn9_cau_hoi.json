@@ -348,6 +348,7 @@
    "hoi": "Trong database cũ, bảng nào lưu tờ khai và cột nào lưu mã giao dịch?",
    "dap_an": "Bảng tbl_TK; cột MaGD.",
    "tai_lieu": [
+    "he-thong-cu.cau-truc",
     "he-thong-cu.sql"
    ],
    "nguon_cau_hoi": "tn3",
