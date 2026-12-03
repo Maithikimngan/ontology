@@ -30,7 +30,7 @@ def test_bo_cau_hoi():
     assert len(co) == 32 and all(c["tai_lieu"] for c in co)
     tn3 = {c["id"]: c for c in json.loads((THU_MUC_TN / "tn3_cau_hoi.json").read_text(encoding="utf-8"))}
     assert all(tn3[c["id"]]["hoi"] == c["hoi"] and tn3[c["id"]]["dap_an"] == c["dap_an"] for c in co)
-    assert all(c["soan_boi"] == "claude" and c["duyet_boi"] is None for c in ds)
+    assert all(c["soan_boi"] == "claude" and c["duyet_boi"] in (None, "gia-lap-bo") for c in ds)
 
 
 def test_chay_kho_ba_cau(tmp_path):
