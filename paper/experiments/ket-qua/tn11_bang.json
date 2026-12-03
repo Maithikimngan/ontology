@@ -1,0 +1,365 @@
+{
+  "meta": {
+    "commit": "5ec842c-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:28:01+00:00",
+    "so_luot": 3
+  },
+  "nguong": 60,
+  "cac_lan_chay": [
+    {
+      "commit": "5ec842c-dirty",
+      "claude_version": "2.1.335 (Claude Code)",
+      "ngay": "2026-12-03"
+    }
+  ],
+  "ghi_chu": "a = 60 mục đầu theo thứ tự lưu; b = chọn theo liên quan; c = b + rà soát mâu thuẫn. Precision không tính cờ kế thừa và cờ giữa hai mục nền (so_co_nen_nen). recall chỉ tính cờ trên mục chính của câu.",
+  "bang": {
+    "a": {
+      "so_luot_da_chay": 3,
+      "recall": {
+        "tb": 0.4666666666666667,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.4666666666666667,
+          0.4666666666666667,
+          0.4666666666666667
+        ]
+      },
+      "recall_trong_nguong": {
+        "tb": 1.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "recall_ngoai_nguong": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "recall_ke_ca_muc_cung_dung": {
+        "tb": 0.5333333333333333,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.5333333333333333,
+          0.5333333333333333,
+          0.5333333333333333
+        ]
+      },
+      "precision": {
+        "tb": 1.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "bao_nham_nhieu": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "so_co_truc_tiep": {
+        "tb": 17.666666666666668,
+        "do_lech": 0.5773502691896257,
+        "n": 3,
+        "cac_luot": [
+          18,
+          18,
+          17
+        ]
+      },
+      "so_co_lien_quan": {
+        "tb": 17.666666666666668,
+        "do_lech": 0.5773502691896257,
+        "n": 3,
+        "cac_luot": [
+          18,
+          18,
+          17
+        ]
+      },
+      "so_co_nen_nen": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "so_co_ke_thua": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "precision_khong_co_co": 0,
+      "chi_phi_usd": {
+        "tb": 0.2919333333333333,
+        "do_lech": 0.0759256434502424,
+        "n": 3,
+        "cac_luot": [
+          0.3783,
+          0.2357,
+          0.2618
+        ]
+      },
+      "cham_lai": 0
+    },
+    "b": {
+      "so_luot_da_chay": 3,
+      "recall": {
+        "tb": 0.6666666666666666,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ]
+      },
+      "recall_trong_nguong": {
+        "tb": 0.5714285714285714,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.5714285714285714,
+          0.5714285714285714,
+          0.5714285714285714
+        ]
+      },
+      "recall_ngoai_nguong": {
+        "tb": 0.75,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "recall_ke_ca_muc_cung_dung": {
+        "tb": 0.8,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "precision": {
+        "tb": 1.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "bao_nham_nhieu": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "so_co_truc_tiep": {
+        "tb": 18.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          18,
+          18,
+          18
+        ]
+      },
+      "so_co_lien_quan": {
+        "tb": 18.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          18,
+          18,
+          18
+        ]
+      },
+      "so_co_nen_nen": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "so_co_ke_thua": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "precision_khong_co_co": 0,
+      "chi_phi_usd": {
+        "tb": 0.2392,
+        "do_lech": 0.06537025317374869,
+        "n": 3,
+        "cac_luot": [
+          0.3145,
+          0.197,
+          0.2061
+        ]
+      },
+      "cham_lai": 0
+    },
+    "c": {
+      "so_luot_da_chay": 3,
+      "recall": {
+        "tb": 0.8222222222222223,
+        "do_lech": 0.03849001794597504,
+        "n": 3,
+        "cac_luot": [
+          0.8,
+          0.8,
+          0.8666666666666667
+        ]
+      },
+      "recall_trong_nguong": {
+        "tb": 0.7619047619047619,
+        "do_lech": 0.08247860988423221,
+        "n": 3,
+        "cac_luot": [
+          0.7142857142857143,
+          0.7142857142857143,
+          0.8571428571428571
+        ]
+      },
+      "recall_ngoai_nguong": {
+        "tb": 0.875,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.875,
+          0.875,
+          0.875
+        ]
+      },
+      "recall_ke_ca_muc_cung_dung": {
+        "tb": 0.9555555555555556,
+        "do_lech": 0.03849001794597504,
+        "n": 3,
+        "cac_luot": [
+          0.9333333333333333,
+          0.9333333333333333,
+          1.0
+        ]
+      },
+      "precision": {
+        "tb": 1.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "bao_nham_nhieu": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "so_co_truc_tiep": {
+        "tb": 23.333333333333332,
+        "do_lech": 0.5773502691896257,
+        "n": 3,
+        "cac_luot": [
+          23,
+          23,
+          24
+        ]
+      },
+      "so_co_lien_quan": {
+        "tb": 23.333333333333332,
+        "do_lech": 0.5773502691896257,
+        "n": 3,
+        "cac_luot": [
+          23,
+          23,
+          24
+        ]
+      },
+      "so_co_nen_nen": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "so_co_ke_thua": {
+        "tb": 3.3333333333333335,
+        "do_lech": 0.5773502691896257,
+        "n": 3,
+        "cac_luot": [
+          3,
+          3,
+          4
+        ]
+      },
+      "precision_khong_co_co": 0,
+      "chi_phi_usd": {
+        "tb": 0.8392,
+        "do_lech": 0.09931500390172675,
+        "n": 3,
+        "cac_luot": [
+          0.7953,
+          0.7694,
+          0.9529
+        ]
+      },
+      "cham_lai": 0
+    }
+  }
+}

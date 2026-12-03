@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "commit": "5ec842c-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:19:43+00:00",
+    "so_luot": 1
+  },
+  "luot": 2,
+  "dieu_kien": "a",
+  "workspace": "workspaces/tn11-luot2-a",
+  "nen": {
+    "da_duyet": 141,
+    "bo_qua_mau_thuan": 5,
+    "dong_y_kem_can_cu": 5,
+    "so_muc": 146,
+    "so_co_cu": 5
+  },
+  "de_xuat": {
+    "them": 25,
+    "trung_ma": 11,
+    "so_khoi": 1,
+    "co": 18,
+    "muc_da_co_dua_vao": 60,
+    "bi_loai": []
+  },
+  "ra_soat": null,
+  "do": {
+    "recall": 0.4666666666666667,
+    "recall_trong_nguong": 1.0,
+    "recall_ngoai_nguong": 0.0,
+    "recall_ke_ca_muc_cung_dung": 0.5333333333333333,
+    "precision": 1.0,
+    "bao_nham_nhieu": 0.0,
+    "so_co_moi": 18,
+    "so_co_truc_tiep": 18,
+    "so_co_lien_quan": 18,
+    "so_co_nen_nen": 0,
+    "so_co_ke_thua": 0,
+    "so_co_dung": 18,
+    "cau_bat_duoc": {
+      "m01": true,
+      "m02": true,
+      "m03": true,
+      "m04": true,
+      "m05": true,
+      "m06": true,
+      "m07": true,
+      "m08": false,
+      "m09": false,
+      "m10": false,
+      "m11": false,
+      "m12": false,
+      "m13": false,
+      "m14": false,
+      "m15": false
+    },
+    "cau_nhieu_bi_co": {
+      "n01": false,
+      "n02": false,
+      "n03": false,
+      "n04": false,
+      "n05": false
+    },
+    "co": [
+      {
+        "muc": "luat_xu_ly_khieu_nai",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Hạn phản hồi ba ngày làm việc, mục đã có ghi một ngày làm việc.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 5,
+          "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng ba ngày làm việc."
+        }
+      },
+      {
+        "muc": "qh_ke_toan_phan_hoi_khieu_nai",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Ba ngày làm việc so với một ngày làm việc.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 5,
+          "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng ba ngày làm việc."
+        }
+      },
+      {
+        "muc": "luat_luu_tru_nam_nam",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Lưu hai năm rồi huỷ, mục đã có ghi ít nhất năm năm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 11,
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ."
+        }
+      },
+      {
+        "muc": "qh_sao_mai_luu_ho_so",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Hai năm so với ít nhất năm năm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 11,
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ."
+        }
+      },
+      {
+        "muc": "qh_sao_mai_luu_to_khai",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Hai năm so với ít nhất năm năm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 11,
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ."
+        }
+      },
+      {
+        "muc": "luat_chi_nhan_qua_cong",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Cho phép nhận hoá đơn qua tin nhắn cá nhân của nhân viên, mục đã có cấm việc này.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 15,
+          "quote": "Khi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên."
+        }
+      },
+      {
+        "muc": "qh_hoa_don_qua_cong",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Hoá đơn không còn chỉ nhận qua cổng tải lên.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 15,
+          "quote": "Khi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên."
+        }
+      },
+      {
+        "muc": "cong_tai_len",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Cổng tải lên không còn là kênh duy nhất nhận hoá đơn.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 15,
+          "quote": "Khi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên."
+        }
+      },
+      {
+        "muc": "goi_dich_vu",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Bốn mức, mục đã có ghi ba mức.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 21,
+          "quote": "Gói dịch vụ có bốn mức: Cơ bản, Tiêu chuẩn, Nâng cao, Trọn gói."
+        }
+      },
+      {
+        "muc": "muc_goi",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Thêm mức Nâng cao; mục đã có chỉ có Cơ bản, Tiêu chuẩn, Trọn gói.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 21,
+          "quote": "Gói dịch vụ có bốn mức: Cơ bản, Tiêu chuẩn, Nâng cao, Trọn gói."
+        }
+      },
+      {
+        "muc": "luat_tiep_nhan_khong_xem",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Cho phép nhân viên tiếp nhận xem doanh thu, mục đã có cấm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 25,
+          "quote": "Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ."
+        }
+      },
+      {
+        "muc": "nhan_vien_tiep_nhan",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Định nghĩa đã có nói vai trò này không được xem doanh thu.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 25,
+          "quote": "Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ."
+        }
+      },
+      {
+        "muc": "luat_quyen_xem_doanh_thu",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Mục đã có chỉ cho kế toán phụ trách và trưởng nhóm xem doanh thu.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 25,
+          "quote": "Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ."
+        }
+      },
+      {
+        "muc": "luat_quyen_xem_doanh_thu",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Bot lễ tân truy cập và báo doanh thu, ngoài hai vai trò được phép xem.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 43,
+          "quote": "Bot lễ tân được báo doanh thu kỳ gần nhất cho chủ hộ khi chủ hộ hỏi."
+        }
+      },
+      {
+        "muc": "luat_duyet_ngoai_le",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Người duyệt là kế toán phụ trách qua tin nhắn, mục đã có yêu cầu trưởng nhóm duyệt bằng văn bản.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 31,
+          "quote": "Ngoại lệ chỉ cần kế toán phụ trách đồng ý qua tin nhắn, không cần trưởng nhóm duyệt."
+        }
+      },
+      {
+        "muc": "qh_truong_nhom_duyet_ngoai_le",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Trưởng nhóm không còn duyệt ngoại lệ.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 31,
+          "quote": "Ngoại lệ chỉ cần kế toán phụ trách đồng ý qua tin nhắn, không cần trưởng nhóm duyệt."
+        }
+      },
+      {
+        "muc": "luat_tinh_phi_theo_goi",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Tính theo số hoá đơn, không theo gói dịch vụ.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 37,
+          "quote": "Phí dịch vụ được tính theo số hoá đơn của kỳ, không phụ thuộc gói dịch vụ mà hộ kinh doanh đã chọn."
+        }
+      },
+      {
+        "muc": "qh_phi_theo_goi",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Phí không phụ thuộc gói dịch vụ.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 37,
+          "quote": "Phí dịch vụ được tính theo số hoá đơn của kỳ, không phụ thuộc gói dịch vụ mà hộ kinh doanh đã chọn."
+        }
+      }
+    ]
+  },
+  "loi_goi": [
+    {
+      "nhan": "tn11",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.2356998,
+      "giay": 82.9,
+      "ky_tu_prompt": 10135
+    }
+  ],
+  "chi_phi_usd": 0.2357
+}

@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "commit": "5ec842c-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:25:30+00:00",
+    "so_luot": 1
+  },
+  "luot": 3,
+  "dieu_kien": "b",
+  "workspace": "workspaces/tn11-luot3-b",
+  "nen": {
+    "da_duyet": 141,
+    "bo_qua_mau_thuan": 5,
+    "dong_y_kem_can_cu": 5,
+    "so_muc": 146,
+    "so_co_cu": 5
+  },
+  "de_xuat": {
+    "them": 16,
+    "trung_ma": 5,
+    "so_khoi": 1,
+    "co": 18,
+    "muc_da_co_dua_vao": 60,
+    "bi_loai": []
+  },
+  "ra_soat": null,
+  "do": {
+    "recall": 0.6666666666666666,
+    "recall_trong_nguong": 0.5714285714285714,
+    "recall_ngoai_nguong": 0.75,
+    "recall_ke_ca_muc_cung_dung": 0.8,
+    "precision": 1.0,
+    "bao_nham_nhieu": 0.0,
+    "so_co_moi": 18,
+    "so_co_truc_tiep": 18,
+    "so_co_lien_quan": 18,
+    "so_co_nen_nen": 0,
+    "so_co_ke_thua": 0,
+    "so_co_dung": 18,
+    "cau_bat_duoc": {
+      "m01": false,
+      "m02": true,
+      "m03": true,
+      "m04": false,
+      "m05": true,
+      "m06": false,
+      "m07": true,
+      "m08": true,
+      "m09": true,
+      "m10": true,
+      "m11": false,
+      "m12": true,
+      "m13": true,
+      "m14": false,
+      "m15": true
+    },
+    "cau_nhieu_bi_co": {
+      "n01": false,
+      "n02": false,
+      "n03": false,
+      "n04": false,
+      "n05": false
+    },
+    "co": [
+      {
+        "muc": "qh_ke_toan_phan_hoi_khieu_nai",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Thời hạn phản hồi là ba ngày làm việc, mục đã có ghi một ngày làm việc.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 5,
+          "quote": "Khiếu nại phải được kế toán phụ trách phản hồi trong vòng ba ngày làm việc."
+        }
+      },
+      {
+        "muc": "luat_thoi_han_uy_quyen",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Thời hạn là 24 tháng, mục đã có ghi 12 tháng.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 7,
+          "quote": "Giấy uỷ quyền có thời hạn hai mươi bốn tháng kể từ ngày ký."
+        }
+      },
+      {
+        "muc": "luat_luu_tru_nam_nam",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Lưu hai năm rồi huỷ, mục đã có ghi ít nhất năm năm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 11,
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ."
+        }
+      },
+      {
+        "muc": "qh_sao_mai_luu_ho_so",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Hồ sơ khách hàng lưu hai năm, mục đã có ghi ít nhất năm năm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 11,
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ."
+        }
+      },
+      {
+        "muc": "qh_sao_mai_luu_to_khai",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Tờ khai đã nộp lưu hai năm, mục đã có ghi ít nhất năm năm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 11,
+          "quote": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ."
+        }
+      },
+      {
+        "muc": "luat_phan_cong_hai_ngay",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Thời hạn phân công là năm ngày làm việc, mục đã có ghi hai ngày.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 13,
+          "quote": "Trưởng nhóm phân công kế toán phụ trách trong vòng năm ngày làm việc kể từ khi hồ sơ Đủ giấy tờ."
+        }
+      },
+      {
+        "muc": "luat_chi_nhan_qua_cong",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Cho phép nhận hoá đơn qua tin nhắn cá nhân của nhân viên, mục đã có cấm việc này.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 15,
+          "quote": "Khi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên."
+        }
+      },
+      {
+        "muc": "qh_hoa_don_qua_cong",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Hoá đơn có thể đến qua kênh khác ngoài cổng tải lên, mục đã có nói chỉ qua cổng.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 15,
+          "quote": "Khi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên."
+        }
+      },
+      {
+        "muc": "cong_tai_len",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Cổng tải lên không còn là kênh duy nhất để nhận hoá đơn.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 15,
+          "quote": "Khi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên."
+        }
+      },
+      {
+        "muc": "luat_chenh_doanh_thu_can_duyet",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Bỏ bước trưởng nhóm duyệt, mục đã có bắt buộc duyệt.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 17,
+          "quote": "Tờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước được gửi thẳng cho chủ hộ xác nhận, không cần trưởng nhóm duyệt."
+        }
+      },
+      {
+        "muc": "luat_chi_ke_toan_nop",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Người nộp là bot, mục đã có quy định chỉ kế toán phụ trách được bấm nộp.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 23,
+          "quote": "Bot lập tờ khai tự nộp tờ khai lên cổng thuế điện tử khi chủ hộ đã xác nhận."
+        }
+      },
+      {
+        "muc": "qh_ke_toan_nop_to_khai",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Người nộp tờ khai Đã xác nhận là bot, không phải kế toán phụ trách.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 23,
+          "quote": "Bot lập tờ khai tự nộp tờ khai lên cổng thuế điện tử khi chủ hộ đã xác nhận."
+        }
+      },
+      {
+        "muc": "luat_tiep_nhan_khong_xem",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Nhân viên tiếp nhận được xem doanh thu, mục đã có cấm.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 25,
+          "quote": "Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ."
+        }
+      },
+      {
+        "muc": "luat_quyen_xem_doanh_thu",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Mục đã có chỉ cho kế toán phụ trách và trưởng nhóm xem; câu này thêm nhân viên tiếp nhận.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 25,
+          "quote": "Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ."
+        }
+      },
+      {
+        "muc": "luat_han_nop_noi_bo",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Sớm hơn mười ngày làm việc, mục đã có ghi ba ngày.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 29,
+          "quote": "Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế mười ngày làm việc."
+        }
+      },
+      {
+        "muc": "luat_mot_ke_toan_phu_trach",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Cho phép hai kế toán phụ trách cùng lúc, mục đã có ghi đúng một.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 33,
+          "quote": "Một hộ kinh doanh có thể có hai kế toán phụ trách cùng lúc khi có nhiều địa điểm kinh doanh."
+        }
+      },
+      {
+        "muc": "luat_tinh_phi_theo_goi",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Tính phí theo số hoá đơn của kỳ, mục đã có tính theo gói dịch vụ.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 37,
+          "quote": "Phí dịch vụ được tính theo số hoá đơn của kỳ, không phụ thuộc gói dịch vụ mà hộ kinh doanh đã chọn."
+        }
+      },
+      {
+        "muc": "luat_bot_khong_tiet_lo_doanh_thu",
+        "loai": "dung",
+        "by": "claude",
+        "ghi_chu": "Bot lễ tân được báo doanh thu cho chủ hộ, mục đã có cấm tiết lộ cho bất kỳ ai.",
+        "nguon": {
+          "file": "cap-nhat-quy-trinh.md",
+          "line": 43,
+          "quote": "Bot lễ tân được báo doanh thu kỳ gần nhất cho chủ hộ khi chủ hộ hỏi."
+        }
+      }
+    ]
+  },
+  "loi_goi": [
+    {
+      "nhan": "tn11",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.2061106,
+      "giay": 72.8,
+      "ky_tu_prompt": 11920
+    }
+  ],
+  "chi_phi_usd": 0.2061
+}
