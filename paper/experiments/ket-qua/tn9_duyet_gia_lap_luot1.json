@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "commit": "7b76366-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:37:45+00:00",
+    "so_luot": 1
+  },
+  "luot": 1,
+  "gia_lap": true,
+  "ghi_chu": "Claude đóng vai business owner; không phải người duyệt.",
+  "dem": {
+    "dong_y": 155,
+    "bo": 13,
+    "bo_qua": 0
+  },
+  "phien_ban": 1,
+  "chi_phi_usd": 0.6604
+}

@@ -1,0 +1,237 @@
+{
+  "meta": {
+    "commit": "7b76366-dirty",
+    "model": "",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:44:10+00:00",
+    "so_luot": 1
+  },
+  "bang": {
+    "a": {
+      "luot": [
+        1
+      ],
+      "ti_le_dung": {
+        "tb": 0.875,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.875
+        ]
+      },
+      "ti_le_thieu": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_tu_choi_sai": {
+        "tb": 0.0625,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0625
+        ]
+      },
+      "ti_le_sai": {
+        "tb": 0.0625,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0625
+        ]
+      },
+      "ti_le_bia": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_trich_dung": {
+        "tb": 0.90625,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.90625
+        ]
+      }
+    },
+    "b": {
+      "luot": [
+        1
+      ],
+      "ti_le_dung": {
+        "tb": 0.9375,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.9375
+        ]
+      },
+      "ti_le_thieu": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_tu_choi_sai": {
+        "tb": 0.0625,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0625
+        ]
+      },
+      "ti_le_sai": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_bia": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_trich_dung": {
+        "tb": 0.96875,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.96875
+        ]
+      }
+    },
+    "c": {
+      "luot": [
+        1
+      ],
+      "ti_le_dung": {
+        "tb": 0.96875,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.96875
+        ]
+      },
+      "ti_le_thieu": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_tu_choi_sai": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_sai": {
+        "tb": 0.03125,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.03125
+        ]
+      },
+      "ti_le_bia": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_trich_dung": {
+        "tb": 1.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          1.0
+        ]
+      }
+    },
+    "c-co": {
+      "luot": [
+        1
+      ],
+      "ti_le_dung": {
+        "tb": 0.90625,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.90625
+        ]
+      },
+      "ti_le_thieu": {
+        "tb": 0.03125,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.03125
+        ]
+      },
+      "ti_le_tu_choi_sai": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_sai": {
+        "tb": 0.0625,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0625
+        ]
+      },
+      "ti_le_bia": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          0.0
+        ]
+      },
+      "ti_le_trich_dung": {
+        "tb": 1.0,
+        "do_lech": 0.0,
+        "n": 1,
+        "cac_luot": [
+          1.0
+        ]
+      }
+    }
+  },
+  "cong_duyet_a": {
+    "1": {
+      "so_the": 0,
+      "giay_tb": 0.0,
+      "giay_trung_vi": 0.0,
+      "ti_le": {
+        "dong_y": 0.0,
+        "sua": 0.0,
+        "bo": 0.0
+      },
+      "theo_nguoi": {}
+    }
+  },
+  "cohen_kappa": null
+}
