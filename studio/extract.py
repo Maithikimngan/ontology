@@ -611,11 +611,10 @@ def kiem_lai(domain: str) -> list[dict]:
     bam: dict[str, str | None] = {}
     chu: dict[str, str] = {}
     out = []
-    for it in doc["items"]:
-        if it.get("status") == "da_bo":
-            continue
-        src = it.get("source") or {}
+    for it, truong in cac_can_cu(doc["items"]):
+        src = it[truong]
         f = src.get("file") or ""
+        them = {"truong": truong} if truong != "source" else {}
         if f not in bam:
             bam[f] = sources.ma_bam_hien_tai(domain, f) if f else None
         if bam[f] is not None and src.get("sha256") == bam[f]:
@@ -625,17 +624,38 @@ def kiem_lai(domain: str) -> list[dict]:
             continue  # đã cập nhật theo bản này: cờ còn chờ người, hoặc người đã quyết giữ mục
         con_ghim = sources.ban_ghim(domain, src.get("sha256") or "") is not None
         if bam[f] is None:
-            out.append({"id": it["id"], "tinh_trang": "tai_lieu_da_xoa", "file": f, "con_ban_ghim": con_ghim})
+            out.append({"id": it["id"], "tinh_trang": "tai_lieu_da_xoa", "file": f, "con_ban_ghim": con_ghim, **them})
             continue
         if f not in chu:
             chu[f] = sources.text_of(domain, f)
-        text = chu[f]
-        line = sources.locate(text, src.get("quote") or "")
+        line = _dong_moi(it, truong, chu[f])
         if line is None:
-            out.append({"id": it["id"], "tinh_trang": "mat_cau_trich", "file": f, "con_ban_ghim": con_ghim})
+            out.append({"id": it["id"], "tinh_trang": "mat_cau_trich", "file": f, "con_ban_ghim": con_ghim, **them})
         elif line != src.get("line"):
-            out.append({"id": it["id"], "tinh_trang": "doi_dong", "file": f, "dong_moi": line, "con_ban_ghim": con_ghim})
+            out.append({"id": it["id"], "tinh_trang": "doi_dong", "file": f, "dong_moi": line, "con_ban_ghim": con_ghim,
+                        **them})
     return out
+
+
+def cac_can_cu(items: list[dict]) -> list[tuple[dict, str]]:
+    """Các căn cứ của mục chưa bỏ: (mục, "source") với mọi mục có nguồn, thêm (mục, "source_ct") với ánh xạ."""
+    out = []
+    for it in items:
+        if it.get("status") == "da_bo":
+            continue
+        for truong in ("source", "source_ct"):
+            if isinstance(it.get(truong), dict) and (truong == "source" or it.get("kind") == "anh_xa"):
+                out.append((it, truong))
+    return out
+
+
+def _dong_moi(it: dict, truong: str, text: str) -> int | None:
+    """Dòng của căn cứ trong bản hiện tại (không biết bản cũ). Dòng cấu trúc của ánh xạ: lấy lại theo `cot` và phải
+    giống hệt dòng đã trích (cột đổi kiểu, đổi giá trị cho phép, bị xoá: đều là mất căn cứ)."""
+    if truong == "source_ct":
+        d = dong_cua_cot(text, it.get("cot") or "")
+        return d[0] if d and d[1] == it[truong].get("quote") else None
+    return sources.locate(text, it[truong].get("quote") or "")
 
 
 RA_SOAT_MOI_LO = 40
@@ -791,51 +811,60 @@ def cap_nhat(domain: str, name: str, *, runner: Callable[[str], str] | None = No
     """
     ten = {name, sources.safe_name(name)}
     doc = store.load(domain)
-    muc = [i for i in doc["items"] if i.get("status") != "da_bo" and (i.get("source") or {}).get("file") in ten]
-    if not muc:
+    # Mỗi phần tử là (mục, trường căn cứ trỏ vào tài liệu này): "source", hoặc "source_ct" với ánh xạ khi tài liệu là
+    # tài liệu cấu trúc dữ liệu.
+    can_cu = [(i, t) for i, t in cac_can_cu(doc["items"]) if i[t].get("file") in ten]
+    if not can_cu:
         raise ValueError(f"Chưa có mục nào lấy từ tài liệu {name}.")
-    name = muc[0]["source"]["file"]
+    name = can_cu[0][0][can_cu[0][1]]["file"]
+    muc = [i for i, _ in can_cu]
     kq = {"vung": 0, "dong_doi": 0, "muc_mat_trich": 0, "muc_doi_dong": 0, "mo_lai": 0, "added": 0, "thay": 0,
-          "flags": 0}
+          "flags": 0, "lam_moi_anh_xa": 0}
     sha_moi = sources.ma_bam_hien_tai(domain, name)
 
-    def co(it: dict, note: str) -> dict:
+    def co(it: dict, truong: str, note: str) -> dict:
         return {"item": it["id"], "loai": "tai_lieu_doi", "note": note, "by": "cap-nhat",
-                "source": {"file": name, "line": None, "quote": it["source"].get("quote") or "", "sha256": sha_moi}}
+                "source": {"file": name, "line": None, "quote": it[truong].get("quote") or "", "sha256": sha_moi}}
 
     if sha_moi is None:
-        r = store.danh_dau_tai_lieu_doi(domain, [co(i, "Tài liệu đã xoá.") for i in muc],
+        r = store.danh_dau_tai_lieu_doi(domain, [co(i, t, "Tài liệu đã xoá.") for i, t in can_cu],
                                         ly_do="Tài liệu nguồn đã bị gỡ.")
-        kq["flags"], kq["mo_lai"], kq["muc_mat_trich"] = r["added"], r["mo_lai"], len(muc)
+        kq["flags"], kq["mo_lai"], kq["muc_mat_trich"] = r["added"], r["mo_lai"], len(can_cu)
         return kq
 
     progress("Đang đối chiếu câu trích với bản mới")
     moi = sources.text_of(domain, name)
     cu = _ban_cu(domain, name, muc, sha_moi)
     ban_cua: dict[str, str | None] = {}
-    mat, doi_dong = [], {}
-    for it in muc:
-        sha = it["source"].get("sha256")
+    mat: list[tuple[dict, str]] = []
+    doi_dong: dict[str, dict[str, tuple[int, str]]] = {"source": {}, "source_ct": {}}
+    for it, truong in can_cu:
+        src = it[truong]
+        sha = src.get("sha256")
         if sha == sha_moi:
             continue
-        if sha not in ban_cua:
-            ban_cua[sha] = sources.ban_ghim(domain, sha or "")
-        dong = _tim_lai(ban_cua[sha], moi, it["source"].get("quote") or "", it["source"].get("line"))
-        if dong is None:
-            mat.append(it)
+        if truong == "source_ct":
+            dong = _dong_moi(it, truong, moi)  # tên cột là duy nhất: lấy lại theo cot, không cần bản cũ
         else:
-            doi_dong[it["id"]] = (dong, sha_moi)
-    r = store.danh_dau_tai_lieu_doi(domain, [co(i, "Câu trích không còn trong tài liệu.") for i in mat],
+            if sha not in ban_cua:
+                ban_cua[sha] = sources.ban_ghim(domain, sha or "")
+            dong = _tim_lai(ban_cua[sha], moi, src.get("quote") or "", src.get("line"))
+        if dong is None:
+            mat.append((it, truong))
+        else:
+            doi_dong[truong][it["id"]] = (dong, sha_moi)
+    r = store.danh_dau_tai_lieu_doi(domain, [co(i, t, "Câu trích không còn trong tài liệu.") for i, t in mat],
                                     ly_do="Tài liệu đổi, câu trích không còn.")
     kq["flags"], kq["mo_lai"], kq["muc_mat_trich"] = r["added"], r["mo_lai"], len(mat)
-    dong_cu = {i["id"]: i["source"].get("line") for i in muc}
-    kq["muc_doi_dong"] = sum(1 for k, (d, _) in doi_dong.items() if d != dong_cu[k])
+    kq["muc_doi_dong"] = sum(1 for i, t in can_cu if i["id"] in doi_dong[t] and doi_dong[t][i["id"]][0] != i[t].get("line"))
     # Nhờ đề xuất lại: mục mất câu trích còn cờ "tài liệu đổi" mở cho bản này (mới gắn, hoặc gắn lần trước mà người
-    # chưa xử lý). Mục người đã quyết giữ thì không.
+    # chưa xử lý). Mục người đã quyết giữ thì không. Ánh xạ không qua `propose` (prompt mục thường không hiểu nó): làm
+    # mới bằng `them_anh_xa` sau khi các mục nghiệp vụ đã được đề xuất lại.
     doc = store.load(domain)
     can_lai = {f["item"] for f in doc.get("flags", []) if f.get("status") == "mo" and f.get("loai") == "tai_lieu_doi"
                and f["source"].get("sha256") == sha_moi}
-    thay_the = {i["id"] for i in mat if i["id"] in can_lai}
+    thay_the = {i["id"] for i, _ in mat if i["id"] in can_lai and i.get("kind") != "anh_xa"}
+    ax_lai = {i["id"] for i, _ in mat if i["id"] in can_lai and i.get("kind") == "anh_xa"}
 
     dong_moi = moi.splitlines()
     vung = vung_doi(cu, moi) if cu is not None else ([(1, len(dong_moi) + 1)] if dong_moi else [])
@@ -858,8 +887,36 @@ def cap_nhat(domain: str, name: str, *, runner: Callable[[str], str] | None = No
         kq["added"], kq["thay"] = res["added"], res["thay"]
         kq["flags"] += res["flags"]
         kq["rejected"] = res["rejected"]
-    store.cap_nhat_nguon(domain, doi_dong)  # mục cùng dòng vẫn nhận mã băm bản mới
+    if ax_lai:
+        kq["lam_moi_anh_xa"] = _lam_moi_anh_xa(domain, ax_lai)
+    for truong, d in doi_dong.items():
+        store.cap_nhat_nguon(domain, d, truong)  # mục cùng dòng vẫn nhận mã băm bản mới
     store.ghi_ban_da_doc(domain, {name: sha_moi})
     return kq
+
+
+def _lam_moi_anh_xa(domain: str, ids: set[str]) -> int:
+    """Ánh xạ mất một căn cứ: kiểm lại với căn cứ hiện có. Dòng cấu trúc lấy lại theo `cot` (cột đổi kiểu thì nhận dòng
+    mới, cột bị xoá thì không qua); câu trích tài liệu lấy câu của chính ánh xạ nếu còn, không thì câu hiện tại của mục
+    nghiệp vụ (có thể vừa được đề xuất lại). Qua được thì mục nhận căn cứ mới nhưng vẫn ở hàng chờ duyệt; không qua thì
+    giữ nguyên cờ chờ người."""
+    doc = store.load(domain)
+    theo_ma = {i["id"]: i for i in doc["items"]}
+    raw = []
+    for ma in sorted(ids):
+        a = theo_ma.get(ma)
+        m = theo_ma.get((a or {}).get("muc") or "")
+        if a is None or m is None:
+            continue
+        src = a["source"]
+        try:
+            con = sources.locate(sources.text_of(domain, src.get("file") or ""), src.get("quote") or "")
+        except OSError:
+            con = None
+        if not con:
+            src = m.get("source") or {}
+        raw.append({"muc": a["muc"], "cot": a["cot"], "file": src.get("file"), "quote": src.get("quote"),
+                    "note": a.get("note") or "", "proposed_by": "cap-nhat"})
+    return them_anh_xa(domain, raw, thay_the=ids)["thay"] if raw else 0
 
 

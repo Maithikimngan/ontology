@@ -182,14 +182,15 @@ def ghi_ban_da_doc(domain: str, ban: dict[str, str]) -> None:
         _save(domain, doc)
 
 
-def cap_nhat_nguon(domain: str, moi: dict[str, tuple[int, str]]) -> int:
-    """Câu trích còn nguyên trong bản tài liệu mới: chỉ đổi dòng và mã băm bản. Không đổi trạng thái."""
+def cap_nhat_nguon(domain: str, moi: dict[str, tuple[int, str]], truong: str = "source") -> int:
+    """Câu trích còn nguyên trong bản tài liệu mới: chỉ đổi dòng và mã băm bản. Không đổi trạng thái. `truong` là
+    `source` (căn cứ tài liệu) hoặc `source_ct` (dòng cấu trúc của ánh xạ)."""
     with _LOCK:
         doc = load(domain)
         n = 0
         for it in doc["items"]:
-            if it["id"] in moi and isinstance(it.get("source"), dict):
-                it["source"]["line"], it["source"]["sha256"] = moi[it["id"]]
+            if it["id"] in moi and isinstance(it.get(truong), dict):
+                it[truong]["line"], it[truong]["sha256"] = moi[it["id"]]
                 n += 1
         if n:
             _save(domain, doc)
