@@ -1,7 +1,10 @@
-# Ontology Studio
+# VerbaOnto
 
 Bỏ tài liệu nghiệp vụ vào, máy đề xuất ontology (thực thể, thuộc tính, quan hệ, trạng thái, luật nội bộ, quy định
 pháp luật), mỗi mục kèm câu trích nguyên văn. Người duyệt từng mục, chốt phiên bản, xuất YAML cho AI agent dùng.
+
+Tên cũ: Ontology Studio. Tên gói Python (`studio`), lệnh `onto-mcp` và tên MCP server `ontology-studio` giữ nguyên để
+không làm hỏng cài đặt đang có.
 
 Người sửa mã đọc thêm [docs/kien-truc.md](docs/kien-truc.md): các module, luồng dữ liệu, bất biến và ranh giới an toàn.
 
@@ -131,7 +134,7 @@ Chuỗi kết nối đặt trong biến môi trường `DSN` của server (khôn
 | `cong_cu`, `tham_so_sql` | tên công cụ chạy SQL của máy chủ MCP, và tên tham số nhận câu SQL |
 | `bien_moi_truong` | **tên** các biến môi trường của server chuyển cho máy chủ MCP (chuỗi kết nối, mật khẩu); giá trị không bao giờ nằm trong tệp này |
 
-- Studio chỉ gửi hai câu `SELECT` cố định trong mã nguồn, đọc bảng hệ thống (`INFORMATION_SCHEMA`, `sys.extended_properties`,
+- VerbaOnto chỉ gửi hai câu `SELECT` cố định trong mã nguồn, đọc bảng hệ thống (`INFORMATION_SCHEMA`, `sys.extended_properties`,
   `pg_catalog`, `sqlite_master`/`pragma_*`): một câu lấy cột, một câu lấy khoá ngoại. Không câu nào đọc bảng dữ liệu.
 - Máy chủ MCP con chỉ nhận các biến môi trường trong danh sách trắng `PATH`, `HOME`, `USER`, `LANG`, `TMPDIR`,
   `NODE_EXTRA_CA_CERTS`, cộng các biến trong `bien_moi_truong` của chính kết nối đó. Khoá model (`ANTHROPIC_*`,
@@ -143,7 +146,7 @@ Chuỗi kết nối đặt trong biến môi trường `DSN` của server (khôn
   | Database | Quyền cấp cho tài khoản |
   |---|---|
   | SQL Server 2022 | `CREATE USER ... FOR LOGIN ...; GRANT VIEW DEFINITION TO <user>;` (không thêm `db_datareader`) |
-  | PostgreSQL 16 | role đăng nhập được, không cấp quyền gì thêm (Studio đọc `pg_catalog`, mọi role đều thấy) |
+  | PostgreSQL 16 | role đăng nhập được, không cấp quyền gì thêm (VerbaOnto đọc `pg_catalog`, mọi role đều thấy) |
   | MySQL 8.4 | `GRANT REFERENCES ON <database>.* TO <user>;` (không cấp `SELECT`) |
 
 - Máy chủ MCP phải trả kết quả dạng JSON (mảng đối tượng, `{"rows": ...}`, `{"columns", "rows"}`, hay dạng của DBHub
@@ -166,7 +169,7 @@ Công cụ: `danh_sach_bo`, `tim`, `xem_muc`, `lien_quan`. Mỗi lời gọi `ti
 
 ## Triển khai server
 
-Chạy Ontology Studio trên server Linux cho nhiều người dùng (`ONTO_MODE=server`), đặt sau Caddy HTTPS. Ứng dụng không
+Chạy VerbaOnto trên server Linux cho nhiều người dùng (`ONTO_MODE=server`), đặt sau Caddy HTTPS. Ứng dụng không
 cần truy cập mạng ngoài ngoại trừ API của nhà cung cấp model đã chọn.
 
 > **Lưu ý:** chỉ chạy một worker (`--workers 1`) vì khoá ghi dữ liệu nằm trong một tiến trình. Không nhân bản nhiều
@@ -200,7 +203,7 @@ Các bước cho FDE:
 3. **Tạo tài khoản quản trị đầu tiên** (không có tài khoản hay mật khẩu mặc định; mật khẩu tối thiểu 12 ký tự). Chọn
    một trong hai cách:
    - **Cách (a) — tự tạo lúc khởi động (một lệnh `up`):** thêm `ONTO_INIT_ADMIN_USER=admin` vào `.env`, tạo file
-     `init_admin_password.txt` (không commit) chứa đúng mật khẩu quản trị đầu tiên rồi giới hạn quyền đọc. Studio chỉ
+     `init_admin_password.txt` (không commit) chứa đúng mật khẩu quản trị đầu tiên rồi giới hạn quyền đọc. VerbaOnto chỉ
      tạo tài khoản này khi `/data/nguoi-dung.json` chưa có tài khoản nào; sau khi đã tạo và đăng nhập được, xoá
      `init_admin_password.txt` và bỏ `ONTO_INIT_ADMIN_USER` khỏi `.env`.
    - **Cách (b) — tạo tay bằng CLI trước khi `up`:** tạo một file `init_admin_password.txt` trống (hoặc bỏ khối
@@ -211,10 +214,10 @@ Các bước cho FDE:
      ```
 
    Compose gán Caddy địa chỉ cố định `172.28.0.10` trong mạng riêng và đặt `ONTO_TRUSTED_PROXY` theo địa chỉ đó, để
-   Studio thấy IP thật của người dùng. Đổi dải mạng thì đổi cả hai; nếu để trống, giới hạn đăng nhập sai theo IP sẽ tính
+   VerbaOnto thấy IP thật của người dùng. Đổi dải mạng thì đổi cả hai; nếu để trống, giới hạn đăng nhập sai theo IP sẽ tính
    chung cho mọi người (vì ai cũng đến từ Caddy).
 
-4. **Khởi chạy Studio và Caddy HTTPS** (trỏ DNS của `ONTO_DOMAIN` về server và mở cổng 80, 443):
+4. **Khởi chạy VerbaOnto và Caddy HTTPS** (trỏ DNS của `ONTO_DOMAIN` về server và mở cổng 80, 443):
 
    ```bash
    docker compose up -d --build

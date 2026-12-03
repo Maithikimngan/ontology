@@ -26,7 +26,7 @@ def test_cross_site_write_blocked(c):
 
 
 def test_full_flow(c, monkeypatch):
-    assert "Ontology Studio" in c.get("/").text
+    assert "VerbaOnto" in c.get("/").text
     assert c.post("/api/domains", json={"domain": "thue", "title": "Thuế hộ"}, headers=SAME).status_code == 200
     up = c.post("/api/thue/sources", files=[("files", ("quy dinh.md", "Bot không bao giờ tự nộp tờ khai.\n".encode()))],
                 headers=SAME)
