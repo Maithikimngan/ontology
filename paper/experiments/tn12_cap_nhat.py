@@ -214,7 +214,13 @@ def chay_ca_tai_lieu(ws_moc: Path, mat: set[str], runner: Callable[[str], str]) 
 
     goi_dau = len(SO_GOI)
     with _onto_data(ws_moc):
-        store.mo_lai_vi_tai_lieu(BO, sorted(mat), ly_do="tn12: mốc chạy lại cả tài liệu")
+        from studio import sources
+        sha = sources.ma_bam_hien_tai(BO, TAI_LIEU)
+        theo_ma = {i["id"]: i for i in store.load(BO)["items"]}
+        store.danh_dau_tai_lieu_doi(BO, [
+            {"item": m, "loai": "tai_lieu_doi", "note": "Câu trích không còn trong tài liệu.", "by": "cap-nhat",
+             "source": {"file": TAI_LIEU, "line": None, "quote": theo_ma[m]["source"].get("quote") or "",
+                        "sha256": sha}} for m in sorted(mat)], ly_do="tn12: mốc chạy lại cả tài liệu")
         res = extract.propose(BO, [TAI_LIEU], runner=runner_dem, thay_the=mat)
     goi = SO_GOI[goi_dau:]
     ky_tu = sum(g.get("ky_tu_prompt") or 0 for g in goi)
