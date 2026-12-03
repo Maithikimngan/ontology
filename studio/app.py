@@ -22,7 +22,8 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 
-from . import auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, models, nli, query, rdf, sources, store, tai_khoan
+from . import (auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, mien, models, nli, query, rdf, sources,
+               store, tai_khoan)
 from .cau_truc import CauTruc
 from .tai_khoan import TaiKhoan
 
@@ -115,6 +116,8 @@ def _guard(fn, *a, **kw):
         return fn(*a, **kw)
     except (jobs.DangChay, store.DaDoi) as exc:
         raise HTTPException(409, str(exc)) from exc
+    except PermissionError as exc:  # duyệt mục của miền khác (studio.mien)
+        raise HTTPException(403, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -478,8 +481,9 @@ class Decision(BaseModel):
 
 @app.post("/api/{domain}/decide")
 def decide(request: Request, domain: str, body: Decision) -> dict:
-    item = _guard(store.decide, domain, body.item_id, body.action, by=_nguoi(request).ten, changes=body.changes,
-                  note=body.note, giay=body.giay, phien=body.phien)
+    nguoi = _nguoi(request)
+    item = _guard(store.decide, domain, body.item_id, body.action, by=nguoi.ten, changes=body.changes,
+                  note=body.note, giay=body.giay, phien=body.phien, quan_tri=nguoi.vai_tro == "quan_tri")
     return {"item": item, "summary": store.summary(domain)}
 
 
@@ -494,8 +498,40 @@ class DuyetTatCa(BaseModel):
 
 @app.post("/api/{domain}/duyet-tat-ca")
 def duyet_tat_ca(request: Request, domain: str, body: DuyetTatCa) -> dict:
-    kq = _guard(store.duyet_tat_ca, domain, body.ids, by=_nguoi(request).ten)
+    nguoi = _nguoi(request)
+    kq = _guard(store.duyet_tat_ca, domain, body.ids, by=nguoi.ten, quan_tri=nguoi.vai_tro == "quan_tri")
     return {**kq, "summary": store.summary(domain)}
+
+
+# --- miền và owner ---
+
+@app.get("/api/{domain}/hang-cho")
+def hang_cho(request: Request, domain: str) -> dict:
+    """Mục chờ duyệt mà người đang dùng quyết định được: miền mình và hàng chung."""
+    doc = _guard(store.load, domain)
+    nguoi = _nguoi(request)
+    return mien.hang_cho(doc, nguoi.ten, quan_tri=nguoi.vai_tro == "quan_tri")
+
+
+class Owners(BaseModel):
+    owners: dict[str, dict] = Field(max_length=200)
+
+
+@app.put("/api/{domain}/owners")
+def dat_owners(request: Request, domain: str, body: Owners) -> dict:
+    _guard(store.load, domain)
+    # Chế độ server: owner phải là tài khoản có thật và duyệt được. Chế độ local chỉ có một người (quản trị).
+    co = {k: v.vai_tro for k, v in tai_khoan.doc().items()} if auth.che_do() == "server" else None
+    return _guard(mien.dat_owners, domain, body.owners, tai_khoan_co=co)
+
+
+@app.post("/api/{domain}/gan-mien")
+def gan_mien(request: Request, domain: str) -> dict:
+    """Gán miền cho mục chưa gán: luật trước, model sau (chạy nền)."""
+    doc = _guard(store.load, domain)
+    if not doc.get("owners"):
+        raise HTTPException(400, "Bộ này chưa khai miền và owner.")
+    return _guard(jobs.start_gan_mien, domain, by=_nguoi(request).ten)
 
 
 class Freeze(BaseModel):

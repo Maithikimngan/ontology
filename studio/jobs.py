@@ -143,3 +143,18 @@ def start_cap_nhat(domain: str, name: str, runner=None, by: str = "nguoi-duyet")
         return {"state": "xong", "loai": "cap_nhat", "result": kq, "message": message, "tai_lieu": name}
 
     return _chay_nen(domain, by, f"Bắt đầu cập nhật theo bản mới của {name}", "cap_nhat", f"cap-nhat-{domain}", lam)
+
+
+def start_gan_mien(domain: str, runner=None, by: str = "nguoi-duyet") -> dict:
+    """Gán miền cho mục chưa gán (luật trước, model sau), ở nền."""
+    from . import mien
+
+    def lam(progress) -> dict:
+        kw = {"progress": progress}
+        if runner:
+            kw["runner"] = runner
+        kq = mien.gan_mien(domain, **kw)
+        return {"state": "xong", "loai": "gan_mien", "result": kq,
+                "message": f"Gán theo luật {kq['luat']} mục, theo model {kq['llm']} mục ({kq['khong_ro']} chưa rõ)"}
+
+    return _chay_nen(domain, by, "Bắt đầu gán miền", "gan_mien", f"gan-mien-{domain}", lam)

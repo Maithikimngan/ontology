@@ -73,9 +73,12 @@ QUYEN: dict[tuple[str, str], str | None] = {
     ("POST", "/api/{domain}/versions"): "duyet",
     ("POST", "/api/{domain}/cau-truc/file"): "duyet",
     ("POST", "/api/{domain}/cau-truc/luu"): "duyet",
+    ("GET", "/api/{domain}/hang-cho"): "duyet",
+    ("POST", "/api/{domain}/gan-mien"): "duyet",
     # quản trị
     ("POST", "/api/domains"): "quan_tri",
     ("POST", "/api/{domain}/cau-truc/ket-noi/{ten}"): "quan_tri",
+    ("PUT", "/api/{domain}/owners"): "quan_tri",
     ("GET", "/api/tai-khoan"): "quan_tri",
     ("POST", "/api/tai-khoan"): "quan_tri",
     ("POST", "/api/tai-khoan/{ten}/vai-tro"): "quan_tri",
