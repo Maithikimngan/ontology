@@ -176,6 +176,8 @@ def test_api_decide_403_sai_mien(server):
 
 
 def test_api_hang_cho_va_owners(server):
+    r_board = server.get("/api/d2", headers=_h("quan-tri"))
+    assert r_board.status_code == 200 and set(r_board.json()["owners"]) == {"tai_chinh", "nhan_su"}
     r = server.get("/api/d2/hang-cho", headers=_h("owner_ns"))
     assert r.status_code == 200 and set(r.json()["ids"]) == {"nghi_phep", "gio_lam", "duyet_chi"}
     assert server.get("/api/d2/hang-cho", headers=_h("xem1")).status_code == 403
