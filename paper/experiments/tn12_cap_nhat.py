@@ -10,9 +10,15 @@ một bản mới mang ba phép sửa cố định (ghi trong `PHEP_SUA`):
 Đáp án "mục phải duyệt lại" (`DAP_AN`) tính trước từ câu trích: mục có câu trích chồng lên phần chữ bị sửa hay bị xoá.
 Mỗi lượt script kiểm lại đáp án trên workspace thật (vị trí câu trích trong bản cũ, và câu trích còn/mất trong bản mới)
 rồi mới gọi `extract.cap_nhat`. Đo: `muc_mat_trich` so với đáp án (đúng/thiếu/thừa), số mục mới và mục được đề xuất lại
-(thay), ký tự gửi model và chi phí so với chạy `propose` lại cả tài liệu. Phần "cả tài liệu" không gọi model: chạy
-`propose` trên một bản chép tạm với runner chỉ đếm ký tự prompt; chi phí cả tài liệu ước theo tỉ lệ ký tự. 3 lượt, mỗi
-lượt một bản chép mới.
+(thay), ký tự gửi model và chi phí so với chạy `propose` lại cả tài liệu.
+
+Mốc "cả tài liệu" chạy thật: mỗi lượt, ngay sau khi tải bản mới, workspace được chép sang một thư mục riêng; trên bản đó
+các mục mất câu trích được mở lại như `cap_nhat` làm, rồi `extract.propose` đọc lại cả tài liệu với cùng `thay_the`, nên
+khung prompt cùng loại với `cap_nhat` (cùng hướng dẫn "CẦN ĐỀ XUẤT LẠI"). Ký tự và chi phí của hai bên đều lấy từ nhật
+ký lời gọi (`SO_GOI`). Phần khung ngoài tài liệu (hướng dẫn, danh sách mục đã có) vẫn có thể khác nhau vì danh sách mục
+đã có được chọn theo khối gửi đi; số ký tự khung của từng bên được ghi riêng. Chi phí CLI phụ thuộc bộ nhớ đệm prompt,
+nên thứ tự hai lời gọi đảo theo lượt (lượt lẻ chạy mốc trước, lượt chẵn chạy vùng đổi trước). 3 lượt, mỗi lượt một bản
+chép mới.
 
     uv run python paper/experiments/tn12_cap_nhat.py --tran-usd 5      # chạy thật (tốn hạn mức)
     uv run python paper/experiments/tn12_cap_nhat.py --kho             # chạy khô: runner giả, thư mục tạm, không gọi model
@@ -26,7 +32,8 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
-from typing import Callable
+from contextlib import contextmanager
+from typing import Callable, Iterator
 
 import common
 from common import GOC, SO_GOI, Ngansach, da_co, ghi_ket_qua, meta, tom_tat
@@ -84,6 +91,20 @@ def _ten_kq(luot: int) -> str:
 
 
 # ---------------------------------------------------------------- dựng nền
+
+@contextmanager
+def _onto_data(thu_muc: Path) -> Iterator[None]:
+    """Tạm trỏ `ONTO_DATA` sang `thu_muc`, trả lại giá trị cũ khi ra."""
+    goc = os.environ.get("ONTO_DATA")
+    os.environ["ONTO_DATA"] = str(thu_muc)
+    try:
+        yield
+    finally:
+        if goc is None:
+            os.environ.pop("ONTO_DATA", None)
+        else:
+            os.environ["ONTO_DATA"] = goc
+
 
 def chep_nen(dich: Path) -> None:
     """Chép workspace đã commit sang `dich` (xoá bản cũ nếu có); không bao giờ làm trên `NEN`."""
@@ -181,29 +202,25 @@ def kiem_dap_an(cu: str, moi: str) -> dict:
 
 # ---------------------------------------------------------------- mốc so sánh: propose lại cả tài liệu
 
-def uoc_ca_tai_lieu(ws: Path) -> dict:
-    """Ký tự `propose` sẽ gửi nếu chạy lại cả tài liệu bản mới: chạy trên bản chép tạm với runner chỉ đếm, không gọi
-    model, không đụng `ws` và không ghi vào `SO_GOI`."""
-    from studio import extract
-    tam = Path(tempfile.mkdtemp(prefix="tn12-ca-tai-lieu-"))
-    goc_env = os.environ.get("ONTO_DATA")
-    dem: list[tuple[int, int]] = []
+def chay_ca_tai_lieu(ws_moc: Path, mat: set[str], runner: Callable[[str], str]) -> dict:
+    """Mốc so sánh, gọi model thật: trên `ws_moc` (bản chép đã tải bản mới, chưa cập nhật) mở lại các mục mất câu trích
+    như `cap_nhat`, rồi `propose` đọc lại cả tài liệu với cùng `thay_the`. Ký tự và chi phí lấy từ `SO_GOI`."""
+    from studio import extract, store
+    phan_tl: list[int] = []
 
-    def chi_dem(prompt: str) -> str:
-        dem.append((len(prompt), ky_tu_tai_lieu(prompt)))
-        return json.dumps({"items": [], "conflicts": []})
+    def runner_dem(prompt: str) -> str:
+        phan_tl.append(ky_tu_tai_lieu(prompt))
+        return runner(prompt)
 
-    try:
-        shutil.copytree(ws, tam / "ws")
-        os.environ["ONTO_DATA"] = str(tam / "ws")
-        extract.propose(BO, [TAI_LIEU], runner=chi_dem)
-    finally:
-        if goc_env is None:
-            os.environ.pop("ONTO_DATA", None)
-        else:
-            os.environ["ONTO_DATA"] = goc_env
-        shutil.rmtree(tam, ignore_errors=True)
-    return {"ky_tu": sum(d[0] for d in dem), "ky_tu_tai_lieu": sum(d[1] for d in dem), "so_loi_goi": len(dem)}
+    goi_dau = len(SO_GOI)
+    with _onto_data(ws_moc):
+        store.mo_lai_vi_tai_lieu(BO, sorted(mat), ly_do="tn12: mốc chạy lại cả tài liệu")
+        res = extract.propose(BO, [TAI_LIEU], runner=runner_dem, thay_the=mat)
+    goi = SO_GOI[goi_dau:]
+    ky_tu = sum(g.get("ky_tu_prompt") or 0 for g in goi)
+    return {"ky_tu": ky_tu, "ky_tu_tai_lieu": sum(phan_tl), "ky_tu_khung": ky_tu - sum(phan_tl),
+            "so_loi_goi": len(goi), "chi_phi_usd": round(sum(g.get("chi_phi_usd") or 0 for g in goi), 4),
+            "added": res["added"], "thay": res["thay"], "bi_loai": len(res.get("rejected", [])), "loi_goi": goi}
 
 
 # ---------------------------------------------------------------- chấm
@@ -253,19 +270,28 @@ def mot_luot(luot: int, *, runner: Callable[[str], str], goc_ws: Path, model: st
     moi = ap_dung(cu)
     kiem = kiem_dap_an(cu, moi)
     sources.add(BO, TAI_LIEU, moi.encode("utf-8"))
-    ca_tai_lieu = uoc_ca_tai_lieu(ws)
+    ws_moc = goc_ws / f"tn12-luot{luot}-ca-tai-lieu"
+    if ws_moc.exists():
+        shutil.rmtree(ws_moc)
+    shutil.copytree(ws, ws_moc)  # cùng trạng thái: nền đã duyệt, bản mới đã tải, chưa cập nhật
+    mat = {m for ds in DAP_AN.values() for m in ds}  # `kiem_dap_an` đã kiểm đây đúng là các mục mất câu trích
     doc_truoc = store.load(BO)
     so_co_truoc = len(doc_truoc.get("flags", []))
-    goi_dau = len(SO_GOI)
     phan_tl: list[int] = []
 
     def runner_dem(prompt: str) -> str:
         phan_tl.append(ky_tu_tai_lieu(prompt))
         return runner(prompt)
 
-    print(f"{ten}: bắt đầu", flush=True)
+    moc_truoc = luot % 2 == 1  # đảo thứ tự theo lượt để bộ nhớ đệm prompt không luôn có lợi cho một bên
+    print(f"{ten}: bắt đầu ({'mốc cả tài liệu trước' if moc_truoc else 'vùng đổi trước'})", flush=True)
+    if moc_truoc:
+        ca_tai_lieu = chay_ca_tai_lieu(ws_moc, mat, runner)
+    goi_dau = len(SO_GOI)
     res = extract.cap_nhat(BO, TAI_LIEU, runner=runner_dem, progress=lambda s: print(f"  {s}", flush=True))
     goi = SO_GOI[goi_dau:]
+    if not moc_truoc:
+        ca_tai_lieu = chay_ca_tai_lieu(ws_moc, mat, runner)
     doc_sau = store.load(BO)
     do = cham(doc_truoc, doc_sau, so_co_truoc)
     ky_tu_gui = sum(g.get("ky_tu_prompt") or 0 for g in goi)
@@ -274,6 +300,8 @@ def mot_luot(luot: int, *, runner: Callable[[str], str], goc_ws: Path, model: st
         "meta": meta(model, 1),
         "luot": luot,
         "workspace": ws.relative_to(GOC).as_posix() if ws.is_relative_to(GOC) else ws.name,
+        "workspace_moc": ws_moc.relative_to(GOC).as_posix() if ws_moc.is_relative_to(GOC) else ws_moc.name,
+        "thu_tu": "moc_truoc" if moc_truoc else "vung_doi_truoc",
         "tai_lieu": TAI_LIEU,
         "nen": dict(nen, **kiem),
         "cap_nhat": {k: v for k, v in res.items() if k != "rejected"},
@@ -284,16 +312,21 @@ def mot_luot(luot: int, *, runner: Callable[[str], str], goc_ws: Path, model: st
                    ky_tu_tai_lieu_gui=sum(phan_tl), ky_tu_tai_lieu_ca_tai_lieu=ca_tai_lieu["ky_tu_tai_lieu"],
                    ti_le_ky_tu_tai_lieu=(round(sum(phan_tl) / ca_tai_lieu["ky_tu_tai_lieu"], 4)
                                          if ca_tai_lieu["ky_tu_tai_lieu"] else None),
-                   chi_phi_usd=chi_phi,
-                   chi_phi_ca_tai_lieu_uoc=(round(chi_phi * ca_tai_lieu["ky_tu"] / ky_tu_gui, 4)
-                                            if ky_tu_gui and chi_phi else None)),
+                   ky_tu_khung_gui=ky_tu_gui - sum(phan_tl), ky_tu_khung_ca_tai_lieu=ca_tai_lieu["ky_tu_khung"],
+                   chi_phi_usd=chi_phi, chi_phi_ca_tai_lieu_usd=ca_tai_lieu["chi_phi_usd"],
+                   ti_le_chi_phi=(round(chi_phi / ca_tai_lieu["chi_phi_usd"], 4)
+                                  if ca_tai_lieu["chi_phi_usd"] else None),
+                   added_ca_tai_lieu=ca_tai_lieu["added"], thay_ca_tai_lieu=ca_tai_lieu["thay"],
+                   bi_loai_ca_tai_lieu=ca_tai_lieu["bi_loai"]),
         "loi_goi": goi,
+        "loi_goi_ca_tai_lieu": ca_tai_lieu["loi_goi"],
     }
     ghi_ket_qua(ten, kq, chay_lai=True)
     d = kq["do"]
     print(f"{ten}: đúng {d['dung']}/{len(d['dap_an'])}, thiếu {d['thieu']}, thừa {d['thua']}; "
           f"mới {res['added']}, thay {res['thay']}; ký tự {ky_tu_gui} / {ca_tai_lieu['ky_tu']} cả tài liệu "
-          f"(phần tài liệu {sum(phan_tl)} / {ca_tai_lieu['ky_tu_tai_lieu']})", flush=True)
+          f"(phần tài liệu {sum(phan_tl)} / {ca_tai_lieu['ky_tu_tai_lieu']}); "
+          f"chi phí {chi_phi} / {ca_tai_lieu['chi_phi_usd']} USD", flush=True)
     return kq
 
 
@@ -317,15 +350,20 @@ def tong_hop(so_luot: int, model: str) -> dict:
             **{k: tom_tat([x[k] for x in do if x[k] is not None])
                for k in ("ky_tu_gui", "so_loi_goi", "ky_tu_ca_tai_lieu", "so_loi_goi_ca_tai_lieu", "ti_le_ky_tu",
                          "ky_tu_tai_lieu_gui", "ky_tu_tai_lieu_ca_tai_lieu", "ti_le_ky_tu_tai_lieu",
-                         "chi_phi_usd", "chi_phi_ca_tai_lieu_uoc")},
+                         "ky_tu_khung_gui", "ky_tu_khung_ca_tai_lieu",
+                         "chi_phi_usd", "chi_phi_ca_tai_lieu_usd", "ti_le_chi_phi",
+                         "added_ca_tai_lieu", "thay_ca_tai_lieu")},
         })
     return {"meta": meta(model, so_luot), "tai_lieu": TAI_LIEU, "dap_an": DAP_AN,
             "phep_sua": [{k: v for k, v in p.items() if k != "neo"} | {"neo": p["neo"].strip()} for p in PHEP_SUA],
             "ghi_chu": "dung/thieu/thua: mục nhận cờ tài_lieu_doi so với đáp án tính trước từ câu trích. "
-                       "ky_tu_ca_tai_lieu: prompt của propose chạy lại cả tài liệu bản mới (đếm, không gọi model). "
-                       "ky_tu_tai_lieu_*: chỉ phần tài liệu của prompt; phần còn lại (hướng dẫn, mục đã có) gần như "
-                       "cố định mỗi lời gọi nên với tài liệu ngắn vùng đổi tiết kiệm ít trên tổng ký tự. "
-                       "chi_phi_ca_tai_lieu_uoc: chi phí thật nhân tỉ lệ ký tự, giả định chi phí tỉ lệ với prompt.",
+                       "*_ca_tai_lieu: mốc chạy thật propose lại cả tài liệu bản mới trên bản chép riêng, các mục "
+                       "mất câu trích được mở lại và đưa vào cùng thay_the như cap_nhat; ký tự và chi phí lấy từ nhật "
+                       "ký lời gọi. ky_tu_tai_lieu_*: chỉ phần tài liệu của prompt; ky_tu_khung_*: phần còn lại "
+                       "(hướng dẫn, mục đã có, mục cần đề xuất lại), có thể khác nhau giữa hai bên vì danh sách mục "
+                       "đã có chọn theo khối gửi đi; với tài liệu ngắn khung chiếm phần lớn prompt nên vùng đổi tiết "
+                       "kiệm ít trên tổng ký tự. Chi phí CLI phụ thuộc bộ nhớ đệm prompt và độ dài trả lời, không tỉ "
+                       "lệ với ký tự; thứ tự hai lời gọi đảo theo lượt.",
             "bang": bang}
 
 
@@ -366,6 +404,7 @@ def main(argv: list[str] | None = None) -> int:
     ngansach = Ngansach(a.tran_usd)
     model = a.model or "mac-dinh-cua-cli"
     tam = None
+    goc_kq, goc_env = common.KQ, os.environ.get("ONTO_DATA")
     if a.kho:
         tam = Path(tempfile.mkdtemp(prefix="tn12-kho-"))
         common.KQ = tam / "ket-qua"
@@ -391,8 +430,17 @@ def main(argv: list[str] | None = None) -> int:
             assert b["added"]["tb"] == 1 and b["thay"]["tb"] == 1, "runner giả: phải có 1 mục mới và 1 mục thay"
             assert b["ky_tu_gui"]["tb"] < b["ky_tu_ca_tai_lieu"]["tb"], "vùng đổi không ít hơn cả tài liệu"
             assert b["ky_tu_tai_lieu_gui"]["tb"] < b["ky_tu_tai_lieu_ca_tai_lieu"]["tb"], "phần tài liệu không ít hơn"
+            assert b["added_ca_tai_lieu"]["tb"] == 1 and b["thay_ca_tai_lieu"]["tb"] == 1, \
+                "mốc cả tài liệu: runner giả phải cho 1 mục mới và 1 mục thay (cùng nhờ đề xuất lại)"
+            assert b["ky_tu_khung_gui"]["cac_luot"] == b["ky_tu_khung_ca_tai_lieu"]["cac_luot"], \
+                "khung prompt (ngoài phần tài liệu) của hai bên khác nhau"
             print("chạy khô xong (thư mục tạm đã xoá)", flush=True)
     finally:
+        common.KQ = goc_kq
+        if goc_env is None:
+            os.environ.pop("ONTO_DATA", None)
+        else:
+            os.environ["ONTO_DATA"] = goc_env
         if tam is not None:
             shutil.rmtree(tam, ignore_errors=True)
     return 0
