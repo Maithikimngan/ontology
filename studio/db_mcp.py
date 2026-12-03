@@ -619,6 +619,8 @@ def _kiem_chu_thich(v: Any) -> str:
 
 
 def _dung_cau_truc(loai: str, dong_cot: list[dict[str, Any]], dong_kn: list[dict[str, Any]]) -> CauTruc:
+    """Dựng cấu trúc từ dòng cột và dòng khoá ngoại đọc qua MCP. Không đọc ràng buộc CHECK, nên `Cot.gia_tri` luôn
+    rỗng ở đường này (giá trị cho phép chỉ có khi tải tệp .sql); luật lệch giá trị cho phép không chạy được trên nó."""
     _kiem_so_dong(len(dong_cot))
     cac_bang: dict[str, Bang] = {}
     da_co_cot: dict[str, set[str]] = {}
