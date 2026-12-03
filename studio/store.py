@@ -158,8 +158,11 @@ def danh_dau_tai_lieu_doi(domain: str, flags: list[dict], *, ly_do: str) -> dict
         mo_lai = 0
         for f in flags:
             it = theo_ma.get(f["item"])
+            # Một cờ cho mỗi (mục, tệp, bản tệp): ánh xạ có hai căn cứ ở hai tệp; tệp đã xoá có mã băm None, nên phải
+            # phân biệt theo tệp, nếu không xoá tệp thứ hai bị coi là trùng cờ của tệp thứ nhất.
             if it is None or any(c["item"] == f["item"] and c.get("loai") == f["loai"]
-                                 and c["source"].get("sha256") == f["source"].get("sha256") for c in co):
+                                 and c["source"].get("sha256") == f["source"].get("sha256")
+                                 and c["source"].get("file") == f["source"].get("file") for c in co):
                 continue
             co.append(dict(f, status="mo", at=luc))
             ids.append(it["id"])

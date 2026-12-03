@@ -266,11 +266,15 @@ def dong_cua_cot(text: str, cot: str) -> tuple[int, str] | None:
     Cột: nguyên dòng `CỘT bang.cot: ...`. Bảng: chỉ `BẢNG bang`, không lấy `(bảng, N cột)`, để thêm hay xoá một cột khác
     không làm câu trích của ánh xạ cấp bảng mất. So đúng từng ký tự (không chuỗi con như `sources.locate`): câu trích cắt
     dở dòng thì không khớp."""
-    for n, dong in enumerate(text.splitlines(), 1):
-        if "." in cot and dong.startswith(f"CỘT {cot}:"):
-            return n, dong
-        if "." not in cot and dong.startswith(f"BẢNG {cot} ("):
+    # Thử bảng trước: tên bảng có thể chứa dấu chấm (tên trong ngoặc "a.b"), nên dấu chấm không đủ để biết là cột.
+    dong = text.splitlines()
+    for n, d in enumerate(dong, 1):
+        if d.startswith(f"BẢNG {cot} ("):
             return n, f"BẢNG {cot}"
+    if "." in cot:
+        for n, d in enumerate(dong, 1):
+            if d.startswith(f"CỘT {cot}:"):
+                return n, d
     return None
 
 
@@ -1123,6 +1127,7 @@ def kiem_lai(domain: str) -> list[dict]:
         if bam[f] is not None and src.get("sha256") == bam[f]:
             continue
         if any(c["item"] == it["id"] and c.get("loai") == "tai_lieu_doi" and c["source"].get("sha256") == bam[f]
+               and c["source"].get("file") == f
                for c in doc.get("flags", [])):
             continue  # đã cập nhật theo bản này: cờ còn chờ người, hoặc người đã quyết giữ mục
         con_ghim = sources.ban_ghim(domain, src.get("sha256") or "") is not None
@@ -1250,15 +1255,19 @@ def vung_doi(cu: str, moi: str, *, le: int = 3) -> list[tuple[int, int]]:
     return [(x, y) for x, y in ra]
 
 
-def _ban_cu(domain: str, name: str, muc: list[dict], sha_moi: str | None) -> str | None:
+def _ban_cu(domain: str, name: str, nguon: list[dict], sha_moi: str | None) -> str | None:
     """Bản chữ cũ để so vùng đổi: bản máy đọc xong gần nhất (ghi lúc đề xuất hay cập nhật), nếu khác bản hiện tại và
-    còn ghim. Dữ liệu cũ chưa ghi thì lấy bản ghim muộn nhất trong các bản mà mục đang trích."""
+    còn ghim. Dữ liệu cũ chưa ghi thì lấy bản ghim muộn nhất trong các bản mà các căn cứ (`nguon`: source hay source_ct
+    trỏ vào tài liệu này) đang trích. Mọi căn cứ đã ở bản hiện tại và máy cũng đã đọc bản này: trả chính bản hiện tại
+    (không có vùng đổi), thay vì None (None nghĩa là không biết bản cũ, cả tài liệu sẽ được đọc lại)."""
     da_doc = (store.load(domain).get("ban_da_doc") or {}).get(name)
     if da_doc and da_doc != sha_moi:
         ban = sources.ban_ghim(domain, da_doc)
         if ban is not None:
             return ban
-    cac_sha = {(i.get("source") or {}).get("sha256") for i in muc} - {None, sha_moi}
+    cac_sha = {s.get("sha256") for s in nguon} - {None, sha_moi}
+    if not cac_sha and sha_moi is not None and da_doc in (None, sha_moi) and nguon:
+        return sources.text_of(domain, name)
     ung_vien = []
     for sha in cac_sha:
         f = sources._dir(domain) / "ghim" / f"{sha}.txt"
@@ -1337,7 +1346,7 @@ def cap_nhat(domain: str, name: str, *, runner: Callable[[str], str] | None = No
 
     progress("Đang đối chiếu câu trích với bản mới")
     moi = sources.text_of(domain, name)
-    cu = _ban_cu(domain, name, muc, sha_moi)
+    cu = _ban_cu(domain, name, [i[t] for i, t in can_cu], sha_moi)
     ban_cua: dict[str, str | None] = {}
     mat: list[tuple[dict, str]] = []
     doi_dong: dict[str, dict[str, tuple[int, str]]] = {"source": {}, "source_ct": {}}

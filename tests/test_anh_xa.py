@@ -158,3 +158,12 @@ def test_diff_so_cot(bo):
     store._save(bo, doc)
     ch = store.diff(bo, n)["changed"]
     assert ch and "cot" in ch[0]["fields"]
+
+
+def test_dong_cua_cot_bang_co_dau_cham_va_tien_to():
+    vb = ("BẢNG ban.kh (bảng, 1 cột)\nCỘT ban.kh.id: int\nBẢNG kh (bảng, 2 cột)\nCỘT kh.id: int\n"
+          "CỘT kh.id2: int")
+    assert extract.dong_cua_cot(vb, "ban.kh") == (1, "BẢNG ban.kh")
+    assert extract.dong_cua_cot(vb, "ban.kh.id") == (2, "CỘT ban.kh.id: int")
+    assert extract.dong_cua_cot(vb, "kh") == (3, "BẢNG kh")
+    assert extract.dong_cua_cot(vb, "kh.id") == (4, "CỘT kh.id: int")  # không nhầm sang kh.id2
