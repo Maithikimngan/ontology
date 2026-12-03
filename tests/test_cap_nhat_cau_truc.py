@@ -124,7 +124,8 @@ def test_tai_lieu_doi_lam_moi_anh_xa_theo_muc(bo):
     assert _i(bo, AX_TEN)["status"] == "da_duyet"
 
 
-def test_route_cap_nhat_nhan_tai_lieu_cau_truc_chi_co_anh_xa():
+def test_route_cap_nhat_nhan_tai_lieu_cau_truc_chi_co_anh_xa(monkeypatch):
+    monkeypatch.setattr(extract, "run_claude", _runner())  # job chạy nền: không được gọi model thật
     store.create("thu", "Thử")
     sources.add("thu", "qt.md", TL.encode())
     cau_truc.luu("thu", "he-thong", cau_truc.doc_sql("he-thong.sql", SQL.encode()))
@@ -148,3 +149,21 @@ def test_route_luu_cau_truc_bao_can_cap_nhat(bo):
         r = c.post("/api/thu/cau-truc/luu", headers=h, json={"ma": "ma-thu", "chon": []})
         assert r.status_code == 200, r.text
         assert r.json()["can_cap_nhat"] is mong
+
+
+def test_cap_nhat_tep_cau_truc_khong_doi_khong_goi_model(bo):
+    # Chỉ ánh xạ trỏ vào tệp cấu trúc (không có mục thường nào trích nó): bản cũ phải lấy theo source_ct, không theo
+    # tài liệu .md của ánh xạ. Tệp không đổi thì không có vùng đổi nào gửi cho model.
+    goi = []
+    extract.cap_nhat(bo, CT, runner=lambda p: goi.append(p) or json.dumps({"items": []}))
+    assert goi == []
+
+
+def test_xoa_hai_tep_cua_mot_anh_xa_deu_gan_co(bo):
+    # Ánh xạ có hai căn cứ ở hai tệp: xoá tệp này rồi tệp kia, mỗi tệp một cờ (mã băm cùng là None nhưng khác tệp).
+    sources.remove(bo, "qt.md")
+    extract.cap_nhat(bo, "qt.md", runner=_runner())
+    sources.remove(bo, CT)
+    extract.cap_nhat(bo, CT, runner=_runner())
+    co = [f for f in store.load(bo)["flags"] if f["item"] == AX_HKD and f.get("loai") == "tai_lieu_doi"]
+    assert sorted(f["source"]["file"] for f in co) == sorted(["qt.md", CT])
