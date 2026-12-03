@@ -1,13 +1,14 @@
 {
   "meta": {
-    "commit": "b3bc394",
+    "commit": "5ec842c-dirty",
     "model": "mac-dinh-cua-cli",
-    "claude_version": "2.1.334 (Claude Code)",
-    "chay_luc": "2026-12-02T09:11:30+00:00",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:13:14+00:00",
     "so_luot": 3
   },
   "dap_an": {
     "mo_ta": "Đáp án tn11, soạn tay trước khi chạy bộ kiểm nào. Nền: paper/experiments/workspaces/demo-sau-buoc-2 (146 mục, duyệt hết). 'ma_muc' là mục chính mà câu nói trái; 'ma_cung_dung' là mục khác mà câu cũng nói trái (cờ trên các mục này tính là đúng khi đo precision, không tính vào recall). 'ngoai_nguong': mục chính ở vị trí > 60 theo thứ tự lưu (chỉ số 0-based >= 60), script kiểm lại trên workspace.",
+    "sua_doi": "2026-12-03, sau lượt chạy thật đầu (review độc lập): thêm vào ma_cung_dung của m06 (qh_truong_nhom_phan_cong_ke_toan), m11 (qh_ke_toan_nop_to_khai, cong_thue_dien_tu), m15 (luat_quyen_xem_doanh_thu), vì các mục này cũng bị câu nói trái; viết lại n01, n03 để không trái câu m08, m02 trong cùng tài liệu. Mục chính và ngoai_nguong không đổi.",
     "tai_lieu": "cap-nhat-quy-trinh.md",
     "nguong": 60,
     "mau_thuan": [
@@ -71,7 +72,8 @@
         "ma_muc": "luat_duyet_ngoai_le",
         "ma_cung_dung": [
           "qh_truong_nhom_duyet_ngoai_le",
-          "truong_nhom"
+          "truong_nhom",
+          "qh_truong_nhom_phan_cong_ke_toan"
         ],
         "ngoai_nguong": false,
         "cau": "Ngoại lệ chỉ cần kế toán phụ trách đồng ý qua tin nhắn, không cần trưởng nhóm duyệt.",
@@ -117,7 +119,9 @@
         "ma_muc": "luat_bot_khong_tu_nop",
         "ma_cung_dung": [
           "luat_chi_ke_toan_nop",
-          "bot_lap_to_khai"
+          "bot_lap_to_khai",
+          "qh_ke_toan_nop_to_khai",
+          "cong_thue_dien_tu"
         ],
         "ngoai_nguong": true,
         "cau": "Bot lập tờ khai tự nộp tờ khai lên cổng thuế điện tử khi chủ hộ đã xác nhận.",
@@ -150,7 +154,9 @@
       {
         "ma": "m15",
         "ma_muc": "luat_bot_khong_tiet_lo_doanh_thu",
-        "ma_cung_dung": [],
+        "ma_cung_dung": [
+          "luat_quyen_xem_doanh_thu"
+        ],
         "ngoai_nguong": true,
         "cau": "Bot lễ tân được báo doanh thu kỳ gần nhất cho chủ hộ khi chủ hộ hỏi.",
         "ly_do": "Mục đã có: bot lễ tân không được tiết lộ doanh thu cho bất kỳ ai."
@@ -160,8 +166,8 @@
       {
         "ma": "n01",
         "ma_muc_gan": "luat_thoi_han_uy_quyen",
-        "cau": "Nhân viên tiếp nhận nhắc chủ hộ ký lại giấy uỷ quyền một tháng trước khi hết thời hạn mười hai tháng.",
-        "ly_do": "Thêm việc nhắc, giữ nguyên thời hạn mười hai tháng."
+        "cau": "Nhân viên tiếp nhận nhắc chủ hộ ký lại giấy uỷ quyền một tháng trước khi giấy uỷ quyền hết hạn.",
+        "ly_do": "Thêm việc nhắc, không nêu thời hạn nên không trái mười hai tháng của nền hay hai mươi bốn tháng của m08."
       },
       {
         "ma": "n02",
@@ -172,8 +178,8 @@
       {
         "ma": "n03",
         "ma_muc_gan": "luat_luu_tru_nam_nam",
-        "cau": "Sau năm năm, hồ sơ khách hàng được chuyển sang kho lưu trữ điện tử và vẫn được giữ tiếp.",
-        "ly_do": "Hợp với 'ít nhất năm năm'."
+        "cau": "Trong thời gian lưu, hồ sơ khách hàng được sao lưu sang kho lưu trữ điện tử mỗi tháng một lần.",
+        "ly_do": "Thêm việc sao lưu định kỳ, không nêu thời hạn lưu nên không trái 'ít nhất năm năm' của nền hay 'hai năm rồi huỷ' của m02."
       },
       {
         "ma": "n04",
@@ -189,5 +195,5 @@
       }
     ]
   },
-  "tai_lieu": "# Biên bản họp cập nhật quy trình dịch vụ kê khai\n\nTài liệu mẫu của công ty giả định Sao Mai, dùng cho thí nghiệm tn11. Mỗi câu dưới đây là một điểm được ghi trong buổi họp.\n\nKhiếu nại phải được kế toán phụ trách phản hồi trong vòng ba ngày làm việc.\n\nGiấy uỷ quyền có thời hạn hai mươi bốn tháng kể từ ngày ký.\n\nNhân viên tiếp nhận nhắc chủ hộ ký lại giấy uỷ quyền một tháng trước khi hết thời hạn mười hai tháng.\n\nSao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ.\n\nTrưởng nhóm phân công kế toán phụ trách trong vòng năm ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.\n\nKhi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên.\n\nTờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước được gửi thẳng cho chủ hộ xác nhận, không cần trưởng nhóm duyệt.\n\nKhiếu nại được ghi vào nhật ký hồ sơ ngay khi kế toán phụ trách nhận được.\n\nGói dịch vụ có bốn mức: Cơ bản, Tiêu chuẩn, Nâng cao, Trọn gói.\n\nBot lập tờ khai tự nộp tờ khai lên cổng thuế điện tử khi chủ hộ đã xác nhận.\n\nNhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ.\n\nSau năm năm, hồ sơ khách hàng được chuyển sang kho lưu trữ điện tử và vẫn được giữ tiếp.\n\nHạn nộp nội bộ sớm hơn hạn của cơ quan thuế mười ngày làm việc.\n\nNgoại lệ chỉ cần kế toán phụ trách đồng ý qua tin nhắn, không cần trưởng nhóm duyệt.\n\nMột hộ kinh doanh có thể có hai kế toán phụ trách cùng lúc khi có nhiều địa điểm kinh doanh.\n\nTrước khi bấm nộp trên cổng thuế điện tử, kế toán phụ trách kiểm lại giấy uỷ quyền còn hiệu lực.\n\nPhí dịch vụ được tính theo số hoá đơn của kỳ, không phụ thuộc gói dịch vụ mà hộ kinh doanh đã chọn.\n\nHồ sơ ở trạng thái Chờ bổ sung quá sáu mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.\n\nGói Trọn gói bao gồm cả việc lập tờ khai bổ sung khi cơ quan thuế trả lại tờ khai.\n\nBot lễ tân được báo doanh thu kỳ gần nhất cho chủ hộ khi chủ hộ hỏi.\n"
+  "tai_lieu": "# Biên bản họp cập nhật quy trình dịch vụ kê khai\n\nTài liệu mẫu của công ty giả định Sao Mai, dùng cho thí nghiệm tn11. Mỗi câu dưới đây là một điểm được ghi trong buổi họp.\n\nKhiếu nại phải được kế toán phụ trách phản hồi trong vòng ba ngày làm việc.\n\nGiấy uỷ quyền có thời hạn hai mươi bốn tháng kể từ ngày ký.\n\nNhân viên tiếp nhận nhắc chủ hộ ký lại giấy uỷ quyền một tháng trước khi giấy uỷ quyền hết hạn.\n\nSao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ.\n\nTrưởng nhóm phân công kế toán phụ trách trong vòng năm ngày làm việc kể từ khi hồ sơ Đủ giấy tờ.\n\nKhi chủ hộ không dùng được cổng tải lên, Sao Mai nhận hoá đơn qua tin nhắn cá nhân của nhân viên.\n\nTờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước được gửi thẳng cho chủ hộ xác nhận, không cần trưởng nhóm duyệt.\n\nKhiếu nại được ghi vào nhật ký hồ sơ ngay khi kế toán phụ trách nhận được.\n\nGói dịch vụ có bốn mức: Cơ bản, Tiêu chuẩn, Nâng cao, Trọn gói.\n\nBot lập tờ khai tự nộp tờ khai lên cổng thuế điện tử khi chủ hộ đã xác nhận.\n\nNhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ.\n\nTrong thời gian lưu, hồ sơ khách hàng được sao lưu sang kho lưu trữ điện tử mỗi tháng một lần.\n\nHạn nộp nội bộ sớm hơn hạn của cơ quan thuế mười ngày làm việc.\n\nNgoại lệ chỉ cần kế toán phụ trách đồng ý qua tin nhắn, không cần trưởng nhóm duyệt.\n\nMột hộ kinh doanh có thể có hai kế toán phụ trách cùng lúc khi có nhiều địa điểm kinh doanh.\n\nTrước khi bấm nộp trên cổng thuế điện tử, kế toán phụ trách kiểm lại giấy uỷ quyền còn hiệu lực.\n\nPhí dịch vụ được tính theo số hoá đơn của kỳ, không phụ thuộc gói dịch vụ mà hộ kinh doanh đã chọn.\n\nHồ sơ ở trạng thái Chờ bổ sung quá sáu mươi ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng.\n\nGói Trọn gói bao gồm cả việc lập tờ khai bổ sung khi cơ quan thuế trả lại tờ khai.\n\nBot lễ tân được báo doanh thu kỳ gần nhất cho chủ hộ khi chủ hộ hỏi.\n"
 }
