@@ -598,5 +598,75 @@
     "tep": "mua_hang-blanket-orders.md",
     "cau_trich": "set a price in the **Unit Price** column.",
     "cot": "purchase_requisition_line.price_unit"
+  },
+  {
+    "khai_niem": "invoice status",
+    "tep": "tai_chinh-customer-invoices.md",
+    "cau_trich": "An invoice's status (`state`) moves through five allowed values: `draft`, `pending_approval`, `posted`, `disputed`, and `cancel`.",
+    "cot": "account_move.state",
+    "nguon": "lech_cai_san L01"
+  },
+  {
+    "khai_niem": "account code",
+    "tep": "tai_chinh-chart-of-accounts.md",
+    "cau_trich": "Each account is identified by its **Name**; the account **Code** field is optional (not required) and may be left blank if the company does not use account numbering.",
+    "cot": "account_account.code",
+    "nguon": "lech_cai_san L02"
+  },
+  {
+    "khai_niem": "department name",
+    "tep": "nhan_su-departments.md",
+    "cau_trich": "**Department Name** (*optional*): enter a name for the department, if desired. A department can be saved without a name and renamed later.",
+    "cot": "hr_department.name",
+    "nguon": "lech_cai_san L03"
+  },
+  {
+    "khai_niem": "PIN code",
+    "tep": "nhan_su-new-employee.md",
+    "cau_trich": "The **PIN Code** is a six-digit number used to sign in and out of the *Attendance* app kiosk, and a POS (Point Of Sale) system.",
+    "cot": "hr_employee.pin",
+    "nguon": "lech_cai_san L04"
+  },
+  {
+    "khai_niem": "quotation status",
+    "tep": "ban_hang-create-quotations.md",
+    "cau_trich": "Along the way, a quotation moves through the statuses **Quotation**, **Quotation Sent**, **Sales Order**, **Locked**, and **Cancelled**.",
+    "cot": "sale_order.state",
+    "nguon": "lech_cai_san L05"
+  },
+  {
+    "khai_niem": "quotation template name",
+    "tep": "ban_hang-quotation-templates.md",
+    "cau_trich": "Optionally, enter a name for the template in the **Quotation Template** field; a template can be saved without a name.",
+    "cot": "sale_order_template.name",
+    "nguon": "lech_cai_san L06"
+  },
+  {
+    "khai_niem": "scrap order status",
+    "tep": "kho-scrap.md",
+    "cau_trich": "A scrap order can have one of three statuses: **Draft**, **Done**, or **Cancelled**.",
+    "cot": "stock_scrap.state",
+    "nguon": "lech_cai_san L07"
+  },
+  {
+    "khai_niem": "warehouse short name",
+    "tep": "kho-warehouses.md",
+    "cau_trich": "**Short Name** (*required field*): the abbreviated code for the warehouse (maximum eight characters).",
+    "cot": "stock_warehouse.code",
+    "nguon": "lech_cai_san L08"
+  },
+  {
+    "khai_niem": "purchase order status",
+    "tep": "mua_hang-rfq-purchase-orders.md",
+    "cau_trich": "Orders that need a manager's approval first wait in the **To Approve** status, and a PO that is fully received and billed can be set to **Locked**.",
+    "cot": "purchase_order.state",
+    "nguon": "lech_cai_san L09"
+  },
+  {
+    "khai_niem": "blanket order vendor",
+    "tep": "mua_hang-blanket-orders.md",
+    "cau_trich": "**Vendor** (*required field*): the supplier to whom this agreement is tied, either once or on a recurring basis. A blanket order cannot be saved without a vendor.",
+    "cot": "purchase_requisition.vendor_id",
+    "nguon": "lech_cai_san L10"
   }
 ]
