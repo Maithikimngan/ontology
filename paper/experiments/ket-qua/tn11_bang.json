@@ -1,13 +1,20 @@
 {
   "meta": {
-    "commit": "b3bc394-dirty",
+    "commit": "944772e-dirty",
     "model": "mac-dinh-cua-cli",
-    "claude_version": "2.1.334 (Claude Code)",
-    "chay_luc": "2026-12-02T09:27:30+00:00",
+    "claude_version": null,
+    "chay_luc": "2026-12-03T02:11:47+00:00",
     "so_luot": 3
   },
   "nguong": 60,
-  "ghi_chu": "a = 60 mục đầu theo thứ tự lưu; b = chọn theo liên quan; c = b + rà soát mâu thuẫn. Precision không tính cờ kế thừa. recall chỉ tính cờ trên mục chính của câu.",
+  "cac_lan_chay": [
+    {
+      "commit": "b3bc394-dirty",
+      "claude_version": "2.1.334 (Claude Code)",
+      "ngay": "2026-12-02"
+    }
+  ],
+  "ghi_chu": "a = 60 mục đầu theo thứ tự lưu; b = chọn theo liên quan; c = b + rà soát mâu thuẫn. Precision không tính cờ kế thừa và cờ giữa hai mục nền (so_co_nen_nen). recall chỉ tính cờ trên mục chính của câu.",
   "bang": {
     "a": {
       "so_luot_da_chay": 3,
@@ -42,23 +49,23 @@
         ]
       },
       "recall_ke_ca_muc_cung_dung": {
-        "tb": 0.4666666666666667,
+        "tb": 0.5333333333333333,
         "do_lech": 0.0,
         "n": 3,
         "cac_luot": [
-          0.4666666666666667,
-          0.4666666666666667,
-          0.4666666666666667
+          0.5333333333333333,
+          0.5333333333333333,
+          0.5333333333333333
         ]
       },
       "precision": {
-        "tb": 0.9421296296296297,
-        "do_lech": 0.004009376869372387,
+        "tb": 1.0,
+        "do_lech": 0.0,
         "n": 3,
         "cac_luot": [
-          0.9375,
-          0.9444444444444444,
-          0.9444444444444444
+          1.0,
+          1.0,
+          1.0
         ]
       },
       "bao_nham_nhieu": {
@@ -81,6 +88,26 @@
           18
         ]
       },
+      "so_co_lien_quan": {
+        "tb": 17.333333333333332,
+        "do_lech": 1.1547005383792515,
+        "n": 3,
+        "cac_luot": [
+          16,
+          18,
+          18
+        ]
+      },
+      "so_co_nen_nen": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
       "so_co_ke_thua": {
         "tb": 0.3333333333333333,
         "do_lech": 0.5773502691896257,
@@ -101,7 +128,8 @@
           0.2917,
           0.3216
         ]
-      }
+      },
+      "cham_lai": 3
     },
     "b": {
       "so_luot_da_chay": 3,
@@ -146,13 +174,13 @@
         ]
       },
       "precision": {
-        "tb": 0.9618736383442266,
-        "do_lech": 0.033058803715672165,
+        "tb": 1.0,
+        "do_lech": 0.0,
         "n": 3,
         "cac_luot": [
-          0.9411764705882353,
           1.0,
-          0.9444444444444444
+          1.0,
+          1.0
         ]
       },
       "bao_nham_nhieu": {
@@ -175,6 +203,26 @@
           18
         ]
       },
+      "so_co_lien_quan": {
+        "tb": 17.0,
+        "do_lech": 1.0,
+        "n": 3,
+        "cac_luot": [
+          17,
+          16,
+          18
+        ]
+      },
+      "so_co_nen_nen": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
       "so_co_ke_thua": {
         "tb": 0.0,
         "do_lech": 0.0,
@@ -195,7 +243,8 @@
           0.232,
           0.203
         ]
-      }
+      },
+      "cham_lai": 3
     },
     "c": {
       "so_luot_da_chay": 3,
@@ -240,13 +289,13 @@
         ]
       },
       "precision": {
-        "tb": 0.9327777777777778,
-        "do_lech": 0.022131760318935653,
+        "tb": 1.0,
+        "do_lech": 0.0,
         "n": 3,
         "cac_luot": [
-          0.9583333333333334,
-          0.92,
-          0.92
+          1.0,
+          1.0,
+          1.0
         ]
       },
       "bao_nham_nhieu": {
@@ -269,6 +318,26 @@
           25
         ]
       },
+      "so_co_lien_quan": {
+        "tb": 24.666666666666668,
+        "do_lech": 0.5773502691896257,
+        "n": 3,
+        "cac_luot": [
+          24,
+          25,
+          25
+        ]
+      },
+      "so_co_nen_nen": {
+        "tb": 0.0,
+        "do_lech": 0.0,
+        "n": 3,
+        "cac_luot": [
+          0,
+          0,
+          0
+        ]
+      },
       "so_co_ke_thua": {
         "tb": 3.0,
         "do_lech": 0.0,
@@ -289,7 +358,8 @@
           0.8584,
           0.9381
         ]
-      }
+      },
+      "cham_lai": 3
     }
   }
 }

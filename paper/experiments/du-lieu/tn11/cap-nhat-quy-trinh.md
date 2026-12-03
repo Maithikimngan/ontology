@@ -6,7 +6,7 @@ Khiếu nại phải được kế toán phụ trách phản hồi trong vòng b
 
 Giấy uỷ quyền có thời hạn hai mươi bốn tháng kể từ ngày ký.
 
-Nhân viên tiếp nhận nhắc chủ hộ ký lại giấy uỷ quyền một tháng trước khi hết thời hạn mười hai tháng.
+Nhân viên tiếp nhận nhắc chủ hộ ký lại giấy uỷ quyền một tháng trước khi giấy uỷ quyền hết hạn.
 
 Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp trong hai năm kể từ ngày nộp, sau đó huỷ.
 
@@ -24,7 +24,7 @@ Bot lập tờ khai tự nộp tờ khai lên cổng thuế điện tử khi ch�
 
 Nhân viên tiếp nhận được xem doanh thu của hộ kinh doanh để báo giá gói dịch vụ.
 
-Sau năm năm, hồ sơ khách hàng được chuyển sang kho lưu trữ điện tử và vẫn được giữ tiếp.
+Trong thời gian lưu, hồ sơ khách hàng được sao lưu sang kho lưu trữ điện tử mỗi tháng một lần.
 
 Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế mười ngày làm việc.
 
