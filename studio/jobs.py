@@ -143,3 +143,20 @@ def start_cap_nhat(domain: str, name: str, runner=None, by: str = "nguoi-duyet")
         return {"state": "xong", "loai": "cap_nhat", "result": kq, "message": message, "tai_lieu": name}
 
     return _chay_nen(domain, by, f"Bắt đầu cập nhật theo bản mới của {name}", "cap_nhat", f"cap-nhat-{domain}", lam)
+
+
+def start_de_xuat_anh_xa(domain: str, *, runner=None, dung_llm: bool = True, ids: list[str] | None = None,
+                         by: str = "nguoi-duyet") -> dict:
+    """Đề xuất ánh xạ mục nghiệp vụ ↔ bảng/cột (lớp luật rồi lớp LLM) ở nền."""
+    def lam(progress) -> dict:
+        kw: dict = {"progress": progress, "dung_llm": dung_llm}
+        if runner:
+            kw["runner"] = runner
+        if ids is not None:
+            kw["ids"] = ids
+        kq = extract.de_xuat_anh_xa(domain, **kw)
+        message = (f"Thêm {kq['added']} ánh xạ (luật: {kq['luat']}, LLM: {kq['llm']}), "
+                   f"loại {len(kq['rejected'])}")
+        return {"state": "xong", "loai": "anh_xa", "result": kq, "message": message}
+
+    return _chay_nen(domain, by, "Bắt đầu đề xuất ánh xạ", "anh_xa", f"anh-xa-{domain}", lam)

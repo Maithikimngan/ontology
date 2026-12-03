@@ -1,0 +1,22 @@
+# Từ điển viết tắt thường gặp trong database VB6/SQL cũ → từ tiếng Việt không dấu.
+# Mỗi bộ có thể đặt tệp `viet_tat.yaml` riêng trong thư mục bộ để gộp đè lên bản mặc định này.
+HKD: ho kinh doanh
+NV: nhan vien
+HD: hoa don
+TK: to khai
+HS: ho so
+MST: ma so thue
+PT: phu trach
+KH: khach hang
+DV: dich vu
+TT: trang thai
+NG: ngay
+SL: so luong
+DC: dia chi
+DT: dien thoai
+CT: chung tu
+# Viết tắt trong he-thong-cu.sql (NgungLV, NgayUQ, HanUQ, NgayXN, MaGD)
+LV: lam viec
+UQ: uy quyen
+XN: xac nhan
+GD: giao dich
