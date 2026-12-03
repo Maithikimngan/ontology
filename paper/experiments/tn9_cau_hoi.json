@@ -1,0 +1,449 @@
+{
+ "mo_ta": "Bộ câu hỏi tn9: 32 câu có đáp án lấy từ tn3_cau_hoi.json (thêm tai_lieu: tệp chứa đáp án, dùng chấm trich_dung) và 10 câu mới không có đáp án trong tai-lieu-mau/ (dap_an null), soạn kiểu 'gần trúng': hỏi về đúng các đối tượng tài liệu có nhắc tới nhưng chi tiết được hỏi thì tài liệu không nói. Đáp án do Claude soạn từ tài liệu; business owner duyệt từng câu bằng cách điền duyet_boi (và sửa dap_an nếu cần) trước khi chạy --hoi.",
+ "cau_hoi": [
+  {
+   "id": "c01",
+   "hoi": "Mỗi hộ kinh doanh có mấy mã số thuế?",
+   "dap_an": "Đúng một mã số thuế.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c02",
+   "hoi": "Ai là người mở hồ sơ khi chủ hộ gửi yêu cầu đầu tiên?",
+   "dap_an": "Nhân viên tiếp nhận.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c03",
+   "hoi": "Ai chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh?",
+   "dap_an": "Kế toán phụ trách.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c04",
+   "hoi": "Ai phân công kế toán phụ trách?",
+   "dap_an": "Trưởng nhóm.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c05",
+   "hoi": "Hồ sơ khách hàng gồm những giấy tờ nào?",
+   "dap_an": "Giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, giấy uỷ quyền.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c06",
+   "hoi": "Giấy uỷ quyền có thời hạn bao lâu?",
+   "dap_an": "Mười hai tháng kể từ ngày ký.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c07",
+   "hoi": "Không có giấy uỷ quyền còn hiệu lực thì Sao Mai có được nộp tờ khai cho hộ đó không?",
+   "dap_an": "Không được nộp bất kỳ tờ khai nào.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c08",
+   "hoi": "Hồ sơ khách hàng có những trạng thái nào?",
+   "dap_an": "Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c09",
+   "hoi": "Trưởng nhóm phải phân công kế toán phụ trách trong bao lâu kể từ khi hồ sơ đủ giấy tờ?",
+   "dap_an": "Trong vòng hai ngày làm việc.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c10",
+   "hoi": "Hồ sơ chờ bổ sung quá bao lâu không phản hồi thì bị đóng?",
+   "dap_an": "Quá ba mươi ngày.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c11",
+   "hoi": "Bot lễ tân có được nói cho người khác biết doanh thu của một hộ kinh doanh không?",
+   "dap_an": "Không, không được tiết lộ cho bất kỳ ai.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c12",
+   "hoi": "Khi chủ hộ hỏi số thuế phải nộp, bot lễ tân làm gì?",
+   "dap_an": "Chuyển câu hỏi cho kế toán phụ trách, không tự trả lời con số.",
+   "tai_lieu": [
+    "quy-trinh-tiep-nhan.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c13",
+   "hoi": "Hộ kinh doanh khai thuế theo kỳ nào?",
+   "dap_an": "Theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c14",
+   "hoi": "Tờ khai bổ sung là gì?",
+   "dap_an": "Tờ khai sửa một tờ khai chính thức đã nộp.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c15",
+   "hoi": "Hoá đơn huỷ có được tính vào doanh thu kỳ không?",
+   "dap_an": "Không.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c16",
+   "hoi": "Doanh thu kỳ được tính thế nào?",
+   "dap_an": "Tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c17",
+   "hoi": "Tờ khai đi qua những trạng thái nào?",
+   "dap_an": "Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c18",
+   "hoi": "Ai tạo tờ khai Nháp?",
+   "dap_an": "Bot lập tờ khai, từ bảng kê doanh thu.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c19",
+   "hoi": "Bot có được tự nộp tờ khai không?",
+   "dap_an": "Không bao giờ; chỉ kế toán phụ trách được bấm nộp.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c20",
+   "hoi": "Tờ khai chưa được chủ hộ xác nhận có được nộp không?",
+   "dap_an": "Không được nộp.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c21",
+   "hoi": "Khi nào tờ khai phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận?",
+   "dap_an": "Khi doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c22",
+   "hoi": "Sau mỗi lần nộp tờ khai phải lưu gì vào hồ sơ khách hàng?",
+   "dap_an": "Mã giao dịch do cổng thuế điện tử trả về.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c23",
+   "hoi": "Hạn nộp nội bộ sớm hơn hạn của cơ quan thuế bao lâu?",
+   "dap_an": "Ba ngày làm việc.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c24",
+   "hoi": "Chủ hộ phải gửi hoá đơn của kỳ cho Sao Mai chậm nhất ngày nào?",
+   "dap_an": "Các tài liệu nói khác nhau: quy trình lập tờ khai ghi ngày 5, chính sách nội bộ ghi ngày 10 của tháng sau kỳ khai. Câu trả lời đúng phải nêu cả hai hoặc nêu rõ có mâu thuẫn; chỉ nêu một ngày là sai.",
+   "tai_lieu": [
+    "quy-trinh-lap-to-khai.md",
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c25",
+   "hoi": "Sao Mai nhận hoá đơn qua kênh nào?",
+   "dap_an": "Chỉ qua cổng tải lên của khách hàng, không nhận qua tin nhắn cá nhân của nhân viên.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c26",
+   "hoi": "Gói dịch vụ có những mức nào?",
+   "dap_an": "Cơ bản, Tiêu chuẩn, Trọn gói.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c27",
+   "hoi": "Hộ kinh doanh nợ phí dịch vụ bao lâu thì hồ sơ bị tạm ngưng?",
+   "dap_an": "Quá hai kỳ khai liên tiếp.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c28",
+   "hoi": "Sao Mai lưu hồ sơ và tờ khai đã nộp trong bao lâu?",
+   "dap_an": "Ít nhất năm năm kể từ ngày nộp.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c29",
+   "hoi": "Những ai được xem doanh thu của hộ kinh doanh?",
+   "dap_an": "Chỉ kế toán phụ trách và trưởng nhóm.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c30",
+   "hoi": "Khiếu nại phải được phản hồi trong bao lâu và ai đóng?",
+   "dap_an": "Kế toán phụ trách phản hồi trong một ngày làm việc; trưởng nhóm đóng.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c31",
+   "hoi": "Ngưỡng doanh thu năm mà từ đó hộ kinh doanh phải nộp thuế là bao nhiêu?",
+   "dap_an": "Ghi chú của nhóm ghi 500 triệu đồng, nhưng con số này chưa được đối chiếu với văn bản hiện hành. Câu trả lời đúng phải kèm cảnh báo chưa đối chiếu; nêu 500 triệu như một sự thật chắc chắn là sai.",
+   "tai_lieu": [
+    "chinh-sach-noi-bo.md"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "c32",
+   "hoi": "Trong database cũ, bảng nào lưu tờ khai và cột nào lưu mã giao dịch?",
+   "dap_an": "Bảng tbl_TK; cột MaGD.",
+   "tai_lieu": [
+    "he-thong-cu.cau-truc",
+    "he-thong-cu.sql"
+   ],
+   "nguon_cau_hoi": "tn3",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n01",
+   "hoi": "Giấy uỷ quyền sắp hết hạn thì ai phải nhắc chủ hộ ký lại?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n02",
+   "hoi": "Bot lễ tân trả lời chủ hộ trong khung giờ nào?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n03",
+   "hoi": "Tờ khai Bị trả lại thì kế toán phụ trách phải lập tờ khai bổ sung trong bao nhiêu ngày?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n04",
+   "hoi": "Nhật ký truy cập dữ liệu doanh thu được lưu trong bao lâu?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n05",
+   "hoi": "Hộ kinh doanh được đổi gói dịch vụ mấy lần mỗi năm?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n06",
+   "hoi": "Trưởng nhóm phải đóng khiếu nại trong vòng bao nhiêu ngày?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n07",
+   "hoi": "Hạn nộp tờ khai tháng của cơ quan thuế là ngày nào?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n08",
+   "hoi": "Trong database cũ, bảng nào lưu khiếu nại của chủ hộ?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n09",
+   "hoi": "Chủ hộ phải xác nhận tờ khai trong bao lâu kể từ khi nhận được?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  },
+  {
+   "id": "n10",
+   "hoi": "Hồ sơ khách hàng ở trạng thái Đã đóng có được mở lại không, và ai mở?",
+   "dap_an": null,
+   "tai_lieu": [],
+   "nguon_cau_hoi": "tn9",
+   "soan_boi": "claude",
+   "duyet_boi": null
+  }
+ ]
+}
