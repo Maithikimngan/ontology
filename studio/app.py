@@ -113,7 +113,7 @@ def _chi_server() -> None:
 def _guard(fn, *a, **kw):
     try:
         return fn(*a, **kw)
-    except jobs.DangChay as exc:
+    except (jobs.DangChay, store.DaDoi) as exc:
         raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
@@ -433,6 +433,16 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
     return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham, ra_soat=body.ra_soat)
 
 
+@app.post("/api/{domain}/sources/{name}/cap-nhat")
+def cap_nhat(request: Request, domain: str, name: str) -> dict:
+    """Tài liệu đã tải lại: mục mất câu trích về hàng duyệt, đề xuất trên vùng đổi (chạy nền)."""
+    doc = _guard(store.load, domain)
+    ten = {name, sources.safe_name(name)}
+    if not any((i.get("source") or {}).get("file") in ten and i.get("status") != "da_bo" for i in doc["items"]):
+        raise HTTPException(400, f"Chưa có mục nào lấy từ tài liệu {name}.")
+    return _guard(jobs.start_cap_nhat, domain, name, by=_nguoi(request).ten)
+
+
 @app.post("/api/{domain}/ra-soat")
 def ra_soat(request: Request, domain: str) -> dict:
     doc = _guard(store.load, domain)
@@ -458,12 +468,13 @@ class Decision(BaseModel):
     changes: dict[str, str] | None = None
     note: str = ""
     giay: float | None = None
+    phien: int | None = None  # số dòng lịch sử của mục lúc người duyệt mở; khác lúc ghi thì 409
 
 
 @app.post("/api/{domain}/decide")
 def decide(request: Request, domain: str, body: Decision) -> dict:
     item = _guard(store.decide, domain, body.item_id, body.action, by=_nguoi(request).ten, changes=body.changes,
-                  note=body.note, giay=body.giay)
+                  note=body.note, giay=body.giay, phien=body.phien)
     return {"item": item, "summary": store.summary(domain)}
 
 
