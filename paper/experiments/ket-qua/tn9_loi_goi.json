@@ -1,0 +1,113 @@
+{
+  "loi_goi": [
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.2854242,
+      "giay": 82.9,
+      "ky_tu_prompt": 3316
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.22927220000000004,
+      "giay": 56.4,
+      "ky_tu_prompt": 9447
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1604202,
+      "giay": 27.7,
+      "ky_tu_prompt": 11575
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.5755602,
+      "giay": 164.8,
+      "ky_tu_prompt": 16503
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.2156026,
+      "giay": 74.9,
+      "ky_tu_prompt": 3316
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.21932820000000003,
+      "giay": 55.0,
+      "ky_tu_prompt": 8806
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1474122,
+      "giay": 25.6,
+      "ky_tu_prompt": 10714
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.5412962,
+      "giay": 152.8,
+      "ky_tu_prompt": 15519
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.23948260000000002,
+      "giay": 82.4,
+      "ky_tu_prompt": 3316
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.21524020000000002,
+      "giay": 51.5,
+      "ky_tu_prompt": 9156
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1409442,
+      "giay": 23.0,
+      "ky_tu_prompt": 11079
+    },
+    {
+      "nhan": "tn9_de_xuat",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.5859202,
+      "giay": 170.2,
+      "ky_tu_prompt": 15737
+    }
+  ],
+  "tong_usd": 3.5559032
+}

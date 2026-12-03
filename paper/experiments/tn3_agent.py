@@ -117,8 +117,12 @@ def bm25(hoi: str, k: int = 4, *, cm: dict | None = None) -> list[tuple[str, str
     return [doan[n] for s, n in sorted(diem, reverse=True)[:k] if s > 0]
 
 
-def tra_loi_rag(hoi: str, *, cm: dict | None = None, ngansach: Ngansach | None = None, model: str = "") -> str:
-    nguon = "\n\n".join(f"(từ {ten}) {d}" for ten, d in bm25(hoi, cm=cm)) or "(không tìm thấy đoạn nào)"
+def tra_loi_rag(hoi: str, *, cm: dict | None = None, ngansach: Ngansach | None = None, model: str = "",
+                tim: str | None = None) -> str:
+    """`tim`: câu dùng để lấy đoạn bằng BM25 (mặc định là `hoi`); cho phép thêm dặn dò vào câu hỏi mà không làm lệch
+    phần tìm."""
+    nguon = "\n\n".join(f"(từ {ten}) {d}" for ten, d in bm25(hoi if tim is None else tim, cm=cm)) \
+        or "(không tìm thấy đoạn nào)"
     return goi_claude(f"{LUAT}\n\nNGUỒN ĐƯỢC CẤP:\n{nguon}\n\nCÂU HỎI: {hoi}",
                       nhan="agent_b", model=model, ngansach=ngansach)
 
