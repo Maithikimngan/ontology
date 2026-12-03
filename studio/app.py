@@ -329,11 +329,16 @@ def luu_cau_truc(request: Request, domain: str, body: LuuCauTruc) -> dict:
     try:
         if not body.chon and len(ct.bang) > BANG_CHON_SAN:
             raise HTTPException(400, "Chọn bảng trước khi lưu.")
-        return _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
+        ra = _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
     except HTTPException:
         with _KHOA_CT:  # lưu không được: trả phiên lại để người dùng chọn lại bảng
             _PHIEN_CT[body.ma] = phien
         raise
+    # Lưu đè bản cũ mà có mục hay ánh xạ đang trích nó: báo để giao diện mời "Cập nhật theo bản mới" (không tự chạy).
+    sha = sources.ma_bam_hien_tai(domain, ra["name"])
+    ra["can_cap_nhat"] = any(i[t].get("file") == ra["name"] and i[t].get("sha256") != sha
+                             for i, t in extract.cac_can_cu(store.load(domain)["items"]))
+    return ra
 
 
 # --- ontology ---
@@ -438,7 +443,7 @@ def cap_nhat(request: Request, domain: str, name: str) -> dict:
     """Tài liệu đã tải lại: mục mất câu trích về hàng duyệt, đề xuất trên vùng đổi (chạy nền)."""
     doc = _guard(store.load, domain)
     ten = {name, sources.safe_name(name)}
-    if not any((i.get("source") or {}).get("file") in ten and i.get("status") != "da_bo" for i in doc["items"]):
+    if not any(i[t].get("file") in ten for i, t in extract.cac_can_cu(doc["items"])):
         raise HTTPException(400, f"Chưa có mục nào lấy từ tài liệu {name}.")
     return _guard(jobs.start_cap_nhat, domain, name, by=_nguoi(request).ten)
 
