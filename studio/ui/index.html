@@ -151,6 +151,11 @@ select.field { width:auto; padding-right:8px; }
 .item .rel b { font-weight:500; color:var(--text); padding:2px 8px; border-radius:var(--r-sm); background:var(--raised); }
 .quote { margin-top:12px; padding:10px 14px; border-left:3px solid var(--card-border); background:var(--canvas); border-radius:0 var(--r) var(--r) 0; font-size:var(--fs-small); color:var(--text-dim); word-break:break-word; }
 .quote-bc { border-left-color:var(--accent); }
+.quote-ct { border-left-color:var(--field-border); }
+.quotes-2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:12px; }
+.quotes-2 .quote { margin-top:0; }
+.item.jump-hi { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
+.tools-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--separator); }
 .quote .bc-text { white-space:pre-wrap; }
 .quote .trich { font-weight:700; color:var(--text); background:var(--accent-soft); padding:0 2px; border-radius:3px; }
 .quote cite { display:flex; align-items:center; gap:6px; margin-top:6px; font-style:normal; font-size:var(--fs-caption); color:var(--text-faint); }
@@ -269,6 +274,14 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 .ct-list input { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
 .ct-meta { display:block; font-size:var(--fs-caption); color:var(--text-faint); }
 
+/* ===== Miền & owner ===== */
+.owner-wrap { overflow-x:auto; margin-top:14px; }
+.owner-tbl { width:100%; border-collapse:collapse; min-width:640px; }
+.owner-tbl th { text-align:left; font-size:var(--fs-caption); font-weight:500; color:var(--text-faint); padding:0 8px 8px 0; border-bottom:1px solid var(--separator); }
+.owner-tbl td { padding:10px 8px 10px 0; border-top:1px solid var(--separator); vertical-align:middle; }
+.owner-tbl tr:first-child td { border-top:0; }
+.owner-tbl th:last-child, .owner-tbl td:last-child { padding-right:0; width:40px; text-align:right; }
+
 .only-sm { display:none; }
 
 /* ===== Hẹp ===== */
@@ -281,7 +294,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   .brand { border-right:0; padding-right:0; }
   .tabs button { padding:10px 8px; }
   .tabs .lb { display:none; } .tabs button.on .lb { display:inline; }
-  .acc-grid { grid-template-columns:1fr; }
+  .acc-grid, .quotes-2 { grid-template-columns:1fr; }
 }
 </style>
 </head>
@@ -310,7 +323,17 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         userBar = document.getElementById("user-bar");
 
   const KIND = { thuc_the: ["Thực thể", "box"], thuoc_tinh: ["Thuộc tính", "tag"], quan_he: ["Quan hệ", "arrow-right-left"],
-                 trang_thai: ["Trạng thái", "circle-dot"], luat: ["Luật nghiệp vụ", "list-checks"], quy_dinh: ["Quy định pháp luật", "landmark"] };
+                 trang_thai: ["Trạng thái", "circle-dot"], luat: ["Luật nghiệp vụ", "list-checks"], quy_dinh: ["Quy định pháp luật", "landmark"],
+                 anh_xa: ["Ánh xạ dữ liệu", "link-2"] };
+  const JOB_INFO = {
+    de_xuat: { dang: "Máy đang đọc tài liệu và đề xuất", loi: "Lần đề xuất vừa rồi bị lỗi", nut: "Đề xuất", xong: "Lần đề xuất gần nhất", ngan: "Đang đề xuất", buoc: "Đang làm" },
+    ra_soat: { dang: "Máy đang rà mâu thuẫn toàn bộ ontology", loi: "Lần rà mâu thuẫn vừa rồi bị lỗi", nut: "Rà mâu thuẫn toàn bộ", xong: "Lần rà mâu thuẫn gần nhất", ngan: "Đang rà mâu thuẫn", buoc: "Đang rà" },
+    nli: { dang: "Máy đang gắn nhãn NLI cho từng mục", loi: "Lần gắn nhãn NLI vừa rồi bị lỗi", nut: "Gắn nhãn NLI", xong: "Lần gắn nhãn NLI gần nhất", ngan: "Đang gắn nhãn NLI", buoc: "Đang gắn nhãn" },
+    cap_nhat: { dang: "Máy đang đối chiếu mục với bản tài liệu mới", loi: "Lần cập nhật theo bản mới vừa rồi bị lỗi", nut: "Cập nhật theo bản mới", xong: "Lần cập nhật theo bản mới", ngan: "Đang cập nhật", buoc: "Đang cập nhật" },
+    anh_xa: { dang: "Máy đang đề xuất ánh xạ giữa tài liệu và cấu trúc dữ liệu", loi: "Lần đề xuất ánh xạ vừa rồi bị lỗi", nut: "Đề xuất ánh xạ", xong: "Lần đề xuất ánh xạ gần nhất", ngan: "Đang đề xuất ánh xạ", buoc: "Đang ánh xạ" },
+    ra_soat_lech: { dang: "Máy đang rà lệch giữa tài liệu và cấu trúc dữ liệu", loi: "Lần rà lệch tài liệu – dữ liệu vừa rồi bị lỗi", nut: "Rà lệch tài liệu – dữ liệu", xong: "Lần rà lệch tài liệu – dữ liệu gần nhất", ngan: "Đang rà lệch dữ liệu", buoc: "Đang rà lệch" },
+    gan_mien: { dang: "Máy đang gán miền nghiệp vụ cho từng mục", loi: "Lần gán miền vừa rồi bị lỗi", nut: "Gán miền", xong: "Lần gán miền gần nhất", ngan: "Đang gán miền", buoc: "Đang gán miền" },
+  };
   const CERT = {
     chac: ["Tài liệu nói rõ", "var(--seen)", "Câu trích nói thẳng điều này."],
     can_doi_chieu: ["Cần đối chiếu", "var(--guess)", "Tài liệu tự nói chưa chắc, chưa kiểm, hoặc theo nguồn phụ. Nên hỏi lại người nắm việc."],
@@ -326,6 +349,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   let accounts = [], accLoading = false, accPwUser = null, accNotice = "";
   let dtc = { hoi: false, ketQua: "", ids: [] };  // "Duyệt tất cả": đang hỏi lại, câu báo, các mục đang hiện
   const dtcMoi = () => ({ hoi: false, ketQua: "", ids: [] });
+  let hangCho = { bat: false, ids: new Set(), chung: 0, dangTai: false };
+  const hcMoi = () => ({ bat: false, ids: new Set(), chung: 0, dangTai: false });
+  let ownersDraft = null, ownersNotice = "";
+  let jumpHi = "";
   let graph = { data: null, ver: "", chuaDuyet: false, sel: null, loading: false, key: "", pos: null, vp: null };
   let cy = null;
   const drafts = {};   // chữ đang gõ trong ô ghi chú, giữ qua mỗi lần vẽ lại
@@ -334,8 +361,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   let cardObs = null;       // IntersectionObserver theo dõi thẻ chờ duyệt
   // Cấu trúc dữ liệu vừa đọc (chưa lưu): nằm ngoài docsHtml() để poll và ô tìm không làm mất ô đã chọn.
   const CT_CHON_SAN = 50;
-  let cauTruc = { ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "" };
-  const ctMoi = () => ({ ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "" });
+  let cauTruc = { ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "", canCapNhat: "" };
+  const ctMoi = () => ({ ketNoi: null, loi: [], dangNap: false, ma: "", ten: "", bang: [], boQua: {}, chon: new Set(), loc: "", xong: "", canCapNhat: "" });
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const icon = (n, cls) => `<i data-lucide="${n}"${cls ? ` class="${cls}"` : ""}></i>`;
@@ -356,10 +383,15 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       return new Promise(() => {});
     }
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body.detail || `Máy chủ trả lỗi ${r.status}`);
+    if (!r.ok) {
+      const err = new Error(body.detail || `Máy chủ trả lỗi ${r.status}`);
+      err.status = r.status;
+      throw err;
+    }
     return body;
   }
   const post = (path, obj) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(obj || {}) });
+  const put = (path, obj) => api(path, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(obj || {}) });
 
   function typing() {
     const a = document.activeElement;
@@ -389,11 +421,18 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       if (!domain && domains.length && view !== "new" && view !== "accounts") domain = domains[0].domain;
       const first = !data || data.domain !== domain;
       data = domain ? await api(D()) : null;
+      if (data && hangCho.bat && canDuyet()) {
+        try {
+          const hc = await api(D() + "/hang-cho");
+          hangCho.ids = new Set(hc.ids || []);
+          hangCho.chung = hc.chung || 0;
+        } catch (_) {}
+      }
       if (data && first && !view) view = data.summary.de_xuat ? "review" : "docs";
       if (data && data.job.state === "dang_chay") { if (!poll) poll = setInterval(() => load(true), 4000); }
       else if (poll) { clearInterval(poll); poll = null; }
     } catch (e) { flash = e.message; }
-    if (fromPoll && (typing() || view === "accounts")) { tick(); return; }   // đừng xóa chữ người đang gõ
+    if (fromPoll && (typing() || view === "accounts" || view === "owners")) { tick(); return; }   // đừng xóa chữ người đang gõ
     render();
     if (data && view === "docs") loadKetNoi();
   }
@@ -411,7 +450,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   function ctNhan(r) {
     cauTruc.ma = r.ma; cauTruc.ten = r.ten; cauTruc.bang = r.bang || []; cauTruc.boQua = r.cau_bo_qua || {};
-    cauTruc.loc = ""; cauTruc.xong = "";
+    cauTruc.loc = ""; cauTruc.xong = ""; cauTruc.canCapNhat = "";
     cauTruc.chon = new Set(cauTruc.bang.length <= CT_CHON_SAN ? cauTruc.bang.map((b) => b.ten) : []);
   }
 
@@ -507,14 +546,18 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   function tabsHtml() {
     const s = data.summary, total = s.de_xuat + s.da_duyet + s.da_bo;
     const t = [
-      ["docs", 1, "Tài liệu", `${data.sources.length} tệp`, data.sources.length > 0],
-      ["review", 2, "Duyệt", s.de_xuat ? `${s.de_xuat} chờ` : (total ? "xong" : ""), total > 0 && !s.de_xuat],
-      ["versions", 3, "Chốt và xuất", data.versions.length ? `bản ${data.versions.length}` : "", data.versions.length > 0 && !s.de_xuat],
-      ["graph", null, "Sơ đồ", "", false],
+      ["docs", 1, "Tài liệu", `${data.sources.length} tệp`, data.sources.length > 0, null],
+      ["review", 2, "Duyệt", s.de_xuat ? `${s.de_xuat} chờ` : (total ? "xong" : ""), total > 0 && !s.de_xuat, null],
+      ["versions", 3, "Chốt và xuất", data.versions.length ? `bản ${data.versions.length}` : "", data.versions.length > 0 && !s.de_xuat, null],
+      ["graph", null, "Sơ đồ", "", false, "share-2"],
     ];
-    return `<div class="tabs" role="tablist">${t.map(([v, n, lb, cnt, ok]) =>
+    if (canQuanTri()) {
+      const nMien = Object.keys((data && data.owners) || {}).length;
+      t.push(["owners", null, "Miền & owner", nMien ? `${nMien} miền` : "", false, "users"]);
+    }
+    return `<div class="tabs" role="tablist">${t.map(([v, n, lb, cnt, ok, ic]) =>
       `<button role="tab" aria-selected="${view === v}" class="${view === v ? "on" : ""}" data-view="${v}">
-        ${n != null ? `<span class="n ${ok && view !== v ? "ok" : ""}">${ok && view !== v ? icon("check") : n}</span>` : icon("share-2")}<span class="lb">${lb}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</div>`;
+        ${n != null ? `<span class="n ${ok && view !== v ? "ok" : ""}">${ok && view !== v ? icon("check") : n}</span>` : icon(ic || "share-2")}<span class="lb">${lb}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ""}</button>`).join("")}</div>`;
   }
 
   // Có nhờ máy chấm không: theo ô người dùng vừa chọn, chưa chọn thì theo mặc định của máy chủ (ONTO_CHAM).
@@ -522,10 +565,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 
   function jobHtml() {
     const job = data.job || {};
+    const info = JOB_INFO[job.loai] || JOB_INFO.de_xuat;
     const laRaSoat = job.loai === "ra_soat";
     if (job.state === "dang_chay") {
       return `<div class="card working" aria-live="polite"><span class="spinner" aria-hidden="true"></span>
-        <div><div class="t-card" style="font-weight:500">${job.loai === "nli" ? "Máy đang gắn nhãn NLI cho từng mục" : job.loai === "cap_nhat" ? "Máy đang đối chiếu mục với bản tài liệu mới" : laRaSoat ? "Máy đang rà mâu thuẫn toàn bộ ontology" : "Máy đang đọc tài liệu và đề xuất"}</div>
+        <div><div class="t-card" style="font-weight:500">${esc(info.dang)}</div>
         <div class="t-dim" style="font-size:var(--fs-small); margin-top:2px">${esc(job.message || "Bắt đầu")}</div>
         <div class="t-faint" style="margin-top:4px">Đã <span data-since="${esc(job.started_at || "")}">${job.started_at ? since(job.started_at) : ""}</span> · Bước này thường mất vài phút, không phải bị treo. Bạn có thể duyệt mục cũ trong lúc chờ.</div></div></div>`;
     }
@@ -536,11 +580,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     }
     if (job.state === "loi") {
       const m = data.model || {};
-      const nut = laRaSoat ? "Rà mâu thuẫn toàn bộ" : job.loai === "cap_nhat" ? "Cập nhật theo bản mới" : "Đề xuất";
       const hint = m.gui_toi
-        ? `Kiểm tra cấu hình model và mạng tới ${esc(m.gui_toi)}, rồi bấm ${nut} lại.`
-        : `Kiểm tra cấu hình model, rồi bấm ${nut} lại.`;
-      return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}${laRaSoat ? "Lần rà mâu thuẫn vừa rồi bị lỗi" : job.loai === "cap_nhat" ? "Lần cập nhật theo bản mới vừa rồi bị lỗi" : "Lần đề xuất vừa rồi bị lỗi"}</div>
+        ? `Kiểm tra cấu hình model và mạng tới ${esc(m.gui_toi)}, rồi bấm ${esc(info.nut)} lại.`
+        : `Kiểm tra cấu hình model, rồi bấm ${esc(info.nut)} lại.`;
+      return `<div class="card err"><div class="t-card" style="font-weight:700">${icon("triangle-alert")}${esc(info.loi)}</div>
         <p class="t-dim" style="margin-top:6px">${esc(job.message || "")}</p>
         <p class="t-faint" style="margin-top:6px">${hint}</p></div>`;
     }
@@ -552,7 +595,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
             ${(data.summary.de_xuat || data.mau_thuan_mo) ? `<button class="link" data-view="review">${data.summary.de_xuat ? `Đi duyệt ${data.summary.de_xuat} mục` : "Đi xem mục có cờ mâu thuẫn"}</button>` : ""}</div></div>`;
       }
       const rej = (job.result && job.result.rejected) || [];
-      return `<div class="card"><div class="okline">${icon("circle-check")}<span>${job.loai === "nli" ? "Lần gắn nhãn NLI gần nhất" : job.loai === "cap_nhat" ? `Lần cập nhật theo bản mới của ${esc(job.tai_lieu || "")}` : "Lần đề xuất gần nhất"}: ${esc(job.message || "")}.</span>
+      const prefix = job.loai === "cap_nhat" ? `Lần cập nhật theo bản mới của ${esc(job.tai_lieu || "")}` : esc(info.xong);
+      return `<div class="card"><div class="okline">${icon("circle-check")}<span>${prefix}: ${esc(job.message || "")}.</span>
           ${data.summary.de_xuat ? `<button class="link" data-view="review">Đi duyệt ${data.summary.de_xuat} mục</button>` : ""}</div>
         ${rej.length ? `<details style="margin-top:12px"><summary>${rej.length} mục bị loại vì câu trích không khớp tài liệu hoặc trỏ tới thực thể không có</summary>
           <ul class="list" style="margin-top:8px">${rej.map((r) => `<li><span class="grow" title="${esc(r.name || r.id)}">${esc(r.name || r.id)}</span><span class="t-caption">${esc(r.reason)}</span></li>`).join("")}</ul></details>` : ""}</div>`;
@@ -584,15 +628,27 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
             <input type="file" id="files" multiple accept=".md,.txt,.pdf,.docx" ${busy || running ? "disabled" : ""}>
           </label>` : "";
     const coMuc = (data.summary.de_xuat + data.summary.da_duyet) > 0;
+    const coCauTruc = data.sources.some((s) => s.cau_truc);
+    const coOwners = Object.keys(data.owners || {}).length > 0;
+    const extraTools = [];
+    if (coCauTruc) {
+      extraTools.push(`<button class="btn btn-secondary" data-anh-xa ${busy || running || !coMuc ? "disabled" : ""} title="Đề xuất liên kết giữa mục nghiệp vụ trong tài liệu và bảng hoặc cột dữ liệu">${icon("link-2")}${running && data.job.loai === "anh_xa" ? "Đang đề xuất ánh xạ…" : "Đề xuất ánh xạ"}</button>`);
+      extraTools.push(`<button class="btn btn-secondary" data-ra-soat-lech ${busy || running || !coMuc ? "disabled" : ""} title="Đối chiếu tài liệu với cấu trúc dữ liệu để tìm chỗ nói khác nhau">${icon("file-diff")}${running && data.job.loai === "ra_soat_lech" ? "Đang rà lệch…" : "Rà lệch tài liệu – dữ liệu"}</button>`);
+    }
+    if (coOwners) {
+      extraTools.push(`<button class="btn btn-secondary" data-gan-mien ${busy || running || !coMuc ? "disabled" : ""} title="Gán miền nghiệp vụ cho mục chưa có miền theo luật nguồn và model">${icon("layers")}${running && data.job.loai === "gan_mien" ? "Đang gán miền…" : "Gán miền"}</button>`);
+    }
+    if (data.nli_san_sang) {
+      extraTools.push(`<button class="btn btn-ghost" data-nli title="Mô hình NLI chạy trên máy xét câu trích của từng mục có kéo theo định nghĩa không. Không loại mục nào." ${busy || running || !coMuc ? "disabled" : ""}>${icon("scale")}${running && data.job.loai === "nli" ? "Đang gắn nhãn…" : "Gắn nhãn NLI"}</button>`);
+    }
     const proposeHtml = editable ? `<div class="spread" style="margin-top:14px">
             <span class="t-faint">Đề xuất mới không bao giờ ghi đè mục bạn đã duyệt, sửa hay bỏ.
               <label class="chk" title="Sau khi đề xuất, một model đọc lại từng mục và đánh dấu mục có định nghĩa không khớp tài liệu. Tốn thêm lời gọi model. Máy chấm không loại mục nào."><input type="checkbox" id="cham-chon" ${chamChon() ? "checked" : ""} ${busy || running ? "disabled" : ""}> Nhờ máy chấm đọc lại trước khi tôi duyệt</label></span>
             <div class="row" style="gap:10px">
-              ${data.nli_san_sang ? `<button class="btn btn-ghost" data-nli title="Mô hình NLI chạy trên máy xét câu trích của từng mục có kéo theo định nghĩa không. Không loại mục nào." ${busy || running || !coMuc ? "disabled" : ""}>${icon("scale")}${running && data.job.loai === "nli" ? "Đang gắn nhãn…" : "Gắn nhãn NLI"}</button>` : ""}
               <button class="btn btn-secondary btn-lg" data-ra-soat ${busy || running || !coMuc ? "disabled" : ""} title="Đối chiếu toàn bộ các mục trong bộ để tìm cặp nói trái nhau">${icon("scan-search")}${running && data.job.loai === "ra_soat" ? "Đang rà mâu thuẫn…" : "Rà mâu thuẫn toàn bộ"}</button>
               <button class="btn btn-primary btn-lg" data-propose ${busy || running || !data.sources.length ? "disabled" : ""}>${icon("sparkles")}${running && data.job.loai === "de_xuat" ? "Đang đề xuất…" : "Đề xuất ontology"}</button>
             </div>
-          </div>` : "";
+          </div>${extraTools.length ? `<div class="tools-row">${extraTools.join("")}</div>` : ""}` : "";
     return `<h1 class="t-title">Máy cần đọc tài liệu nào?</h1>
       <p class="t-lead">${editable ? "Tải lên quy định, quy trình, spec, mẫu biểu, rồi bấm Đề xuất ontology. Mỗi mục máy đề xuất đều kèm câu trích nguyên văn để bạn đối chiếu." : "Danh sách tài liệu nguồn của bộ ontology này. Mỗi mục đề xuất đều kèm câu trích nguyên văn để đối chiếu."}</p>
       <div class="layout"><div class="stack">
@@ -654,7 +710,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const loi = cauTruc.loi.length
       ? `<div class="agent-state warn">${icon("circle-alert")}<span>${cauTruc.loi.map(esc).join("<br>")}</span></div>` : "";
     const xong = cauTruc.xong
-      ? `<div class="agent-state" style="margin-top:16px">${icon("circle-check")}<span>${esc(cauTruc.xong)}</span></div>` : "";
+      ? `<div class="agent-state${cauTruc.canCapNhat ? " warn" : ""}" style="margin-top:16px">${icon(cauTruc.canCapNhat ? "circle-alert" : "circle-check")}<span>${esc(cauTruc.xong)}${cauTruc.canCapNhat ? ` <button class="btn btn-secondary" style="margin-left:8px; margin-top:6px" data-cap-nhat="${esc(cauTruc.canCapNhat)}" ${khoa ? "disabled" : ""}>${icon("refresh-cw")}Cập nhật theo bản mới</button>` : ""}</span></div>` : "";
     let ketQua = "";
     if (cauTruc.ma) {
       const bq = boQuaText(cauTruc.boQua);
@@ -693,6 +749,21 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   // Số dòng lịch sử của mục lúc người duyệt đang nhìn: máy đề xuất lại dưới nền thì máy chủ trả 409 thay vì áp quyết định.
   const phienCua = (id) => { const x = data && data.items.find((i) => i.id === id); return x ? (x.history || []).length : null; };
   const nameOf = (id) => { const x = data.items.find((i) => i.id === id); return x ? x.name : id; };
+  const tenMien = (ma) => { const o = (data && data.owners) || {}; return (o[ma] && o[ma].ten) || ma; };
+  function loi403Mien(e, itemIds) {
+    if (e && e.status === 403) {
+      const ds = (itemIds || []).map((id) => data && data.items.find((x) => x.id === id)).filter(Boolean);
+      const coMien = ds.find((x) => x.mien);
+      if (coMien) {
+        const ten = tenMien(coMien.mien);
+        return ds.length > 1
+          ? `Có mục thuộc miền ${ten}, chỉ owner của miền hoặc quản trị duyệt được.`
+          : `Mục này thuộc miền ${ten}, chỉ owner của miền hoặc quản trị duyệt được.`;
+      }
+      return e.message || "Chỉ owner của miền hoặc quản trị duyệt được mục này.";
+    }
+    return (e && e.message) || "Không thực hiện được.";
+  }
 
   function lastDecider(i) {
     const h = Array.isArray(i.history) ? i.history : [];
@@ -718,6 +789,13 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       ? `<div class="flag">${icon("file-warning")}<div><b>Tài liệu nguồn đã đổi.</b> ${esc(f.note || "")}
         <blockquote class="quote">“${esc(f.source.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(f.source.file)} · câu trích cũ</span></cite></blockquote>
         <span class="t-caption">Xem lại mục theo bản mới; đồng ý giữ nguyên thì ghi căn cứ.</span></div></div>`
+      : f.loai === "lech_cau_truc"
+      ? `<div class="flag">${icon("triangle-alert")}<div style="flex:1; min-width:0"><b>Tài liệu và dữ liệu nói khác nhau.</b>${f.note ? " " + esc(f.note) : ""}
+        <div class="quotes-2">
+          ${f.source && f.source.quote ? `<blockquote class="quote">“${esc(f.source.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(f.source.file || "")}${f.source.line != null ? ` · dòng ${esc(f.source.line)}` : ""}</span></cite></blockquote>` : ""}
+          ${f.source_ct && f.source_ct.quote ? `<blockquote class="quote quote-ct"><div class="bc-text mono">${esc(f.source_ct.quote)}</div><cite>${icon("database")}<span class="mono">${esc(f.source_ct.file || "")}${f.source_ct.line != null ? ` · dòng ${esc(f.source_ct.line)}` : ""}</span></cite></blockquote>` : ""}
+        </div>
+        ${i.status === "da_duyet" ? `<span class="t-caption" style="display:block; margin-top:6px">Mục này đã duyệt trước khi phát hiện chỗ lệch. Bấm Mở lại để xem lại.</span>` : ""}</div></div>`
       : `<div class="flag">${icon("triangle-alert")}<div><b>Tài liệu khác nói khác mục này.</b>${f.note ? " " + esc(f.note) : ""}
         <blockquote class="quote">“${esc(f.source.quote)}”<cite>${icon("file-text")}<span class="mono">${esc(f.source.file)} · dòng ${esc(f.source.line)}</span></cite></blockquote>
         ${i.status === "da_duyet" ? `<span class="t-caption">Mục này đã duyệt trước khi có chỗ nói khác. Bấm Mở lại để xem lại.</span>` : ""}</div></div>`).join("");
@@ -752,6 +830,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       }
     }
     return esc(doan);
+  }
+
+  function sourceCtHtml(ct) {
+    if (!ct || !ct.quote) return "";
+    return `<blockquote class="quote quote-ct"><div class="bc-text mono">${esc(ct.quote)}</div><cite>${icon("database")}<span class="mono">${esc(ct.file || "")}${ct.line != null ? ` · dòng ${esc(ct.line)}` : ""}</span></cite></blockquote>`;
   }
 
   function bangChungHtml(i) {
@@ -801,8 +884,10 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const id = esc(i.id), dis = busy ? "disabled" : "";
     const editable = canDuyet();
     const dec = lastDecider(i);
+    const mienBadge = i.mien
+      ? `<span class="pill" title="Miền nghiệp vụ${i.mien_boi ? ` (${i.mien_boi})` : ""}">${icon("layers")}${esc(tenMien(i.mien))}</span>` : "";
     const head = `<div class="item-head"><h3 class="t-card">${esc(i.name)}</h3>
-        <div class="row" style="gap:6px"><span class="conf" style="--c:${c[1]}" title="${esc(c[2])}">${esc(c[0])}</span></div></div>`;
+        <div class="row" style="gap:6px">${mienBadge}<span class="conf" style="--c:${c[1]}" title="${esc(c[2])}">${esc(c[0])}</span></div></div>`;
     let body = "";
     if (editable && editing === i.id) {
       body = `<label class="lbl" for="e-name">Tên</label><input class="field" id="e-name" value="${esc(i.name)}">
@@ -829,8 +914,16 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         ${i.review_note ? `<span>Ghi chú: ${esc(i.review_note)}</span>` : ""}
         ${editable ? `<button class="link" style="margin-left:auto" data-act="mo_lai" data-id="${id}" ${dis}>Mở lại</button>` : ""}</div>`;
     }
-    return `<article class="card item" data-item-id="${id}" data-status="${esc(i.status)}">${head}
-      ${bangChungHtml(i)}
+    const isAnhXa = i.kind === "anh_xa";
+    const anhXaRel = isAnhXa
+      ? `<div class="rel"><b>${esc(nameOf(i.muc))}</b>${icon("arrow-left-right")}<b class="mono">${esc(i.cot || "")}</b>${i.muc ? `<button class="link" type="button" data-jump="${esc(i.muc)}" style="font-size:var(--fs-caption); margin-left:4px">Xem mục nghiệp vụ</button>` : ""}</div>`
+      : "";
+    const evidence = isAnhXa
+      ? `<div class="quotes-2">${bangChungHtml(i)}${sourceCtHtml(i.source_ct)}</div>`
+      : bangChungHtml(i);
+    return `<article class="card item${jumpHi === i.id ? " jump-hi" : ""}" data-item-id="${id}" data-status="${esc(i.status)}">${head}
+      ${anhXaRel}
+      ${evidence}
       ${i.definition && !(editable && editing === i.id) ? `<p class="def">${esc(i.definition)}</p>` : ""}
       ${i.kind === "quan_he" ? `<div class="rel"><b>${esc(nameOf(i.from))}</b>${icon("arrow-right")}<b>${esc(nameOf(i.to))}</b></div>` : ""}
       ${i.note ? `<p class="t-faint" style="margin-top:6px">${esc(i.note)}</p>` : ""}
@@ -841,16 +934,20 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   function reviewHtml() {
     const s = data.summary;
     let items = data.items.filter((i) => i.status === tab);
+    const dungHangCho = tab === "de_xuat" && canDuyet() && hangCho.bat;
+    if (dungHangCho) items = items.filter((i) => hangCho.ids.has(i.id));
     const kinds = Object.keys(KIND).filter((k) => items.some((i) => i.kind === k));
     if (kind && !kinds.includes(kind)) kind = "";
     if (kind) items = items.filter((i) => i.kind === kind);
     const groups = Object.keys(KIND).map((k) => [k, items.filter((i) => i.kind === k)]).filter(([, l]) => l.length);
-    const empty = {
-      de_xuat: data.items.length ? ["circle-check", "Hết mục chờ duyệt", "Sang bước 3 để chốt phiên bản cho agent dùng."]
-                                 : ["sparkles", "Chưa có mục nào", "Tải tài liệu ở bước 1 rồi bấm Đề xuất ontology."],
-      da_duyet: ["inbox", "Chưa duyệt mục nào", "Mục bạn đồng ý hoặc sửa sẽ nằm ở đây."],
-      da_bo: ["inbox", "Chưa bỏ mục nào", "Mục bạn bấm Bỏ sẽ nằm ở đây, mở lại được."],
-    }[tab];
+    const empty = dungHangCho
+      ? ["circle-check", "Không còn mục nào trong hàng chờ của bạn", "Các mục chờ duyệt còn lại (nếu có) thuộc miền của owner khác."]
+      : {
+          de_xuat: data.items.length ? ["circle-check", "Hết mục chờ duyệt", "Sang bước 3 để chốt phiên bản cho agent dùng."]
+                                     : ["sparkles", "Chưa có mục nào", "Tải tài liệu ở bước 1 rồi bấm Đề xuất ontology."],
+          da_duyet: ["inbox", "Chưa duyệt mục nào", "Mục bạn đồng ý hoặc sửa sẽ nằm ở đây."],
+          da_bo: ["inbox", "Chưa bỏ mục nào", "Mục bạn bấm Bỏ sẽ nằm ở đây, mở lại được."],
+        }[tab];
     const done = tab === "de_xuat" && !s.de_xuat && data.items.length;
     // Nút "Duyệt tất cả": chỉ ở thẻ Chờ duyệt, cho người có quyền duyệt; theo bộ lọc loại đang chọn.
     // Danh sách mục được CHỐT một lần lúc bấm "Duyệt tất cả" (dtc.ids); vẽ lại màn hình sau đó (poll, mục mới) không
@@ -876,6 +973,14 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
           ? `<p class="t-faint" style="margin-top:-8px">Các mục còn lại đều là các nguồn nói khác nhau, không duyệt hàng loạt được: ghi căn cứ rồi đồng ý từng mục.</p>` : "";
     const dtcKetQua = dtc.ketQua
       ? `<div class="agent-state">${icon("circle-check")}<span>${esc(dtc.ketQua)}</span></div>` : "";
+    const hienChipHc = tab === "de_xuat" && canDuyet();
+    const chipHc = hienChipHc
+      ? `<button class="chip" aria-pressed="${hangCho.bat}" data-hang-cho ${hangCho.dangTai ? "disabled" : ""} title="Chỉ hiện mục thuộc miền bạn phụ trách và hàng chung${hangCho.bat && hangCho.chung ? ` (gồm ${hangCho.chung} mục hàng chung)` : ""}">${icon("user-check")}${hangCho.dangTai ? "Đang tải hàng chờ…" : "Hàng chờ của tôi"}${hangCho.bat ? ` <span class="t-caption">(${hangCho.ids.size})</span>` : ""}</button>`
+      : "";
+    const chipsHtml = (hienChipHc || kinds.length > 1)
+      ? `<div class="chips" aria-label="Lọc danh sách">${chipHc}${kinds.length > 1 ? `<button class="chip" aria-pressed="${!kind}" data-kind="">Mọi loại</button>${kinds.map((k) =>
+            `<button class="chip" aria-pressed="${k === kind}" data-kind="${k}">${icon(KIND[k][1])}${KIND[k][0]}</button>`).join("")}` : ""}</div>`
+      : "";
     const list = groups.length
       ? groups.map(([k, l]) => `<div class="group-h">${icon(KIND[k][1])}<h2 class="t-section">${esc(KIND[k][0])}</h2><span class="t-faint">${l.length}</span></div>${l.map(itemHtml).join("")}`).join("")
       : `<div class="card"><div class="empty"><div class="ring">${icon(empty[0])}</div><div class="e-title">${empty[1]}</div><div class="t-caption">${empty[2]}</div>
@@ -890,8 +995,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
           ${dtcHtml}
         </div>
         ${dtcGhiChu}${dtcKetQua}
-        ${kinds.length > 1 ? `<div class="chips" aria-label="Lọc theo loại"><button class="chip" aria-pressed="${!kind}" data-kind="">Mọi loại</button>${kinds.map((k) =>
-            `<button class="chip" aria-pressed="${k === kind}" data-kind="${k}">${icon(KIND[k][1])}${KIND[k][0]}</button>`).join("")}</div>` : ""}
+        ${chipsHtml}
         ${list}
       </div>${panelHtml()}</div>`;
   }
@@ -989,13 +1093,14 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const s = data.summary, total = s.de_xuat + s.da_duyet + s.da_bo, job = data.job.state;
     const pct = total ? Math.round(((s.da_duyet + s.da_bo) / total) * 100) : 0;
     const ring = (ok, now, n) => `<span class="ring ${ok ? "ok" : now ? "now" : ""}">${ok ? icon("check") : n}</span>`;
+    const jInfo = JOB_INFO[data.job.loai] || JOB_INFO.de_xuat;
     const steps = [
       [data.sources.length > 0, !data.sources.length, "Tải tài liệu", data.sources.length ? `${data.sources.length} tệp` : "Chưa"],
-      [total > 0 && job !== "dang_chay", job === "dang_chay", "Máy đề xuất", job === "dang_chay" ? (data.job.loai === "nli" ? "Đang gắn nhãn" : "Đang làm") : total ? `${total} mục` : "Chưa"],
+      [total > 0 && job !== "dang_chay", job === "dang_chay", "Máy đề xuất", job === "dang_chay" ? jInfo.buoc : total ? `${total} mục` : "Chưa"],
       [total > 0 && !s.de_xuat, s.de_xuat > 0, "Duyệt", total ? `${s.da_duyet + s.da_bo} / ${total}` : "Chưa"],
       [data.versions.length > 0 && !s.de_xuat, false, "Chốt phiên bản", data.versions.length ? `Bản ${data.versions.length}` : "Chưa"],
     ];
-    const state = job === "dang_chay" ? [data.job.loai === "nli" ? "Đang gắn nhãn NLI" : data.job.loai === "cap_nhat" ? "Đang cập nhật" : data.job.loai === "ra_soat" ? "Đang rà mâu thuẫn" : "Đang đề xuất", ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
+    const state = job === "dang_chay" ? [jInfo.ngan, ""] : s.de_xuat ? [`${s.de_xuat} mục chờ duyệt`, ""] : total ? ["Đã duyệt hết", "pill-ok"] : ["Mới tạo", ""];
     return `<aside class="stack">
       <div class="card"><div class="panel-head"><span class="panel-icon">${icon("network")}</span>
         <div style="min-width:0"><div class="t-card" style="font-weight:700; overflow-wrap:anywhere">${esc(data.title)}</div>
@@ -1308,6 +1413,60 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       </div>`;
   }
 
+  /* ---------- miền & owner ---------- */
+  function initOwnersDraft() {
+    const o = (data && data.owners) || {};
+    ownersDraft = Object.entries(o).map(([ma, v]) => ({
+      ma,
+      ten: (v && v.ten) || "",
+      nguoi: Array.isArray(v && v.nguoi) ? v.nguoi.join(", ") : "",
+      nguon: Array.isArray(v && v.nguon) ? v.nguon.join(", ") : "",
+    }));
+  }
+
+  function ownersHtml() {
+    if (ownersDraft === null) initOwnersDraft();
+    const dis = busy ? "disabled" : "";
+    const noticeHtml = ownersNotice
+      ? `<div class="card notice" role="status"><div class="okline">${icon("circle-check")}<span>${esc(ownersNotice)}</span></div></div>`
+      : "";
+    const rows = ownersDraft.length
+      ? `<div class="owner-wrap"><table class="owner-tbl">
+          <thead><tr>
+            <th style="width:18%">Mã miền</th>
+            <th style="width:20%">Tên miền</th>
+            <th style="width:26%">Người phụ trách (owner)</th>
+            <th>Mẫu nguồn (tệp hoặc bảng)</th>
+            <th></th>
+          </tr></thead>
+          <tbody>${ownersDraft.map((r, idx) => `<tr>
+            <td><input class="field field-sm mono" data-owner-idx="${idx}" data-owner-field="ma" value="${esc(r.ma)}" placeholder="tai_chinh" aria-label="Mã miền dòng ${idx + 1}" ${dis}></td>
+            <td><input class="field field-sm" data-owner-idx="${idx}" data-owner-field="ten" value="${esc(r.ten)}" placeholder="Tài chính" aria-label="Tên miền dòng ${idx + 1}" ${dis}></td>
+            <td><input class="field field-sm" data-owner-idx="${idx}" data-owner-field="nguoi" value="${esc(r.nguoi)}" placeholder="owner_tc, ketoan" aria-label="Người phụ trách dòng ${idx + 1}" ${dis}></td>
+            <td><input class="field field-sm mono" data-owner-idx="${idx}" data-owner-field="nguon" value="${esc(r.nguon)}" placeholder="chinh-sach-tai-chinh.md, tbl_HD*" aria-label="Mẫu nguồn dòng ${idx + 1}" ${dis}></td>
+            <td><button class="btn btn-ghost btn-icon" type="button" data-owner-del="${idx}" aria-label="Xoá miền dòng ${idx + 1}" title="Xoá dòng này" ${dis}>${icon("trash-2")}</button></td>
+          </tr>`).join("")}</tbody>
+        </table></div>`
+      : `<div class="empty"><div class="ring">${icon("users")}</div><div class="e-title">Chưa khai miền nghiệp vụ nào</div>
+          <div class="t-caption">Khi chưa khai miền, ai có quyền duyệt cũng duyệt được mọi mục như bình thường.</div></div>`;
+    return `<h1 class="t-title">Miền nghiệp vụ và người phụ trách</h1>
+      <p class="t-lead">Chia bộ ontology theo từng miền (ví dụ Tài chính, Nhân sự) để mỗi mục tự đi về đúng người duyệt. Mục chưa rõ miền hoặc thuộc miền không có owner vào hàng chung.</p>
+      <div class="stack" style="margin-top:28px; max-width:1040px">
+        ${flashHtml()}${noticeHtml}
+        <div class="card card-roomy">
+          <div class="spread">
+            <h2 class="t-section">Bảng phân quyền theo miền</h2>
+            <button class="btn btn-secondary" type="button" data-owner-add ${dis}>${icon("plus")}Thêm miền</button>
+          </div>
+          ${rows}
+          <p class="hint" style="margin-top:12px">Mã miền chỉ gồm chữ thường không dấu, số và dấu gạch dưới (_). Nhiều người hoặc nhiều mẫu nguồn cách nhau bằng dấu phẩy. Xoá hết owner của một miền sẽ chuyển các mục đang chờ của miền đó sang hàng chung.</p>
+          <div class="row" style="justify-content:flex-end; margin-top:18px; gap:10px">
+            <button class="btn btn-primary" type="button" data-owner-save ${dis}>${icon("save")}${busy === "owners-save" ? "Đang lưu…" : "Lưu thay đổi"}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
   /* ---------- tài khoản ---------- */
   function accountsHtml() {
     const dis = busy ? "disabled" : "";
@@ -1416,7 +1575,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       root.innerHTML = canQuanTri()
         ? newHtml()
         : `${flashHtml()}<div class="card"><div class="empty"><div class="ring">${icon("folder")}</div><div class="e-title">Chưa có bộ ontology nào</div><div class="t-caption">Nhờ quản trị tạo bộ đầu tiên.</div></div></div>`;
-    } else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : view === "graph" ? graphHtml() : docsHtml());
+    } else root.innerHTML = tabsHtml() + (view === "review" ? reviewHtml() : view === "versions" ? versionsHtml() : view === "graph" ? graphHtml() : view === "owners" && canQuanTri() ? ownersHtml() : docsHtml());
     if (window.lucide) lucide.createIcons();
     quanSatThe();
     if (view === "graph" && data && graph.data && graph.data.nut.length && window.cytoscape) mountGraph(false);
@@ -1434,7 +1593,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   }
   function selectDomain(d) {
     domain = d; view = ""; tab = "de_xuat"; kind = ""; editing = null; diffOut = null; flash = ""; data = null; resetGraph();
-    cauTruc = ctMoi(); dtc = dtcMoi();
+    cauTruc = ctMoi(); dtc = dtcMoi(); hangCho = hcMoi(); ownersDraft = null; ownersNotice = ""; jumpHi = "";
     theThayLuc = {}; mocQuyetDinhCuoi = 0;
     history.replaceState(null, "", "?bo=" + encodeURIComponent(d)); load();
   }
@@ -1473,8 +1632,9 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const b = ev.target.closest("button"); if (!b || !root.contains(b)) return;
     if (b.dataset.view) {
       view = b.dataset.view === "back" ? (data ? "docs" : "") : b.dataset.view;
-      flash = ""; dtc = dtcMoi();
+      flash = ""; dtc = dtcMoi(); ownersNotice = "";
       if (view === "review") tab = data && !data.summary.de_xuat && data.mau_thuan_mo ? "da_duyet" : "de_xuat";
+      if (view === "owners" && canQuanTri()) initOwnersDraft();
       if (view === "graph" && !graph.data && !graph.loading) { loadGraph(); return; }
       render();
       if (view === "docs") loadKetNoi();
@@ -1482,6 +1642,33 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.dismiss !== undefined) { flash = ""; render(); }
     else if (b.dataset.tab) { tab = b.dataset.tab; editing = null; kind = ""; dtc = dtcMoi(); render(); }
     else if (b.dataset.kind !== undefined) { kind = b.dataset.kind; dtc = dtcMoi(); render(); }
+    else if (b.dataset.hangCho !== undefined) {
+      dtc = dtcMoi();
+      if (hangCho.bat) { hangCho = hcMoi(); render(); }
+      else {
+        hangCho.dangTai = true; render();
+        api(D() + "/hang-cho").then((r) => {
+          hangCho = { bat: true, ids: new Set(r.ids || []), chung: r.chung || 0, dangTai: false };
+          flash = ""; render();
+        }).catch((e) => {
+          hangCho = hcMoi(); flash = e.message || "Không tải được hàng chờ."; render();
+        });
+      }
+    }
+    else if (b.dataset.jump) {
+      const targetId = b.dataset.jump;
+      const target = data && data.items.find((x) => x.id === targetId);
+      if (target) {
+        tab = target.status || "de_xuat";
+        if (kind && kind !== target.kind) kind = "";
+        if (hangCho.bat && !hangCho.ids.has(target.id)) hangCho.bat = false;
+        dtc = dtcMoi(); jumpHi = target.id;
+        render();
+        const el = root.querySelector(`article.item[data-item-id="${CSS.escape(target.id)}"]`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => { if (jumpHi === target.id) { jumpHi = ""; const cur = root.querySelector(`article.item[data-item-id="${CSS.escape(target.id)}"]`); if (cur) cur.classList.remove("jump-hi"); } }, 2400);
+      }
+    }
     else if (b.dataset.dtc !== undefined) {
       if (b.dataset.dtc === "hoi") { dtc = dtcMoi(); dtc.hoi = true; render(); }
       else if (b.dataset.dtc === "thoi") { dtc = dtcMoi(); render(); }
@@ -1489,12 +1676,14 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         // Chỉ gửi đúng các mục người duyệt đang thấy lúc bấm, để mục mới phát sinh sau đó không bị duyệt kèm.
         const ids = dtc.ids.slice();
         act("dtc", async () => {
-          const r = await post(D() + "/duyet-tat-ca", { ids });
-          mocQuyetDinhCuoi = Date.now();
-          dtc = dtcMoi();
-          dtc.ketQua = `Đã duyệt ${r.da_duyet} mục.` + (r.bo_qua_mau_thuan
-            ? ` Còn ${r.bo_qua_mau_thuan} mục các nguồn nói khác nhau: ghi căn cứ rồi đồng ý từng mục.` : "");
-          invalidateGraph();
+          try {
+            const r = await post(D() + "/duyet-tat-ca", { ids });
+            mocQuyetDinhCuoi = Date.now();
+            dtc = dtcMoi();
+            dtc.ketQua = `Đã duyệt ${r.da_duyet} mục.` + (r.bo_qua_mau_thuan
+              ? ` Còn ${r.bo_qua_mau_thuan} mục các nguồn nói khác nhau: ghi căn cứ rồi đồng ý từng mục.` : "");
+            invalidateGraph();
+          } catch (e) { throw new Error(loi403Mien(e, ids)); }
         });
       }
     }
@@ -1503,12 +1692,18 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     else if (b.dataset.new !== undefined) createDomain();
     else if (b.dataset.del) act("del", () => api(D() + "/sources/" + encodeURIComponent(b.dataset.del), { method: "DELETE" }));
     else if (b.dataset.propose !== undefined) act("propose", () => post(D() + "/propose", { cham: chamChon() }));
+    else if (b.dataset.anhXa !== undefined) act("anh-xa", () => post(D() + "/anh-xa/de-xuat", { dung_llm: true }));
+    else if (b.dataset.raSoatLech !== undefined) act("ra-soat-lech", () => post(D() + "/anh-xa/ra-soat-lech", {}));
+    else if (b.dataset.ganMien !== undefined) act("gan-mien", () => post(D() + "/gan-mien", {}));
     else if (b.dataset.nli !== undefined) act("nli", () => post(D() + "/nli", {}));
     else if (b.dataset.raSoat !== undefined) act("ra-soat", () => post(D() + "/ra-soat", {}));
-    else if (b.dataset.capNhat) act("cap-nhat", () => post(D() + "/sources/" + encodeURIComponent(b.dataset.capNhat) + "/cap-nhat", {}));
+    else if (b.dataset.capNhat) {
+      cauTruc.canCapNhat = "";
+      act("cap-nhat", () => post(D() + "/sources/" + encodeURIComponent(b.dataset.capNhat) + "/cap-nhat", {}));
+    }
     else if (b.dataset.ctDoc) {
       const ten = b.dataset.ctDoc;
-      cauTruc.xong = "";
+      cauTruc.xong = ""; cauTruc.canCapNhat = "";
       act("ct-doc:" + ten, async () => ctNhan(await post(D() + "/cau-truc/ket-noi/" + encodeURIComponent(ten), {})));
     } else if (b.dataset.ctTatCa !== undefined) {
       for (const x of ctLoc()) { if (b.dataset.ctTatCa === "1") cauTruc.chon.add(x.ten); else cauTruc.chon.delete(x.ten); }
@@ -1520,7 +1715,46 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       act("ct-luu", async () => {
         const r = await post(D() + "/cau-truc/luu", { ma: cauTruc.ma, chon });
         cauTruc.ma = ""; cauTruc.bang = []; cauTruc.chon = new Set();
-        cauTruc.xong = `Đã lưu ${r.name}: ${r.so_bang} bảng, ${r.so_cot} cột. Bấm Đề xuất ontology để máy đề xuất từ cấu trúc này.`;
+        cauTruc.canCapNhat = r.can_cap_nhat ? r.name : "";
+        cauTruc.xong = r.can_cap_nhat
+          ? `Đã lưu bản mới của ${r.name} (${r.so_bang} bảng, ${r.so_cot} cột). Đang có mục hoặc ánh xạ trích từ bản cũ — bấm Cập nhật theo bản mới để đối chiếu lại.`
+          : `Đã lưu ${r.name}: ${r.so_bang} bảng, ${r.so_cot} cột. Bấm Đề xuất ontology để máy đề xuất từ cấu trúc này.`;
+      });
+    }
+    else if (b.dataset.ownerAdd !== undefined) {
+      if (ownersDraft === null) initOwnersDraft();
+      ownersDraft.push({ ma: "", ten: "", nguoi: "", nguon: "" });
+      ownersNotice = "";
+      render();
+      const idx = ownersDraft.length - 1;
+      const f = root.querySelector(`[data-owner-idx="${idx}"][data-owner-field="ma"]`);
+      if (f) f.focus();
+    } else if (b.dataset.ownerDel !== undefined) {
+      const idx = Number(b.dataset.ownerDel);
+      if (ownersDraft && idx >= 0 && idx < ownersDraft.length) {
+        ownersDraft.splice(idx, 1);
+        ownersNotice = "";
+        render();
+      }
+    } else if (b.dataset.ownerSave !== undefined) {
+      const rows = ownersDraft || [];
+      const out = {};
+      const splitList = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
+      for (let k = 0; k < rows.length; k++) {
+        const ma = (rows[k].ma || "").trim();
+        if (!ma) { flash = `Dòng ${k + 1}: nhập mã miền (chữ thường không dấu, số và _).`; render(); return; }
+        if (Object.prototype.hasOwnProperty.call(out, ma)) { flash = `Mã miền "${ma}" bị lặp lại.`; render(); return; }
+        out[ma] = { ten: (rows[k].ten || "").trim() || ma, nguoi: splitList(rows[k].nguoi), nguon: splitList(rows[k].nguon) };
+      }
+      ownersNotice = "";
+      act("owners-save", async () => {
+        const r = await put(D() + "/owners", { owners: out });
+        if (data) data.owners = r.owners || {};
+        initOwnersDraft();
+        const ch = r.chuyen_hang_chung || 0;
+        ownersNotice = ch > 0
+          ? `Đã lưu cấu hình miền và owner. ${ch} mục chờ duyệt đã chuyển sang hàng chung.`
+          : "Đã lưu cấu hình miền và owner. Không có mục nào chuyển sang hàng chung.";
       });
     }
     else if (b.dataset.save) {
@@ -1532,11 +1766,13 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       if (giay !== null) payload.giay = giay;
       dtc = dtcMoi();
       act("save", async () => {
-        await post(D() + "/decide", payload);
-        mocQuyetDinhCuoi = Date.now();
-        delete theThayLuc[id];
-        editing = null;
-        invalidateGraph();
+        try {
+          await post(D() + "/decide", payload);
+          mocQuyetDinhCuoi = Date.now();
+          delete theThayLuc[id];
+          editing = null;
+          invalidateGraph();
+        } catch (e) { throw new Error(loi403Mien(e, [id])); }
       });
     } else if (b.dataset.act) {
       const id = b.dataset.id, action = b.dataset.act, note = drafts[id] || "";
@@ -1547,13 +1783,15 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       }
       dtc = dtcMoi();
       act("decide", async () => {
-        await post(D() + "/decide", payload);
-        if (action !== "mo_lai") {
-          mocQuyetDinhCuoi = Date.now();
-          delete theThayLuc[id];
-        }
-        delete drafts[id];
-        invalidateGraph();
+        try {
+          await post(D() + "/decide", payload);
+          if (action !== "mo_lai") {
+            mocQuyetDinhCuoi = Date.now();
+            delete theThayLuc[id];
+          }
+          delete drafts[id];
+          invalidateGraph();
+        } catch (e) { throw new Error(loi403Mien(e, [id])); }
       });
     } else if (b.dataset.freeze !== undefined) {
       act("freeze", async () => { await post(D() + "/versions", { note: drafts.freeze || "" }); drafts.freeze = ""; invalidateGraph(); });
@@ -1621,6 +1859,9 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
         const ok = t.parentElement.querySelector('[data-act="dong_y"]');
         if (ok) ok.disabled = !!busy || !t.value.trim();
       }
+    } else if (t.dataset.ownerIdx !== undefined && t.dataset.ownerField) {
+      const idx = Number(t.dataset.ownerIdx);
+      if (ownersDraft && ownersDraft[idx]) ownersDraft[idx][t.dataset.ownerField] = t.value;
     } else if (t.id === "ct-loc") { cauTruc.loc = t.value; ctCapNhat(); }
     else if (t.id === "nd-title") drafts.newTitle = t.value;
     else if (t.id === "fz-note") drafts.freeze = t.value;
@@ -1637,7 +1878,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       const f = ev.target.files && ev.target.files[0]; if (!f) return;
       ev.target.value = "";  // để chọn lại đúng tệp đó lần sau vẫn bắn sự kiện change
       const fd = new FormData(); fd.append("file", f);
-      cauTruc.xong = "";
+      cauTruc.xong = ""; cauTruc.canCapNhat = "";
       act("ct-file", async () => ctNhan(await api(D() + "/cau-truc/file", { method: "POST", body: fd })));
     }
     else if (ev.target.dataset.ctBang !== undefined) {
