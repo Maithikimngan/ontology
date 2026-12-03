@@ -278,8 +278,27 @@ def set_cham(domain: str, ket_qua: dict[str, dict], da_doc: Optional[dict[str, t
         return n
 
 
+def chu_mien(doc: dict, item: dict) -> list[str] | None:
+    """Những người được duyệt mục theo miền. None: hàng chung, ai có vai trò duyệt cũng được (bộ chưa khai owner, mục
+    chưa gán miền, hoặc miền của mục không còn owner)."""
+    m = (doc.get("owners") or {}).get(item.get("mien") or "")
+    return list(m["nguoi"]) if isinstance(m, dict) and m.get("nguoi") else None
+
+
+def _kiem_mien(doc: dict, items: list[dict], by: str, quan_tri: bool) -> None:
+    """PermissionError nếu `by` không được duyệt một mục nào đó trong `items` (route trả 403). Quản trị duyệt được hết."""
+    if quan_tri:
+        return
+    for it in items:
+        chu = chu_mien(doc, it)
+        if chu is not None and by not in chu:
+            raise PermissionError(f"Mục {it['id']} thuộc miền {it.get('mien')}; chỉ owner của miền đó hoặc quản trị "
+                                  "được quyết định.")
+
+
 def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional[dict] = None,
-           note: str = "", giay: Optional[float] = None, phien: Optional[int] = None) -> dict[str, Any]:
+           note: str = "", giay: Optional[float] = None, phien: Optional[int] = None,
+           quan_tri: bool = False) -> dict[str, Any]:
     if action not in ACTIONS:
         raise ValueError(f"Thao tác không hợp lệ: {action}. Chỉ nhận: {', '.join(ACTIONS)}.")
     note = (note or "").strip()
@@ -288,6 +307,7 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         item = next((i for i in doc["items"] if i["id"] == item_id), None)
         if item is None:
             raise ValueError(f"Không có mục {item_id}.")
+        _kiem_mien(doc, [item], by, quan_tri)
         if phien is not None and len(item.get("history") or []) != phien:
             raise DaDoi(f"Mục {item_id} vừa đổi (máy đề xuất lại theo tài liệu mới, hoặc có người vừa quyết định). "
                         "Xem lại nội dung mới rồi quyết định lại.")
@@ -409,7 +429,7 @@ def bang_chung_muc(domain: str, item: dict, *, le: int = 2,
     return {"tu_dong": tu, "den_dong": den, "doan": "\n".join(lines[tu - 1 : den])}
 
 
-def duyet_tat_ca(domain: str, ids: list[str], *, by: str) -> dict[str, int]:
+def duyet_tat_ca(domain: str, ids: list[str], *, by: str, quan_tri: bool = False) -> dict[str, int]:
     """Đồng ý một lần các mục trong `ids` (đúng các mục người duyệt đang thấy trên màn hình), trong một lần ghi.
     Chỉ đụng mục còn chờ duyệt: mục đã duyệt/đã bỏ, mục không có, hay mục mới phát sinh ngoài `ids` giữ nguyên.
     Mục có độ chắc `mau_thuan` hoặc có cờ mâu thuẫn mở bị bỏ qua vì phải ghi căn cứ từng mục."""
@@ -417,6 +437,9 @@ def duyet_tat_ca(domain: str, ids: list[str], *, by: str) -> dict[str, int]:
     luc = _now()
     with _LOCK:
         doc = load(domain)
+        # Kiểm quyền cả lô trước khi đổi mục nào: một mục sai miền thì không mục nào đổi.
+        _kiem_mien(doc, [i for i in doc["items"] if i["id"] in can and i.get("status", "de_xuat") == "de_xuat"],
+                   by, quan_tri)
         duyet = bo_qua = 0
         for item in doc["items"]:
             if item["id"] not in can or item.get("status", "de_xuat") != "de_xuat":
