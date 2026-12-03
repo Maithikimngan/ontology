@@ -1,0 +1,628 @@
+{
+  "luot": 1,
+  "model_de_xuat": "Qwen2.5-7B-Instruct-Q4_K_M (llama.cpp, nhiệt độ 0)",
+  "max_muc": 20,
+  "model_cham": "claude-opus-5-5",
+  "ghi_chu": "Nhãn do model chấm (không phải người); chưa chấm tay.",
+  "so_khoi": 4,
+  "loi_goi_bi_cat_vi_lap": [],
+  "giay_de_xuat": 107,
+  "giay_moi_loi_goi": [
+    30.6,
+    17.7,
+    16.8,
+    42.1
+  ],
+  "nhan": 22,
+  "bi_loai": 27,
+  "trung_ma": 7,
+  "ly_do_loai": {
+    "câu trích không có trong tài liệu": 20,
+    "loại không hợp lệ: conflicts": 1,
+    "quan hệ trỏ tới thực thể không có": 2,
+    "trùng mã trong cùng lượt": 4
+  },
+  "nhan_muc_bi_loai": {
+    "bia": 1,
+    "sai_tep": 0,
+    "sua_nhe": 4,
+    "khac": 22,
+    "chua_cham": 0
+  },
+  "nhan_muc_duoc_nhan": {
+    "dung": 12,
+    "sai": 9,
+    "vo_ich": 1,
+    "chua_cham": 0
+  },
+  "chi_phi_cham_usd": 0.3674,
+  "chi_tiet": {
+    "bi_loai": [
+      {
+        "id": "ngay_nop_tong_ket",
+        "ten": "Ngày nộp tổng kết năm",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket",
+          "nhan": "khac",
+          "ly_do": "Câu trích rỗng, và tài liệu không nhắc tới tổng kết năm."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem",
+        "ten": "Ngày nộp bảo hiểm",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem",
+          "nhan": "khac",
+          "ly_do": "Câu trích rỗng, và tài liệu không nhắc tới bảo hiểm."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+        "ten": "Ngày nộp bảo hiểm công bố",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "",
+        "cham": {
+          "id": "ngay_nop_tong_ket_bao_hiem_cong_bo",
+          "nhan": "khac",
+          "ly_do": "Bản lặp: câu trích rỗng, khái niệm không có trong tài liệu."
+        }
+      },
+      {
+        "id": "quan_he_nhan_vien_ho_kinh_doanh",
+        "ten": "Quan hệ nhân viên - hộ kinh doanh",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "tbl_HKD.MaNV_PT: INT, tbl_NV.MaNV: INT",
+        "cham": {
+          "id": "quan_he_nhan_vien_ho_kinh_doanh",
+          "nhan": "sua_nhe",
+          "ly_do": "Hai cột MaNV_PT INT và MaNV INT có thật trong he-thong-cu.sql, có khoá ngoại nối nhau; câu trích chỉ viết lại theo dạng bảng.cột."
+        }
+      },
+      {
+        "id": "quan_he_ho_kinh_doanh_ho_so",
+        "ten": "Quan hệ hộ kinh doanh - hồ sơ",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "tbl_HS.MaHKD: INT, tbl_HKD.MaHKD: INT",
+        "cham": {
+          "id": "quan_he_ho_kinh_doanh_ho_so",
+          "nhan": "sua_nhe",
+          "ly_do": "tbl_HS.MaHKD và tbl_HKD.MaHKD có thật trong he-thong-cu.sql, có khoá ngoại; câu trích chỉ viết lại theo dạng bảng.cột."
+        }
+      },
+      {
+        "id": "quan_he_hoa_don_tong_ket_nam",
+        "ten": "Quan hệ hóa đơn - tổng kết năm",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "tbl_HD.MaKy: INT, tbl_KyKhai.MaKy: INT",
+        "cham": {
+          "id": "quan_he_hoa_don_tong_ket_nam",
+          "nhan": "khac",
+          "ly_do": "Câu trích đúng với khoá ngoại tbl_HD.MaKy trong he-thong-cu.sql, nhưng tbl_KyKhai là kỳ khai chứ không phải tổng kết năm, nên tên mục là suy diễn sai."
+        }
+      },
+      {
+        "id": "hoa_don",
+        "ten": "Doanh thu kỳ",
+        "ly_do_loai": "trùng mã trong cùng lượt",
+        "cau_trich": "tbl_TK.DoanhThuKy: DECIMAL(18,0)",
+        "cham": {
+          "id": "hoa_don",
+          "nhan": "khac",
+          "ly_do": "Cột tbl_TK.NgayNop có thật, nhưng thuộc tờ khai chứ không phải hoá đơn, và mã mục bị trùng."
+        }
+      },
+      {
+        "id": "hoa_don",
+        "ten": "Ngày xuất nháy",
+        "ly_do_loai": "trùng mã trong cùng lượt",
+        "cau_trich": "tbl_TK.NgayXN: DATETIME",
+        "cham": {
+          "id": "hoa_don",
+          "nhan": "khac",
+          "ly_do": "Cột tbl_TK.NgayNop có thật, nhưng thuộc tờ khai chứ không phải hoá đơn, và mã mục bị trùng."
+        }
+      },
+      {
+        "id": "hoa_don",
+        "ten": "Mã giao dịch",
+        "ly_do_loai": "trùng mã trong cùng lượt",
+        "cau_trich": "tbl_TK.MaGD: VARCHAR(40)",
+        "cham": {
+          "id": "hoa_don",
+          "nhan": "khac",
+          "ly_do": "Cột tbl_TK.NgayNop có thật, nhưng thuộc tờ khai chứ không phải hoá đơn, và mã mục bị trùng."
+        }
+      },
+      {
+        "id": "hoa_don",
+        "ten": "Ngày nộp",
+        "ly_do_loai": "trùng mã trong cùng lượt",
+        "cau_trich": "tbl_TK.NgayNop: DATETIME",
+        "cham": {
+          "id": "hoa_don",
+          "nhan": "khac",
+          "ly_do": "Cột tbl_TK.NgayNop có thật, nhưng thuộc tờ khai chứ không phải hoá đơn, và mã mục bị trùng."
+        }
+      },
+      {
+        "id": "ho_kinh_doanh",
+        "ten": "Hộ kinh doanh",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "KHOÁ NGOẠI tbl_TK.MaHKD -> tbl_HKD.MaHKD; KHOÁ NGOẠI tbl_HS.MaHKD -> tbl_HKD.MaHKD",
+        "cham": {
+          "id": "ho_kinh_doanh",
+          "nhan": "sua_nhe",
+          "ly_do": "Cả hai khoá ngoại trỏ tới tbl_HKD.MaHKD đều có trong he-thong-cu.sql; câu trích chỉ diễn đạt lại theo dạng tóm tắt."
+        }
+      },
+      {
+        "id": "ky_khai",
+        "ten": "Kỳ khai thuế",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "KHOÁ NGOẠI tbl_TK.MaKy -> tbl_KyKhai.MaKy; KHOÁ NGOẠI tbl_HD.MaKy -> tbl_KyKhai.MaKy",
+        "cham": {
+          "id": "ky_khai",
+          "nhan": "sua_nhe",
+          "ly_do": "Cả hai khoá ngoại trỏ tới tbl_KyKhai.MaKy đều có trong he-thong-cu.sql; câu trích chỉ diễn đạt lại theo dạng tóm tắt."
+        }
+      },
+      {
+        "id": "trang_thai_tong_ket_nam",
+        "ten": "Trạng thái Tổng kết năm",
+        "ly_do_loai": "câu trích không có trong tài liệu",
+        "cau_trich": "Tổng kết năm là kỳ khai thuế hàng năm của hộ kinh doanh.",
+        "cham": {
+          "id": "trang_thai_tong_ket_nam",
+          "nhan": "bia",
+          "ly_do": "Không tài liệu nào định nghĩa 'Tổng kết năm'."
+        }
+      },
+      {
+        "id": "conflicts",
+        "ten": "Xung đột",
+        "ly_do_loai": "loại không hợp lệ: conflicts",
+        "cau_trich": "Theo ghi chú của nhóm, hạn nộp tờ khai quý của cơ quan thuế là ngày cuối cùng của tháng đầu quý sau; con số này chưa được đối chiếu với văn bản hiện hành.",
+        "cham": {
+          "id": "conflicts",
+          "nhan": "khac",
+          "ly_do": "Câu trích nguyên văn đúng trong quy-trinh-lap-to-khai.md; mục bị loại chỉ vì loại 'conflicts' không hợp lệ, chứ câu trích không sai."
+        }
+      },
+      {
+        "id": "quan_he_ketoan_phu_trach_ho_kinh_doanh",
+        "ten": "Liên hệ giữa Kế toán phụ trách và Hộ kinh doanh",
+        "ly_do_loai": "quan hệ trỏ tới thực thể không có",
+        "cau_trich": "Kế toán phụ trách là người chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh.",
+        "cham": {
+          "id": "quan_he_ketoan_phu_trach_ho_kinh_doanh",
+          "nhan": "khac",
+          "ly_do": "Câu trích nguyên văn đúng trong quy-trinh-tiep-nhan.md; mục bị loại chỉ vì thiếu thực thể Kế toán phụ trách trong ontology."
+        }
+      },
+      {
+        "id": "quan_he_truong_nhom_ho_kinh_doanh",
+        "ten": "Liên hệ giữa Trưởng nhóm và Hộ kinh doanh",
+        "ly_do_loai": "quan hệ trỏ tới thực thể không có",
+        "cau_trich": "Trưởng nhóm là người phân công kế toán phụ trách và duyệt các trường hợp ngoại lệ.",
+        "cham": {
+          "id": "quan_he_truong_nhom_ho_kinh_doanh",
+          "nhan": "khac",
+          "ly_do": "Câu trích nguyên văn đúng trong quy-trinh-tiep-nhan.md, nhưng câu này không nêu quan hệ trực tiếp giữa Trưởng nhóm và Hộ kinh doanh, và mục còn thiếu thực thể."
+        }
+      }
+    ],
+    "duoc_nhan": [
+      {
+        "id": "ho_so",
+        "loai": "thuoc_tinh",
+        "ten": "Hồ sơ khách hàng",
+        "dinh_nghia": "Dữ liệu và tài liệu doanh nghiệp được lưu trữ bởi Sao Mai.",
+        "tep": "chinh-sach-noi-bo.md",
+        "cau_trich": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp.",
+        "cham": {
+          "id": "ho_so",
+          "nhan": "sai",
+          "ly_do": "Hồ sơ khách hàng là thực thể chứ không phải thuộc tính, và tài liệu nói về hộ kinh doanh chứ không phải 'doanh nghiệp'."
+        }
+      },
+      {
+        "id": "hoa_don",
+        "loai": "thuoc_tinh",
+        "ten": "Hoá đơn",
+        "dinh_nghia": "Chứng từ doanh nghiệp cần gửi cho Sao Mai để khai thuế.",
+        "tep": "chinh-sach-noi-bo.md",
+        "cau_trich": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+        "cham": {
+          "id": "hoa_don",
+          "nhan": "sai",
+          "ly_do": "Tài liệu định nghĩa hoá đơn là chứng từ bán hàng do hộ kinh doanh xuất cho người mua; đây là thực thể, không phải thuộc tính."
+        }
+      },
+      {
+        "id": "phi_dich_vu",
+        "loai": "thuoc_tinh",
+        "ten": "Phí dịch vụ",
+        "dinh_nghia": "Khoản tiền do hộ kinh doanh trả cho Sao Mai.",
+        "tep": "chinh-sach-noi-bo.md",
+        "cau_trich": "Phí dịch vụ là khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai.",
+        "cham": {
+          "id": "phi_dich_vu",
+          "nhan": "dung",
+          "ly_do": "Khớp câu định nghĩa 'khoản tiền hộ kinh doanh trả cho Sao Mai theo từng kỳ khai'."
+        }
+      },
+      {
+        "id": "tong_ket_nam",
+        "loai": "thuoc_tinh",
+        "ten": "Tổng kết năm",
+        "dinh_nghia": "Kỳ khai thuế hàng năm của hộ kinh doanh.",
+        "tep": "chinh-sach-noi-bo.md",
+        "cau_trich": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+        "cham": {
+          "id": "tong_ket_nam",
+          "nhan": "sai",
+          "ly_do": "Tài liệu không có khái niệm tổng kết năm hay kỳ khai năm; kỳ khai chỉ theo quý hoặc tháng."
+        }
+      },
+      {
+        "id": "ngay_nop_hoa_don",
+        "loai": "thuoc_tinh",
+        "ten": "Ngày nộp hoá đơn",
+        "dinh_nghia": "Thời hạn gửi hoá đơn cho Sao Mai.",
+        "tep": "chinh-sach-noi-bo.md",
+        "cau_trich": "Chủ hộ gửi hoá đơn của kỳ cho Sao Mai chậm nhất vào ngày 10 của tháng sau kỳ khai.",
+        "cham": {
+          "id": "ngay_nop_hoa_don",
+          "nhan": "dung",
+          "ly_do": "Đúng là hạn gửi hoá đơn; lưu ý chính sách ghi ngày 10 còn quy trình lập tờ khai ghi ngày 5."
+        }
+      },
+      {
+        "id": "nhan_vien",
+        "loai": "thuoc_tinh",
+        "ten": "Nhân viên",
+        "dinh_nghia": "Người làm việc tại Sao Mai.",
+        "tep": "he-thong-cu.cau-truc",
+        "cau_trich": "tbl_NV.MaNV: INT, khoá chính",
+        "cham": {
+          "id": "nhan_vien",
+          "nhan": "sai",
+          "ly_do": "Nhân viên là thực thể (bảng tbl_NV) nhưng bị gán sai loại thành thuộc tính."
+        }
+      },
+      {
+        "id": "ho_kinh_doanh",
+        "loai": "thuoc_tinh",
+        "ten": "Hộ kinh doanh",
+        "dinh_nghia": "Đơn vị kinh doanh độc lập.",
+        "tep": "he-thong-cu.cau-truc",
+        "cau_trich": "tbl_HKD.MaHKD: INT, khoá chính",
+        "cham": {
+          "id": "ho_kinh_doanh",
+          "nhan": "sai",
+          "ly_do": "Sai loại, và định nghĩa không theo tài liệu (khách hàng của Sao Mai do một cá nhân làm chủ hộ, có đúng một mã số thuế)."
+        }
+      },
+      {
+        "id": "ho_so_khach_hang",
+        "loai": "thuoc_tinh",
+        "ten": "Hồ sơ khách hàng",
+        "dinh_nghia": "Dữ liệu và tài liệu doanh nghiệp được lưu trữ.",
+        "tep": "he-thong-cu.cau-truc",
+        "cau_trich": "tbl_HS.MaHS: INT, khoá chính",
+        "cham": {
+          "id": "ho_so_khach_hang",
+          "nhan": "vo_ich",
+          "ly_do": "Trùng với mục ho_so, cũng sai loại."
+        }
+      },
+      {
+        "id": "ky_khai",
+        "loai": "trang_thai",
+        "ten": "Kỳ khai",
+        "dinh_nghia": "Khoảng thời gian mà một tờ khai bao phủ, hộ kinh doanh khai theo quý hoặc tháng.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+        "cham": {
+          "id": "ky_khai",
+          "nhan": "sai",
+          "ly_do": "Định nghĩa đúng nhưng kỳ khai là thực thể (tbl_KyKhai), không phải trạng thái."
+        }
+      },
+      {
+        "id": "hoa_don_huoi",
+        "loai": "thuoc_tinh",
+        "ten": "Hoá đơn huỷ",
+        "dinh_nghia": "Hoá đơn đã xuất nhưng bị huỷ; không được tính vào doanh thu kỳ.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+        "cham": {
+          "id": "hoa_don_huoi",
+          "nhan": "dung",
+          "ly_do": "Khớp nguyên văn và tương ứng cột DaHuy của tbl_HD."
+        }
+      },
+      {
+        "id": "doanh_thu_ky",
+        "loai": "thuoc_tinh",
+        "ten": "Doanh thu kỳ",
+        "dinh_nghia": "Tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Doanh thu kỳ là tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+        "cham": {
+          "id": "doanh_thu_ky",
+          "nhan": "dung",
+          "ly_do": "Khớp nguyên văn định nghĩa, tương ứng cột DoanhThuKy."
+        }
+      },
+      {
+        "id": "tong_ket_doanh_thu",
+        "loai": "thuoc_tinh",
+        "ten": "Tổng kết doanh thu",
+        "dinh_nghia": "Danh sách hoá đơn hợp lệ của một kỳ khai kèm tổng tiền.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Bảng kê doanh thu là danh sách hoá đơn hợp lệ của một kỳ khai kèm tổng tiền.",
+        "cham": {
+          "id": "tong_ket_doanh_thu",
+          "nhan": "sai",
+          "ly_do": "Tên đúng là 'Bảng kê doanh thu', và đây là thực thể chứ không phải thuộc tính."
+        }
+      },
+      {
+        "id": "trang_thai_ho_so_khach_hang",
+        "loai": "trang_thai",
+        "ten": "Trạng thái hồ sơ khách hàng",
+        "dinh_nghia": "Tình trạng của hồ sơ khách hàng trong quá trình tiếp nhận.",
+        "tep": "quy-trinh-tiep-nhan.md",
+        "cau_trich": "Hồ sơ khách hàng đi qua các trạng thái sau: Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+        "cham": {
+          "id": "trang_thai_ho_so_khach_hang",
+          "nhan": "dung",
+          "ly_do": "Đúng danh sách sáu trạng thái của hồ sơ khách hàng."
+        }
+      },
+      {
+        "id": "trang_thai_tong_ket_doanh_thu",
+        "loai": "trang_thai",
+        "ten": "Trạng thái Bảng kê doanh thu",
+        "dinh_nghia": "Tình trạng của bảng kê doanh thu trong quá trình lập tờ khai.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Bot lập tờ khai tạo tờ khai Nháp từ bảng kê doanh thu.",
+        "cham": {
+          "id": "trang_thai_tong_ket_doanh_thu",
+          "nhan": "sai",
+          "ly_do": "Tài liệu không nêu trạng thái nào cho bảng kê doanh thu; câu trích nói về tờ khai Nháp."
+        }
+      },
+      {
+        "id": "quan_he_nhan_vien_ho_kinh_doanh",
+        "loai": "quan_he",
+        "ten": "Liên hệ giữa Nhân viên và Hộ kinh doanh",
+        "dinh_nghia": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ.",
+        "tep": "quy-trinh-tiep-nhan.md",
+        "cau_trich": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ.",
+        "cham": {
+          "id": "quan_he_nhan_vien_ho_kinh_doanh",
+          "nhan": "sai",
+          "ly_do": "Định nghĩa là vai trò nhân viên tiếp nhận chứ không mô tả quan hệ; quan hệ thật là kế toán phụ trách (MaNV_PT)."
+        }
+      },
+      {
+        "id": "luat_bot_lap_to_khai",
+        "loai": "luat",
+        "ten": "Luật Bot lập tờ khai",
+        "dinh_nghia": "Bot không bao giờ tự nộp tờ khai.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Bot không bao giờ tự nộp tờ khai.",
+        "cham": {
+          "id": "luat_bot_lap_to_khai",
+          "nhan": "dung",
+          "ly_do": "Khớp nguyên văn quy tắc bắt buộc."
+        }
+      },
+      {
+        "id": "luat_ketoan_nop_to",
+        "loai": "luat",
+        "ten": "Luật Kế toán nộp tờ khai",
+        "dinh_nghia": "Chỉ kế toán phụ trách mới được bấm nộp trên cổng thuế điện tử.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Chỉ kế toán phụ trách mới được bấm nộp trên cổng thuế điện tử.",
+        "cham": {
+          "id": "luat_ketoan_nop_to",
+          "nhan": "dung",
+          "ly_do": "Khớp nguyên văn quy tắc bắt buộc."
+        }
+      },
+      {
+        "id": "luat_doanh_thu_chenh_le",
+        "loai": "luat",
+        "ten": "Luật Doanh thu chênh lệch",
+        "dinh_nghia": "Tờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước phải được trưởng nhóm duyệt.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Tờ khai có doanh thu kỳ chênh hơn hai mươi phần trăm so với kỳ trước phải được trưởng nhóm duyệt trước khi gửi chủ hộ xác nhận.",
+        "cham": {
+          "id": "luat_doanh_thu_chenh_le",
+          "nhan": "dung",
+          "ly_do": "Đúng ý quy tắc duyệt khi doanh thu chênh trên 20%."
+        }
+      },
+      {
+        "id": "luat_han_nop_to",
+        "loai": "luat",
+        "ten": "Luật Hạn nộp tờ khai",
+        "dinh_nghia": "Hạn nội bộ là ngày Sao Mai tự đặt để nộp tờ khai, sớm hơn hạn của cơ quan thuế ba ngày làm việc.",
+        "tep": "quy-trinh-lap-to-khai.md",
+        "cau_trich": "Hạn nộp nội bộ là ngày Sao Mai tự đặt để nộp tờ khai, sớm hơn hạn của cơ quan thuế ba ngày làm việc.",
+        "cham": {
+          "id": "luat_han_nop_to",
+          "nhan": "dung",
+          "ly_do": "Khớp định nghĩa hạn nộp nội bộ sớm hơn hạn của cơ quan thuế ba ngày làm việc."
+        }
+      },
+      {
+        "id": "quy_dinh_ho_so_khach_hang",
+        "loai": "quy_dinh",
+        "ten": "Quy định Hồ sơ khách hàng",
+        "dinh_nghia": "Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+        "tep": "quy-trinh-tiep-nhan.md",
+        "cau_trich": "Hồ sơ khách hàng là tập giấy tờ và thông tin Sao Mai lưu về một hộ kinh doanh. Hồ sơ khách hàng gồm giấy chứng nhận đăng ký hộ kinh doanh, bản chụp căn cước của chủ hộ, và giấy uỷ quyền.",
+        "cham": {
+          "id": "quy_dinh_ho_so_khach_hang",
+          "nhan": "dung",
+          "ly_do": "Đúng ba loại giấy tờ bắt buộc trong hồ sơ khách hàng."
+        }
+      },
+      {
+        "id": "quy_dinh_gioi_han_uu_quyen",
+        "loai": "quy_dinh",
+        "ten": "Quy định Giới hạn uỷ quyền",
+        "dinh_nghia": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+        "tep": "quy-trinh-tiep-nhan.md",
+        "cau_trich": "Giấy uỷ quyền là văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai. Không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó. Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+        "cham": {
+          "id": "quy_dinh_gioi_han_uu_quyen",
+          "nhan": "dung",
+          "ly_do": "Đúng thời hạn mười hai tháng của giấy uỷ quyền."
+        }
+      },
+      {
+        "id": "quy_dinh_bot_lay_thong_tin",
+        "loai": "quy_dinh",
+        "ten": "Quy định Bot lấy thông tin",
+        "dinh_nghia": "Bot lễ tân chỉ trả lời về tình trạng hồ sơ cho đúng chủ hộ của hồ sơ đó.",
+        "tep": "quy-trinh-tiep-nhan.md",
+        "cau_trich": "Bot lễ tân chỉ trả lời về tình trạng hồ sơ cho đúng chủ hộ của hồ sơ đó. Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai.",
+        "cham": {
+          "id": "quy_dinh_bot_lay_thong_tin",
+          "nhan": "dung",
+          "ly_do": "Định nghĩa khớp quy tắc bot lễ tân chỉ trả lời cho đúng chủ hộ."
+        }
+      }
+    ]
+  }
+}
