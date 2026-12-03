@@ -1,9 +1,9 @@
 {
   "meta": {
-    "commit": "dc852ad-dirty",
+    "commit": "eff0af6-dirty",
     "model": "mac-dinh-cua-cli",
-    "claude_version": "2.1.334 (Claude Code)",
-    "chay_luc": "2026-12-02T09:18:27+00:00",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:18:56+00:00",
     "so_luot": 3
   },
   "tai_lieu": "quy-trinh-lap-to-khai.md",
@@ -37,7 +37,7 @@
       "neo": "## 3. Vòng đời tờ khai"
     }
   ],
-  "ghi_chu": "dung/thieu/thua: mục nhận cờ tài_lieu_doi so với đáp án tính trước từ câu trích. ky_tu_ca_tai_lieu: prompt của propose chạy lại cả tài liệu bản mới (đếm, không gọi model). ky_tu_tai_lieu_*: chỉ phần tài liệu của prompt; phần còn lại (hướng dẫn, mục đã có) gần như cố định mỗi lời gọi nên với tài liệu ngắn vùng đổi tiết kiệm ít trên tổng ký tự. chi_phi_ca_tai_lieu_uoc: chi phí thật nhân tỉ lệ ký tự, giả định chi phí tỉ lệ với prompt.",
+  "ghi_chu": "dung/thieu/thua: mục nhận cờ tài_lieu_doi so với đáp án tính trước từ câu trích. *_ca_tai_lieu: mốc chạy thật propose lại cả tài liệu bản mới trên bản chép riêng, các mục mất câu trích được mở lại và đưa vào cùng thay_the như cap_nhat; ký tự và chi phí lấy từ nhật ký lời gọi. ky_tu_tai_lieu_*: chỉ phần tài liệu của prompt; ky_tu_khung_*: phần còn lại (hướng dẫn, mục đã có, mục cần đề xuất lại), có thể khác nhau giữa hai bên vì danh sách mục đã có chọn theo khối gửi đi; với tài liệu ngắn khung chiếm phần lớn prompt nên vùng đổi tiết kiệm ít trên tổng ký tự. Chi phí CLI phụ thuộc bộ nhớ đệm prompt và độ dài trả lời, không tỉ lệ với ký tự; thứ tự hai lời gọi đảo theo lượt.",
   "bang": {
     "so_luot_da_chay": 3,
     "dung": {
@@ -111,23 +111,23 @@
       ]
     },
     "added": {
-      "tb": 11.666666666666666,
-      "do_lech": 1.5275252316519468,
+      "tb": 12.333333333333334,
+      "do_lech": 0.5773502691896257,
       "n": 3,
       "cac_luot": [
         12,
-        13,
-        10
+        12,
+        13
       ]
     },
     "thay": {
-      "tb": 2.0,
-      "do_lech": 0.0,
+      "tb": 1.6666666666666667,
+      "do_lech": 0.5773502691896257,
       "n": 3,
       "cac_luot": [
         2,
         2,
-        2
+        1
       ]
     },
     "flags": {
@@ -161,13 +161,13 @@
       ]
     },
     "ky_tu_ca_tai_lieu": {
-      "tb": 20497.0,
+      "tb": 20682.0,
       "do_lech": 0.0,
       "n": 3,
       "cac_luot": [
-        20497,
-        20497,
-        20497
+        20682,
+        20682,
+        20682
       ]
     },
     "so_loi_goi_ca_tai_lieu": {
@@ -181,13 +181,13 @@
       ]
     },
     "ti_le_ky_tu": {
-      "tb": 0.9677,
+      "tb": 0.959,
       "do_lech": 0.0,
       "n": 3,
       "cac_luot": [
-        0.9677,
-        0.9677,
-        0.9677
+        0.959,
+        0.959,
+        0.959
       ]
     },
     "ky_tu_tai_lieu_gui": {
@@ -220,24 +220,74 @@
         0.6744
       ]
     },
-    "chi_phi_usd": {
-      "tb": 0.1417,
-      "do_lech": 0.07464295010247116,
+    "ky_tu_khung_gui": {
+      "tb": 18081.0,
+      "do_lech": 0.0,
       "n": 3,
       "cac_luot": [
-        0.2274,
-        0.1068,
-        0.0909
+        18081,
+        18081,
+        18081
       ]
     },
-    "chi_phi_ca_tai_lieu_uoc": {
-      "tb": 0.14643333333333333,
-      "do_lech": 0.0771433946189389,
+    "ky_tu_khung_ca_tai_lieu": {
+      "tb": 18081.0,
+      "do_lech": 0.0,
       "n": 3,
       "cac_luot": [
-        0.235,
-        0.1104,
-        0.0939
+        18081,
+        18081,
+        18081
+      ]
+    },
+    "chi_phi_usd": {
+      "tb": 0.14386666666666667,
+      "do_lech": 0.07267009930730338,
+      "n": 3,
+      "cac_luot": [
+        0.2277,
+        0.1051,
+        0.0988
+      ]
+    },
+    "chi_phi_ca_tai_lieu_usd": {
+      "tb": 0.16863333333333333,
+      "do_lech": 0.08125271277522575,
+      "n": 3,
+      "cac_luot": [
+        0.2616,
+        0.1331,
+        0.1112
+      ]
+    },
+    "ti_le_chi_phi": {
+      "tb": 0.8494999999999999,
+      "do_lech": 0.052658427625594736,
+      "n": 3,
+      "cac_luot": [
+        0.8704,
+        0.7896,
+        0.8885
+      ]
+    },
+    "added_ca_tai_lieu": {
+      "tb": 15.666666666666666,
+      "do_lech": 2.516611478423583,
+      "n": 3,
+      "cac_luot": [
+        16,
+        18,
+        13
+      ]
+    },
+    "thay_ca_tai_lieu": {
+      "tb": 2.0,
+      "do_lech": 0.0,
+      "n": 3,
+      "cac_luot": [
+        2,
+        2,
+        2
       ]
     }
   }
