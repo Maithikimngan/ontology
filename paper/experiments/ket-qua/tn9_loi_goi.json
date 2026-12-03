@@ -107,7 +107,1591 @@
       "chi_phi_usd": 0.5859202,
       "giay": 170.2,
       "ky_tu_prompt": 15737
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0482196,
+      "giay": 5.9,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.049562400000000006,
+      "giay": 6.2,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.044762800000000005,
+      "giay": 6.9,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0441671,
+      "giay": 7.0,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0324708,
+      "giay": 5.3,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0284931,
+      "giay": 4.9,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0299945,
+      "giay": 6.1,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0285928,
+      "giay": 7.7,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0273535,
+      "giay": 4.7,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0326018,
+      "giay": 5.1,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0287018,
+      "giay": 7.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.02998,
+      "giay": 6.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0304787,
+      "giay": 6.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0372351,
+      "giay": 6.6,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.038228899999999996,
+      "giay": 10.4,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0258305,
+      "giay": 7.5,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.033119,
+      "giay": 6.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.033596,
+      "giay": 5.5,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.028809,
+      "giay": 6.3,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0288251,
+      "giay": 5.8,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0248959,
+      "giay": 4.9,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0341366,
+      "giay": 5.5,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.031819,
+      "giay": 7.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0347779,
+      "giay": 7.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.026414600000000003,
+      "giay": 5.6,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.028218399999999998,
+      "giay": 7.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.031945699999999994,
+      "giay": 6.2,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.035789800000000004,
+      "giay": 8.4,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0279392,
+      "giay": 4.7,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0395586,
+      "giay": 7.2,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0315656,
+      "giay": 7.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0309978,
+      "giay": 6.8,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0297942,
+      "giay": 7.4,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0245214,
+      "giay": 5.0,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.051839,
+      "giay": 12.4,
+      "so_luot": 10
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0308639,
+      "giay": 5.4,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0351241,
+      "giay": 6.8,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.037669799999999996,
+      "giay": 8.5,
+      "so_luot": 7
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0321833,
+      "giay": 6.1,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0358806,
+      "giay": 6.4,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.045219800000000004,
+      "giay": 11.9,
+      "so_luot": 8
+    },
+    {
+      "nhan": "tn9_a",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.035702700000000004,
+      "giay": 9.8,
+      "so_luot": 8
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0284809,
+      "giay": 3.6,
+      "ky_tu_prompt": 2392
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0277069,
+      "giay": 4.4,
+      "ky_tu_prompt": 2094
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0270329,
+      "giay": 4.6,
+      "ky_tu_prompt": 1811
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.026580899999999998,
+      "giay": 4.6,
+      "ky_tu_prompt": 1831
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0206965,
+      "giay": 4.2,
+      "ky_tu_prompt": 1866
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0199185,
+      "giay": 4.2,
+      "ky_tu_prompt": 1673
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0214185,
+      "giay": 4.2,
+      "ky_tu_prompt": 2210
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0207785,
+      "giay": 5.2,
+      "ky_tu_prompt": 2116
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0211225,
+      "giay": 3.7,
+      "ky_tu_prompt": 2220
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0200925,
+      "giay": 3.1,
+      "ky_tu_prompt": 1910
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0203025,
+      "giay": 3.3,
+      "ky_tu_prompt": 2015
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.019246500000000003,
+      "giay": 4.3,
+      "ky_tu_prompt": 1456
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0193105,
+      "giay": 2.8,
+      "ky_tu_prompt": 1613
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0205605,
+      "giay": 3.4,
+      "ky_tu_prompt": 2038
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0209125,
+      "giay": 4.0,
+      "ky_tu_prompt": 1893
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0196645,
+      "giay": 4.6,
+      "ky_tu_prompt": 1795
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0190805,
+      "giay": 3.1,
+      "ky_tu_prompt": 1361
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.020306499999999998,
+      "giay": 4.1,
+      "ky_tu_prompt": 1866
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0212105,
+      "giay": 4.1,
+      "ky_tu_prompt": 2172
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0209945,
+      "giay": 3.8,
+      "ky_tu_prompt": 2026
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0215545,
+      "giay": 4.0,
+      "ky_tu_prompt": 2361
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.020586499999999997,
+      "giay": 3.6,
+      "ky_tu_prompt": 2105
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.019804500000000003,
+      "giay": 3.0,
+      "ky_tu_prompt": 1780
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.022880499999999998,
+      "giay": 4.7,
+      "ky_tu_prompt": 1932
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0202805,
+      "giay": 4.1,
+      "ky_tu_prompt": 1904
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.019228500000000003,
+      "giay": 4.7,
+      "ky_tu_prompt": 1513
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0211865,
+      "giay": 4.8,
+      "ky_tu_prompt": 1596
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0205925,
+      "giay": 3.9,
+      "ky_tu_prompt": 2026
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0204285,
+      "giay": 4.0,
+      "ky_tu_prompt": 1692
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0201005,
+      "giay": 3.8,
+      "ky_tu_prompt": 1896
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0206045,
+      "giay": 3.4,
+      "ky_tu_prompt": 2007
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.020614499999999997,
+      "giay": 3.7,
+      "ky_tu_prompt": 2241
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0209025,
+      "giay": 4.0,
+      "ky_tu_prompt": 2321
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0217845,
+      "giay": 4.4,
+      "ky_tu_prompt": 2010
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0202825,
+      "giay": 3.9,
+      "ky_tu_prompt": 2134
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0196465,
+      "giay": 2.7,
+      "ky_tu_prompt": 1882
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0196905,
+      "giay": 4.0,
+      "ky_tu_prompt": 1926
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0204985,
+      "giay": 2.9,
+      "ky_tu_prompt": 2160
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.022774500000000003,
+      "giay": 4.8,
+      "ky_tu_prompt": 2078
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0233825,
+      "giay": 5.8,
+      "ky_tu_prompt": 2068
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.022664499999999997,
+      "giay": 5.0,
+      "ky_tu_prompt": 2011
+    },
+    {
+      "nhan": "agent_b",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0215885,
+      "giay": 5.7,
+      "ky_tu_prompt": 1567
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0159906,
+      "giay": 4.9,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0151852,
+      "giay": 6.3,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.014051999999999999,
+      "giay": 6.8,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0112201,
+      "giay": 8.1,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.018500799999999998,
+      "giay": 6.8,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0137074,
+      "giay": 4.9,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.012501100000000001,
+      "giay": 6.0,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0041758,
+      "giay": 5.5,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0114107,
+      "giay": 9.5,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0181972,
+      "giay": 5.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0083993,
+      "giay": 6.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.009914800000000001,
+      "giay": 5.8,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0111914,
+      "giay": 5.9,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.012551300000000001,
+      "giay": 6.6,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0322164,
+      "giay": 8.6,
+      "so_luot": 8
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0216634,
+      "giay": 6.7,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0179143,
+      "giay": 6.1,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.011077,
+      "giay": 6.0,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0141052,
+      "giay": 5.1,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0202634,
+      "giay": 5.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0143554,
+      "giay": 6.3,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.009687,
+      "giay": 5.0,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0092889,
+      "giay": 7.7,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0107644,
+      "giay": 4.7,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0183744,
+      "giay": 5.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0063957,
+      "giay": 6.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0152946,
+      "giay": 5.4,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0164758,
+      "giay": 6.2,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0045897,
+      "giay": 5.0,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0241409,
+      "giay": 6.8,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0158202,
+      "giay": 6.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0085641,
+      "giay": 6.2,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0148082,
+      "giay": 7.4,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0130025,
+      "giay": 6.2,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0269293,
+      "giay": 11.7,
+      "so_luot": 8
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0050360000000000005,
+      "giay": 6.0,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.018079400000000002,
+      "giay": 8.5,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.021019500000000003,
+      "giay": 7.3,
+      "so_luot": 7
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0159438,
+      "giay": 7.6,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.016409800000000002,
+      "giay": 6.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0204428,
+      "giay": 6.3,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0120298,
+      "giay": 6.9,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0175932,
+      "giay": 6.0,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0138191,
+      "giay": 6.8,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0110001,
+      "giay": 7.1,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.029651199999999996,
+      "giay": 9.1,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0130434,
+      "giay": 4.9,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0067061,
+      "giay": 6.1,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0075616,
+      "giay": 7.1,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0041758,
+      "giay": 5.4,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.012885500000000001,
+      "giay": 7.3,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.015253899999999999,
+      "giay": 10.3,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.013647200000000002,
+      "giay": 5.9,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0165188,
+      "giay": 5.5,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0040682,
+      "giay": 4.8,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0070384,
+      "giay": 6.8,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0115397,
+      "giay": 6.5,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0286987,
+      "giay": 11.1,
+      "so_luot": 8
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.010941,
+      "giay": 5.0,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.006959700000000001,
+      "giay": 6.8,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0051539,
+      "giay": 5.2,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0205894,
+      "giay": 6.1,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0149454,
+      "giay": 6.2,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0133974,
+      "giay": 6.8,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0040944,
+      "giay": 4.6,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.009534200000000001,
+      "giay": 6.5,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0043943,
+      "giay": 5.7,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.006385699999999999,
+      "giay": 6.0,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0153686,
+      "giay": 5.5,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0045197,
+      "giay": 4.8,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.009169700000000001,
+      "giay": 6.2,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.017958000000000002,
+      "giay": 7.7,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0076209,
+      "giay": 6.4,
+      "so_luot": 4
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.007660200000000001,
+      "giay": 6.9,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.010442,
+      "giay": 6.9,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0117781,
+      "giay": 8.2,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0137223,
+      "giay": 11.4,
+      "so_luot": 8
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.019584999999999998,
+      "giay": 6.8,
+      "so_luot": 7
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.004776000000000001,
+      "giay": 4.9,
+      "so_luot": 3
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0152221,
+      "giay": 6.1,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0254207,
+      "giay": 9.3,
+      "so_luot": 7
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0139377,
+      "giay": 8.9,
+      "so_luot": 6
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0106668,
+      "giay": 8.0,
+      "so_luot": 5
+    },
+    {
+      "nhan": "tn9_c-co",
+      "model": [
+        "claude-sonnet-5-5"
+      ],
+      "chi_phi_usd": 0.0119814,
+      "giay": 9.6,
+      "so_luot": 7
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1220282,
+      "giay": 14.0,
+      "ky_tu_prompt": 12743
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1166122,
+      "giay": 11.4,
+      "ky_tu_prompt": 12476
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.0901242,
+      "giay": 8.6,
+      "ky_tu_prompt": 8705
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.0855962,
+      "giay": 9.2,
+      "ky_tu_prompt": 8025
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1315442,
+      "giay": 14.8,
+      "ky_tu_prompt": 13798
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1132922,
+      "giay": 10.1,
+      "ky_tu_prompt": 12555
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.1245522,
+      "giay": 12.2,
+      "ky_tu_prompt": 13465
+    },
+    {
+      "nhan": "tn9_cham",
+      "model": [
+        "claude-opus-5-5"
+      ],
+      "chi_phi_usd": 0.11276420000000001,
+      "giay": 9.7,
+      "ky_tu_prompt": 12514
     }
   ],
-  "tong_usd": 3.5559032
+  "tong_usd": 7.8879069
 }
