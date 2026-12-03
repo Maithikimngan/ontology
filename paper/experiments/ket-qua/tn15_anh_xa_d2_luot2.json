@@ -1,0 +1,1725 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "mac-dinh-cua-cli (đề xuất, ánh xạ); claude-opus-5-5 (máy chấm)",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:51:51+00:00",
+    "so_luot": 1
+  },
+  "bo": "d2",
+  "luot": 2,
+  "ghi_chu": "Đáp án ánh xạ do agent soạn, chưa người kiểm. Nhãn ngoài đáp án do máy chấm (không phải người). Bước schema đổi duyệt giả lập (by=tn15).",
+  "so_muc_de_xuat": 155,
+  "luat": {
+    "de_xuat": {
+      "luat": 3,
+      "llm": 0,
+      "added": 3,
+      "skipped": 0
+    },
+    "bi_cong_loai": 0,
+    "ly_do_loai": {},
+    "danh_gia": {
+      "so_anh_xa": 3,
+      "khop_dap_an": 1,
+      "ngoai_dap_an": 2,
+      "ngoai_dap_an_may_cham_dung": 2,
+      "ngoai_dap_an_chua_cham": 0,
+      "precision_theo_dap_an": 0.3333333333333333,
+      "precision_dap_an_va_may_cham": 1.0,
+      "so_dap_an": 110,
+      "recall": 0.00909090909090909,
+      "dap_an_co_muc": 70,
+      "recall_khi_co_muc": 0.014285714285714285,
+      "chi_tiet": [
+        {
+          "id": "anh_xa_don_mua_hang__purchase_order",
+          "muc": "don_mua_hang",
+          "cot": "purchase_order",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_chinh_sach_chiet_khau__product_pricelist_discount_policy",
+          "muc": "chinh_sach_chiet_khau",
+          "cot": "product_pricelist.discount_policy",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_loai_nhan_vien__hr_employee_employee_type",
+          "muc": "loai_nhan_vien",
+          "cot": "hr_employee.employee_type",
+          "khop_dap_an": true,
+          "may_cham": null
+        }
+      ],
+      "dap_an_khong_tim_thay": [
+        {
+          "khai_niem": "chart of accounts",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "The **chart of accounts (COA)** is the list of all the accounts used to record financial transactions in the general ledger of an organization.",
+          "cot": "account_account"
+        },
+        {
+          "khai_niem": "account type",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "Correctly configuring the **account type** is critical as it serves multiple purposes:",
+          "cot": "account_account.account_type"
+        },
+        {
+          "khai_niem": "Allow Reconciliation",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "check the **Allow Reconciliation** box in the account's settings",
+          "cot": "account_account.reconcile"
+        },
+        {
+          "khai_niem": "Deprecated",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "check the **Deprecated** box in the account's settings, and **Save**.",
+          "cot": "account_account.deprecated"
+        },
+        {
+          "khai_niem": "Group",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "You can attribute a specific group to an account in the **Group** field under **View**.",
+          "cot": "account_account.group_id"
+        },
+        {
+          "khai_niem": "customer invoice",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "A customer invoice is a document issued by a company for products and/or services sold to a customer.",
+          "cot": "account_move"
+        },
+        {
+          "khai_niem": "Customer",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Customer**: When a customer is selected, Odoo automatically pulls information from the customer record",
+          "cot": "account_move.partner_id"
+        },
+        {
+          "khai_niem": "Invoice Date",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Invoice Date**: If not set manually, this field is automatically set as the current date upon confirmation.",
+          "cot": "account_move.invoice_date"
+        },
+        {
+          "khai_niem": "Due Date",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Due Date** or payment terms: To specify when the customer has to pay the invoice.",
+          "cot": "account_move.invoice_date_due"
+        },
+        {
+          "khai_niem": "Journal",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Journal**: Is automatically set and can be changed if needed.",
+          "cot": "account_move.journal_id"
+        },
+        {
+          "khai_niem": "Journal Items",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "The **Journal Items** tab displays the accounting entries created.",
+          "cot": "account_move_line"
+        },
+        {
+          "khai_niem": "Draft status",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "Odoo initially creates invoices in **Draft** status.",
+          "cot": "account_move.state"
+        },
+        {
+          "khai_niem": "Paid",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "an invoice is considered **Paid** when the associated accounting entry has been reconciled with a corresponding bank transaction.",
+          "cot": "account_move.payment_state"
+        },
+        {
+          "khai_niem": "Payment terms",
+          "tep": "tai_chinh-payment-terms.md",
+          "cau_trich": "**Payment terms** specify all the conditions of a sale's payment to help ensure customers pay their invoices correctly and on time.",
+          "cot": "account_payment_term"
+        },
+        {
+          "khai_niem": "Early Discount",
+          "tep": "tai_chinh-payment-terms.md",
+          "cau_trich": "Tick the **Early Discount** checkbox and fill out the discount percentage, discount days, and tax reduction fields to add a cash discount, if desired.",
+          "cot": "account_payment_term.early_discount"
+        },
+        {
+          "khai_niem": "Due Terms",
+          "tep": "tai_chinh-payment-terms.md",
+          "cau_trich": "In the **Due Terms** section, add a set of rules (terms) to define what needs to be paid and by which due date(s).",
+          "cot": "account_payment_term_line"
+        },
+        {
+          "khai_niem": "Show installment dates",
+          "tep": "tai_chinh-payment-terms.md",
+          "cau_trich": "Tick the **Show installment dates** checkbox",
+          "cot": "account_payment_term.display_on_invoice"
+        },
+        {
+          "khai_niem": "Suspense Account",
+          "tep": "tai_chinh-bank-accounts.md",
+          "cau_trich": "Bank statement transactions are posted on the **Suspense Account** until the final reconciliation allows finding the right account.",
+          "cot": "account_journal.suspense_account_id"
+        },
+        {
+          "khai_niem": "Profit Account",
+          "tep": "tai_chinh-bank-accounts.md",
+          "cau_trich": "The **Profit Account** is used to register a profit",
+          "cot": "account_journal.profit_account_id"
+        },
+        {
+          "khai_niem": "Bank Feeds",
+          "tep": "tai_chinh-bank-accounts.md",
+          "cau_trich": "**Bank Feeds** defines how the bank statements are registered.",
+          "cot": "account_journal.bank_statements_source"
+        },
+        {
+          "khai_niem": "employee record",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "the first step is to create a new employee record.",
+          "cot": "hr_employee"
+        },
+        {
+          "khai_niem": "Employee's Name",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Employee's Name**: enter the employee's name.",
+          "cot": "hr_employee.name"
+        },
+        {
+          "khai_niem": "Tags",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Tags**: select a tag from the drop-down menu to add relevant tags to the employee.",
+          "cot": "hr_employee_category"
+        },
+        {
+          "khai_niem": "Department",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Department**: select the employee's department from the drop-down menu.",
+          "cot": "hr_employee.department_id"
+        },
+        {
+          "khai_niem": "Job Position",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Job Position**: select the employee's job position from the drop-down menu.",
+          "cot": "hr_employee.job_id"
+        },
+        {
+          "khai_niem": "Manager",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Manager**: select the employee's manager from the drop-down menu.",
+          "cot": "hr_employee.parent_id"
+        },
+        {
+          "khai_niem": "Coach",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Coach**: select the employee's coach from the drop-down menu.",
+          "cot": "hr_employee.coach_id"
+        },
+        {
+          "khai_niem": "Work Location",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "It is also possible to add or modify work locations by navigating to **Employees app > Configuration > Employee: Work Locations**.",
+          "cot": "hr_work_location"
+        },
+        {
+          "khai_niem": "Marital Status",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "select the current **Marital Status** using the drop-down menu",
+          "cot": "hr_employee.marital"
+        },
+        {
+          "khai_niem": "Certificate Level",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "select the highest level of education completed by the employee from the **Certificate Level** drop-down menu.",
+          "cot": "hr_employee.certificate"
+        },
+        {
+          "khai_niem": "Badge ID",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "Click **Generate** next to the **Badge ID** to create a badge ID.",
+          "cot": "hr_employee.barcode"
+        },
+        {
+          "khai_niem": "resumé line",
+          "tep": "nhan_su-resume-skills.md",
+          "cau_trich": "Each resumé line must be entered individually.",
+          "cot": "hr_resume_line"
+        },
+        {
+          "khai_niem": "Skill Type",
+          "tep": "nhan_su-resume-skills.md",
+          "cau_trich": "**Skill Type**: enter the name of the skill type.",
+          "cot": "hr_skill_type"
+        },
+        {
+          "khai_niem": "employee skill",
+          "tep": "nhan_su-resume-skills.md",
+          "cau_trich": "An employee's skills can be entered in the **Resumé** tab in the same manner that a resumé line is created.",
+          "cot": "hr_employee_skill"
+        },
+        {
+          "khai_niem": "department",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "All employees in the *Employees* app fall under specific departments within a company.",
+          "cot": "hr_department"
+        },
+        {
+          "khai_niem": "Manager",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "**Manager**: using the drop-down menu, select the department manager.",
+          "cot": "hr_department.manager_id"
+        },
+        {
+          "khai_niem": "Parent Department",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "**Parent Department**: if the new department is housed within another department",
+          "cot": "hr_department.parent_id"
+        },
+        {
+          "khai_niem": "Departure Reason",
+          "tep": "nhan_su-offboarding.md",
+          "cau_trich": "**Departure Reason**: Select a reason the employee is leaving from the drop-down menu.",
+          "cot": "hr_employee.departure_reason_id"
+        },
+        {
+          "khai_niem": "Contract End Date",
+          "tep": "nhan_su-offboarding.md",
+          "cau_trich": "**Contract End Date**: Using the calendar selector, select the last day the employee is working for the company.",
+          "cot": "hr_employee.departure_date"
+        },
+        {
+          "khai_niem": "sales order",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "Once a quotation has been confirmed, it officially turns into a *sales order*, which can then be invoiced and paid for.",
+          "cot": "sale_order"
+        },
+        {
+          "khai_niem": "Customer",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "Begin by entering the customer's name in the **Customer** field at the top of the form.",
+          "cot": "sale_order.partner_id"
+        },
+        {
+          "khai_niem": "Invoice Address",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "enter the appropriate addresses in the **Invoice Address** and **Delivery Address** fields.",
+          "cot": "sale_order.partner_invoice_id"
+        },
+        {
+          "khai_niem": "Delivery Address",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "enter the appropriate addresses in the **Invoice Address** and **Delivery Address** fields.",
+          "cot": "sale_order.partner_shipping_id"
+        },
+        {
+          "khai_niem": "Expiration",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "The default date that appears in the **Expiration** field is based on the number configured in the Default Quotation Validity setting",
+          "cot": "sale_order.validity_date"
+        },
+        {
+          "khai_niem": "Pricelist",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "If desired, select a specific **Pricelist** to be applied to this quotation.",
+          "cot": "sale_order.pricelist_id"
+        },
+        {
+          "khai_niem": "Payment Terms",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "Lastly, select any specific **Payment Terms** to be used for this quotation.",
+          "cot": "sale_order.payment_term_id"
+        },
+        {
+          "khai_niem": "Order Lines",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "The first tab on the quotation form is the **Order Lines** tab.",
+          "cot": "sale_order_line"
+        },
+        {
+          "khai_niem": "Salesperson",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "**Salesperson**: Assign a salesperson from the drop-down menu to be associated with this quotation.",
+          "cot": "sale_order.user_id"
+        },
+        {
+          "khai_niem": "Sales Team",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "**Sales Team**: Assign a specific sales team to this quotation.",
+          "cot": "sale_order.team_id"
+        },
+        {
+          "khai_niem": "Customer Reference",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "**Customer Reference**: Enter a custom reference ID for this customer.",
+          "cot": "sale_order.client_order_ref"
+        },
+        {
+          "khai_niem": "Locked",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "If the *Lock Confirmed Sales* setting is enabled, the sales order becomes **Locked**",
+          "cot": "sale_order.locked"
+        },
+        {
+          "khai_niem": "quotation template",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "salespeople have the ability to create reusable quotation templates for common products or services that the business offers.",
+          "cot": "sale_order_template"
+        },
+        {
+          "khai_niem": "Quotation Validity",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "in the **Quotation Validity** field, designate how many days the quotation template will remain valid for",
+          "cot": "sale_order_template.number_of_days"
+        },
+        {
+          "khai_niem": "Confirmation Mail",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "Next, in the **Confirmation Mail** field, click the blank field to reveal a drop-down menu.",
+          "cot": "sale_order_template.mail_template_id"
+        },
+        {
+          "khai_niem": "Lines tab",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "In the **Lines** tab, products can be added to the quotation template by clicking **Add a product**",
+          "cot": "sale_order_template_line"
+        },
+        {
+          "khai_niem": "Optional Products (quotation template)",
+          "tep": "ban_hang-optional-products.md",
+          "cau_trich": "Quotation templates also have an *Optional Products* tab, where related products or services can be added.",
+          "cot": "sale_order_template_option"
+        },
+        {
+          "khai_niem": "pricelist",
+          "tep": "ban_hang-pricelists.md",
+          "cau_trich": "A *pricelist* is a list of prices (or price rules) that Odoo uses to determine the appropriate price for a customer.",
+          "cot": "product_pricelist"
+        },
+        {
+          "khai_niem": "Min. Quantity",
+          "tep": "ban_hang-pricelists.md",
+          "cau_trich": "enter the amount under the **Min. Quantity** column.",
+          "cot": "product_pricelist_item.min_quantity"
+        },
+        {
+          "khai_niem": "Fixed Price",
+          "tep": "ban_hang-pricelists.md",
+          "cau_trich": "If **Fixed Price** is selected, enter the desired price in the **Fixed Price** field below.",
+          "cot": "product_pricelist_item.fixed_price"
+        },
+        {
+          "khai_niem": "warehouse",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "a *warehouse* is a physical space with an address for storing items",
+          "cot": "stock_warehouse"
+        },
+        {
+          "khai_niem": "Warehouse (name)",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Warehouse** (*required field*): the full name of the warehouse.",
+          "cot": "stock_warehouse.name"
+        },
+        {
+          "khai_niem": "Short Name",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "The short name for the default warehouse in Odoo is `WH`.",
+          "cot": "stock_warehouse.code"
+        },
+        {
+          "khai_niem": "Address",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Address** (*required field*): the address of the warehouse.",
+          "cot": "stock_warehouse.partner_id"
+        },
+        {
+          "khai_niem": "Incoming Shipments",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Incoming Shipments**: select the option to receive products from the warehouse in one, two, or three steps.",
+          "cot": "stock_warehouse.reception_steps"
+        },
+        {
+          "khai_niem": "Outgoing Shipments",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Outgoing Shipments**: select the option to deliver products from the warehouse in one, two, or three steps.",
+          "cot": "stock_warehouse.delivery_steps"
+        },
+        {
+          "khai_niem": "warehouse receipt",
+          "tep": "kho-receipts-deliveries.md",
+          "cau_trich": "Clicking the smart button opens the warehouse receipt (WH/IN) form.",
+          "cot": "stock_picking"
+        },
+        {
+          "khai_niem": "Done stage",
+          "tep": "kho-receipts-deliveries.md",
+          "cau_trich": "Once validated, the receipt moves to the **Done** stage.",
+          "cot": "stock_picking.state"
+        },
+        {
+          "khai_niem": "Demand",
+          "tep": "kho-receipts-deliveries.md",
+          "cau_trich": "change the value in the **Quantity** field to match the ordered quantity in the **Demand** field.",
+          "cot": "stock_move.product_uom_qty"
+        },
+        {
+          "khai_niem": "lot",
+          "tep": "kho-lots.md",
+          "cau_trich": "*Lots* are one of the two ways to identify and track products in Odoo.",
+          "cot": "stock_lot"
+        },
+        {
+          "khai_niem": "Tracking",
+          "tep": "kho-lots.md",
+          "cau_trich": "select the **By Lots** option in the **Tracking** field.",
+          "cot": "product_template.tracking"
+        },
+        {
+          "khai_niem": "Internal Reference",
+          "tep": "kho-lots.md",
+          "cau_trich": "**Internal Reference**: records an alternative lot/serial number used within the warehouse",
+          "cot": "stock_lot.ref"
+        },
+        {
+          "khai_niem": "Description",
+          "tep": "kho-lots.md",
+          "cau_trich": "**Description**: add extra details about the lot or serial number in this text field.",
+          "cot": "stock_lot.note"
+        },
+        {
+          "khai_niem": "scrap order",
+          "tep": "kho-scrap.md",
+          "cau_trich": "To create a new scrap order (SP) for an in-stock product, navigate to **Inventory app > Operations > Scrap**",
+          "cot": "stock_scrap"
+        },
+        {
+          "khai_niem": "Quantity",
+          "tep": "kho-scrap.md",
+          "cau_trich": "In the **Quantity** field, change the value to the quantity of the product that should be scrapped",
+          "cot": "stock_scrap.scrap_qty"
+        },
+        {
+          "khai_niem": "Source Location",
+          "tep": "kho-scrap.md",
+          "cau_trich": "The **Source Location** defaults to the location where the product is currently stored.",
+          "cot": "stock_scrap.location_id"
+        },
+        {
+          "khai_niem": "Scrap Location",
+          "tep": "kho-scrap.md",
+          "cau_trich": "The **Scrap Location** defaults to the designated scrap location",
+          "cot": "stock_scrap.scrap_location_id"
+        },
+        {
+          "khai_niem": "Source Document",
+          "tep": "kho-scrap.md",
+          "cau_trich": "specify the operation in the **Source Document** field.",
+          "cot": "stock_scrap.origin"
+        },
+        {
+          "khai_niem": "Replenish Quantities",
+          "tep": "kho-scrap.md",
+          "cau_trich": "tick the checkbox for **Replenish Quantities**.",
+          "cot": "stock_scrap.should_replenish"
+        },
+        {
+          "khai_niem": "Lot/Serial",
+          "tep": "kho-scrap.md",
+          "cau_trich": "a **Lot/Serial** field appears.",
+          "cot": "stock_scrap.lot_id"
+        },
+        {
+          "khai_niem": "RFQ",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "RFQs are documents companies send to vendors requesting product pricing.",
+          "cot": "purchase_order"
+        },
+        {
+          "khai_niem": "Can be purchased",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "tick the **Can be purchased** checkbox, under the product name.",
+          "cot": "product_template.purchase_ok"
+        },
+        {
+          "khai_niem": "Vendor Reference",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "The **Vendor Reference** field points to the sales and delivery order numbers sent by the vendor.",
+          "cot": "purchase_order.partner_ref"
+        },
+        {
+          "khai_niem": "Blanket Order",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "The **Blanket Order** field refers to long-term purchase agreements on recurring orders with set pricing.",
+          "cot": "purchase_order.requisition_id"
+        },
+        {
+          "khai_niem": "Order Deadline",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "configure an **Order Deadline**, which is the date by which the vendor must confirm their agreement to supply the products.",
+          "cot": "purchase_order.date_order"
+        },
+        {
+          "khai_niem": "Expected Arrival",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "**Expected Arrival** is automatically calculated based on the **Order Deadline** and vendor lead time.",
+          "cot": "purchase_order.date_planned"
+        },
+        {
+          "khai_niem": "Dropship address",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "the **Dropship address** field is enabled.",
+          "cot": "purchase_order.dest_address_id"
+        },
+        {
+          "khai_niem": "Products tab",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "In the **Products** tab, add the products to be ordered.",
+          "cot": "purchase_order_line"
+        },
+        {
+          "khai_niem": "RFQ Sent stage",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "Once sent, the RFQ moves to the **RFQ Sent** stage.",
+          "cot": "purchase_order.state"
+        },
+        {
+          "khai_niem": "Confirmation Date",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "the **Order Deadline** field changes to **Confirmation Date**, which displays the date and time the user confirmed the order.",
+          "cot": "purchase_order.date_approve"
+        },
+        {
+          "khai_niem": "vendor pricelist",
+          "tep": "mua_hang-vendor-pricelists.md",
+          "cau_trich": "In the **Purchase** tab of the product form, input the vendor and their price, to have this information auto-populate on a request for quotation each time the product is listed.",
+          "cot": "product_supplierinfo"
+        },
+        {
+          "khai_niem": "Delivery Lead Time",
+          "tep": "mua_hang-vendor-pricelists.md",
+          "cau_trich": "Number of days before receiving the product after confirming a purchase order.",
+          "cot": "product_supplierinfo.delay"
+        },
+        {
+          "khai_niem": "blanket order",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "Blanket orders are long-term purchase agreements between a company and a vendor",
+          "cot": "purchase_requisition"
+        },
+        {
+          "khai_niem": "Purchase Representative",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Purchase Representative**: the user assigned to this specific blanket order.",
+          "cot": "purchase_requisition.user_id"
+        },
+        {
+          "khai_niem": "Agreement Type",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Agreement Type**: the type of purchase agreement this blanket order is classified as.",
+          "cot": "purchase_requisition.type_id"
+        },
+        {
+          "khai_niem": "Agreement Deadline",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Agreement Deadline**: the date that this purchase agreement will be set to expire on.",
+          "cot": "purchase_requisition.date_end"
+        },
+        {
+          "khai_niem": "Ordering Date",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Ordering Date**: the date that this blanket order should be placed on",
+          "cot": "purchase_requisition.ordering_date"
+        },
+        {
+          "khai_niem": "Agreement Selection Type",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "the **Agreement Selection Type** can be changed, as well.",
+          "cot": "purchase_requisition_type.exclusive"
+        },
+        {
+          "khai_niem": "Ongoing stage",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "the blanket order's stage (in the upper-right corner) changes from **Draft** to **Ongoing**",
+          "cot": "purchase_requisition.state"
+        },
+        {
+          "khai_niem": "Unit Price (agreement line)",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "set a price in the **Unit Price** column.",
+          "cot": "purchase_requisition_line.price_unit"
+        },
+        {
+          "khai_niem": "invoice status",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "An invoice's status (`state`) moves through five allowed values: `draft`, `pending_approval`, `posted`, `disputed`, and `cancel`.",
+          "cot": "account_move.state",
+          "nguon": "lech_cai_san L01"
+        },
+        {
+          "khai_niem": "account code",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "Each account is identified by its **Name**; the account **Code** field is optional (not required) and may be left blank if the company does not use account numbering.",
+          "cot": "account_account.code",
+          "nguon": "lech_cai_san L02"
+        },
+        {
+          "khai_niem": "department name",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "**Department Name** (*optional*): enter a name for the department, if desired. A department can be saved without a name and renamed later.",
+          "cot": "hr_department.name",
+          "nguon": "lech_cai_san L03"
+        },
+        {
+          "khai_niem": "PIN code",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "The **PIN Code** is a six-digit number used to sign in and out of the *Attendance* app kiosk, and a POS (Point Of Sale) system.",
+          "cot": "hr_employee.pin",
+          "nguon": "lech_cai_san L04"
+        },
+        {
+          "khai_niem": "quotation status",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "Along the way, a quotation moves through the statuses **Quotation**, **Quotation Sent**, **Sales Order**, **Locked**, and **Cancelled**.",
+          "cot": "sale_order.state",
+          "nguon": "lech_cai_san L05"
+        },
+        {
+          "khai_niem": "quotation template name",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "Optionally, enter a name for the template in the **Quotation Template** field; a template can be saved without a name.",
+          "cot": "sale_order_template.name",
+          "nguon": "lech_cai_san L06"
+        },
+        {
+          "khai_niem": "scrap order status",
+          "tep": "kho-scrap.md",
+          "cau_trich": "A scrap order can have one of three statuses: **Draft**, **Done**, or **Cancelled**.",
+          "cot": "stock_scrap.state",
+          "nguon": "lech_cai_san L07"
+        },
+        {
+          "khai_niem": "warehouse short name",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Short Name** (*required field*): the abbreviated code for the warehouse (maximum eight characters).",
+          "cot": "stock_warehouse.code",
+          "nguon": "lech_cai_san L08"
+        },
+        {
+          "khai_niem": "purchase order status",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "Orders that need a manager's approval first wait in the **To Approve** status, and a PO that is fully received and billed can be set to **Locked**.",
+          "cot": "purchase_order.state",
+          "nguon": "lech_cai_san L09"
+        },
+        {
+          "khai_niem": "blanket order vendor",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Vendor** (*required field*): the supplier to whom this agreement is tied, either once or on a recurring basis. A blanket order cannot be saved without a vendor.",
+          "cot": "purchase_requisition.vendor_id",
+          "nguon": "lech_cai_san L10"
+        }
+      ]
+    }
+  },
+  "luat_llm": {
+    "de_xuat": {
+      "luat": 3,
+      "llm": 48,
+      "added": 51,
+      "skipped": 0
+    },
+    "bi_cong_loai": 0,
+    "ly_do_loai": {},
+    "danh_gia": {
+      "so_anh_xa": 51,
+      "khop_dap_an": 31,
+      "ngoai_dap_an": 20,
+      "ngoai_dap_an_may_cham_dung": 18,
+      "ngoai_dap_an_chua_cham": 0,
+      "precision_theo_dap_an": 0.6078431372549019,
+      "precision_dap_an_va_may_cham": 0.9607843137254902,
+      "so_dap_an": 110,
+      "recall": 0.2818181818181818,
+      "dap_an_co_muc": 70,
+      "recall_khi_co_muc": 0.44285714285714284,
+      "chi_tiet": [
+        {
+          "id": "anh_xa_don_mua_hang__purchase_order",
+          "muc": "don_mua_hang",
+          "cot": "purchase_order",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_chinh_sach_chiet_khau__product_pricelist_discount_policy",
+          "muc": "chinh_sach_chiet_khau",
+          "cot": "product_pricelist.discount_policy",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_loai_nhan_vien__hr_employee_employee_type",
+          "muc": "loai_nhan_vien",
+          "cot": "hr_employee.employee_type",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_bao_gia__sale_order",
+          "muc": "bao_gia",
+          "cot": "sale_order",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_don_ban_hang__sale_order",
+          "muc": "don_ban_hang",
+          "cot": "sale_order",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_khach_hang__res_partner",
+          "muc": "khach_hang",
+          "cot": "res_partner",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_han_bao_gia__sale_order_validity_date",
+          "muc": "han_bao_gia",
+          "cot": "sale_order.validity_date",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_mau_bao_gia__sale_order_template",
+          "muc": "mau_bao_gia",
+          "cot": "sale_order_template",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_dong_don_hang__sale_order_line",
+          "muc": "dong_don_hang",
+          "cot": "sale_order_line",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_san_pham__product_template",
+          "muc": "san_pham",
+          "cot": "product_template",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_san_pham_tuy_chon__sale_order_option",
+          "muc": "san_pham_tuy_chon",
+          "cot": "sale_order_option",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_doi_ban_hang__crm_team",
+          "muc": "doi_ban_hang",
+          "cot": "crm_team",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_trang_thai_bao_gia__sale_order_state",
+          "muc": "trang_thai_bao_gia",
+          "cot": "sale_order.state",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_trang_thai_bao_gia__sale_order_locked",
+          "muc": "trang_thai_bao_gia",
+          "cot": "sale_order.locked",
+          "khop_dap_an": false,
+          "may_cham": "sai"
+        },
+        {
+          "id": "anh_xa_ky_online__sale_order_require_signature",
+          "muc": "ky_online",
+          "cot": "sale_order.require_signature",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_thanh_toan_online__sale_order_require_payment",
+          "muc": "thanh_toan_online",
+          "cot": "sale_order.require_payment",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_bang_gia__product_pricelist",
+          "muc": "bang_gia",
+          "cot": "product_pricelist",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_quy_tac_gia__product_pricelist_item",
+          "muc": "quy_tac_gia",
+          "cot": "product_pricelist_item",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_lo_hang__stock_lot",
+          "muc": "lo_hang",
+          "cot": "stock_lot",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_chien_luoc_xuat_kho__stock_location_removal_strategy_id",
+          "muc": "chien_luoc_xuat_kho",
+          "cot": "stock_location.removal_strategy_id",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_kho__stock_warehouse",
+          "muc": "kho",
+          "cot": "stock_warehouse",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_phieu_nhap__stock_picking",
+          "muc": "phieu_nhap",
+          "cot": "stock_picking",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_phieu_xuat__stock_picking",
+          "muc": "phieu_xuat",
+          "cot": "stock_picking",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_phieu_huy__stock_scrap",
+          "muc": "phieu_huy",
+          "cot": "stock_scrap",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_trang_thai_phieu_huy__stock_scrap_state",
+          "muc": "trang_thai_phieu_huy",
+          "cot": "stock_scrap.state",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_don_khung__purchase_requisition",
+          "muc": "don_khung",
+          "cot": "purchase_requisition",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_nha_cung_cap__res_partner",
+          "muc": "nha_cung_cap",
+          "cot": "res_partner",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_trang_thai_don_khung__purchase_requisition_state",
+          "muc": "trang_thai_don_khung",
+          "cot": "purchase_requisition.state",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_yeu_cau_bao_gia_mua__purchase_order",
+          "muc": "yeu_cau_bao_gia_mua",
+          "cot": "purchase_order",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_rfq_thay_the__purchase_order",
+          "muc": "rfq_thay_the",
+          "cot": "purchase_order",
+          "khop_dap_an": false,
+          "may_cham": "sai"
+        },
+        {
+          "id": "anh_xa_han_dat_hang__purchase_order_date_order",
+          "muc": "han_dat_hang",
+          "cot": "purchase_order.date_order",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_ngay_du_kien_ve__purchase_order_date_planned",
+          "muc": "ngay_du_kien_ve",
+          "cot": "purchase_order.date_planned",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_trang_thai_rfq_mua__purchase_order_state",
+          "muc": "trang_thai_rfq_mua",
+          "cot": "purchase_order.state",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_hoa_don_nha_cung_cap__account_move",
+          "muc": "hoa_don_nha_cung_cap",
+          "cot": "account_move",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_bang_gia_nha_cung_cap__product_supplierinfo",
+          "muc": "bang_gia_nha_cung_cap",
+          "cot": "product_supplierinfo",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_so_luong_toi_thieu__product_supplierinfo_min_qty",
+          "muc": "so_luong_toi_thieu",
+          "cot": "product_supplierinfo.min_qty",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_thoi_gian_giao_ncc__product_supplierinfo_delay",
+          "muc": "thoi_gian_giao_ncc",
+          "cot": "product_supplierinfo.delay",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_nhan_vien__hr_employee",
+          "muc": "nhan_vien",
+          "cot": "hr_employee",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_phong_ban__hr_department",
+          "muc": "phong_ban",
+          "cot": "hr_department",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_ly_do_nghi_viec__hr_employee_departure_reason_id",
+          "muc": "ly_do_nghi_viec",
+          "cot": "hr_employee.departure_reason_id",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_loai_ky_nang__hr_skill_type",
+          "muc": "loai_ky_nang",
+          "cot": "hr_skill_type",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_so_nhat_ky_ngan_hang__account_journal",
+          "muc": "so_nhat_ky_ngan_hang",
+          "cot": "account_journal",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_he_thong_tai_khoan__account_account",
+          "muc": "he_thong_tai_khoan",
+          "cot": "account_account",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_hoa_don_khach_hang__account_move",
+          "muc": "hoa_don_khach_hang",
+          "cot": "account_move",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_trang_thai_hoa_don__account_move_state",
+          "muc": "trang_thai_hoa_don",
+          "cot": "account_move.state",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_dieu_khoan_thanh_toan__account_payment_term",
+          "muc": "dieu_khoan_thanh_toan",
+          "cot": "account_payment_term",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_dieu_khoan_han__account_payment_term_line",
+          "muc": "dieu_khoan_han",
+          "cot": "account_payment_term_line",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_dong_but_toan__account_move_line",
+          "muc": "dong_but_toan",
+          "cot": "account_move_line",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_tt_ten_dieu_khoan__account_payment_term_name",
+          "muc": "tt_ten_dieu_khoan",
+          "cot": "account_payment_term.name",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_tt_preview__account_payment_term_note",
+          "muc": "tt_preview",
+          "cot": "account_payment_term.note",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        },
+        {
+          "id": "anh_xa_tt_hien_ngay_tra_gop__account_payment_term_display_on_invoice",
+          "muc": "tt_hien_ngay_tra_gop",
+          "cot": "account_payment_term.display_on_invoice",
+          "khop_dap_an": true,
+          "may_cham": null
+        }
+      ],
+      "dap_an_khong_tim_thay": [
+        {
+          "khai_niem": "account type",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "Correctly configuring the **account type** is critical as it serves multiple purposes:",
+          "cot": "account_account.account_type"
+        },
+        {
+          "khai_niem": "Allow Reconciliation",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "check the **Allow Reconciliation** box in the account's settings",
+          "cot": "account_account.reconcile"
+        },
+        {
+          "khai_niem": "Deprecated",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "check the **Deprecated** box in the account's settings, and **Save**.",
+          "cot": "account_account.deprecated"
+        },
+        {
+          "khai_niem": "Group",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "You can attribute a specific group to an account in the **Group** field under **View**.",
+          "cot": "account_account.group_id"
+        },
+        {
+          "khai_niem": "Customer",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Customer**: When a customer is selected, Odoo automatically pulls information from the customer record",
+          "cot": "account_move.partner_id"
+        },
+        {
+          "khai_niem": "Invoice Date",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Invoice Date**: If not set manually, this field is automatically set as the current date upon confirmation.",
+          "cot": "account_move.invoice_date"
+        },
+        {
+          "khai_niem": "Due Date",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Due Date** or payment terms: To specify when the customer has to pay the invoice.",
+          "cot": "account_move.invoice_date_due"
+        },
+        {
+          "khai_niem": "Journal",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "**Journal**: Is automatically set and can be changed if needed.",
+          "cot": "account_move.journal_id"
+        },
+        {
+          "khai_niem": "Draft status",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "Odoo initially creates invoices in **Draft** status.",
+          "cot": "account_move.state"
+        },
+        {
+          "khai_niem": "Paid",
+          "tep": "tai_chinh-customer-invoices.md",
+          "cau_trich": "an invoice is considered **Paid** when the associated accounting entry has been reconciled with a corresponding bank transaction.",
+          "cot": "account_move.payment_state"
+        },
+        {
+          "khai_niem": "Early Discount",
+          "tep": "tai_chinh-payment-terms.md",
+          "cau_trich": "Tick the **Early Discount** checkbox and fill out the discount percentage, discount days, and tax reduction fields to add a cash discount, if desired.",
+          "cot": "account_payment_term.early_discount"
+        },
+        {
+          "khai_niem": "Suspense Account",
+          "tep": "tai_chinh-bank-accounts.md",
+          "cau_trich": "Bank statement transactions are posted on the **Suspense Account** until the final reconciliation allows finding the right account.",
+          "cot": "account_journal.suspense_account_id"
+        },
+        {
+          "khai_niem": "Profit Account",
+          "tep": "tai_chinh-bank-accounts.md",
+          "cau_trich": "The **Profit Account** is used to register a profit",
+          "cot": "account_journal.profit_account_id"
+        },
+        {
+          "khai_niem": "Bank Feeds",
+          "tep": "tai_chinh-bank-accounts.md",
+          "cau_trich": "**Bank Feeds** defines how the bank statements are registered.",
+          "cot": "account_journal.bank_statements_source"
+        },
+        {
+          "khai_niem": "Employee's Name",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Employee's Name**: enter the employee's name.",
+          "cot": "hr_employee.name"
+        },
+        {
+          "khai_niem": "Tags",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Tags**: select a tag from the drop-down menu to add relevant tags to the employee.",
+          "cot": "hr_employee_category"
+        },
+        {
+          "khai_niem": "Department",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Department**: select the employee's department from the drop-down menu.",
+          "cot": "hr_employee.department_id"
+        },
+        {
+          "khai_niem": "Job Position",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Job Position**: select the employee's job position from the drop-down menu.",
+          "cot": "hr_employee.job_id"
+        },
+        {
+          "khai_niem": "Manager",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Manager**: select the employee's manager from the drop-down menu.",
+          "cot": "hr_employee.parent_id"
+        },
+        {
+          "khai_niem": "Coach",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "**Coach**: select the employee's coach from the drop-down menu.",
+          "cot": "hr_employee.coach_id"
+        },
+        {
+          "khai_niem": "Work Location",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "It is also possible to add or modify work locations by navigating to **Employees app > Configuration > Employee: Work Locations**.",
+          "cot": "hr_work_location"
+        },
+        {
+          "khai_niem": "Marital Status",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "select the current **Marital Status** using the drop-down menu",
+          "cot": "hr_employee.marital"
+        },
+        {
+          "khai_niem": "Certificate Level",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "select the highest level of education completed by the employee from the **Certificate Level** drop-down menu.",
+          "cot": "hr_employee.certificate"
+        },
+        {
+          "khai_niem": "Badge ID",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "Click **Generate** next to the **Badge ID** to create a badge ID.",
+          "cot": "hr_employee.barcode"
+        },
+        {
+          "khai_niem": "resumé line",
+          "tep": "nhan_su-resume-skills.md",
+          "cau_trich": "Each resumé line must be entered individually.",
+          "cot": "hr_resume_line"
+        },
+        {
+          "khai_niem": "employee skill",
+          "tep": "nhan_su-resume-skills.md",
+          "cau_trich": "An employee's skills can be entered in the **Resumé** tab in the same manner that a resumé line is created.",
+          "cot": "hr_employee_skill"
+        },
+        {
+          "khai_niem": "Manager",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "**Manager**: using the drop-down menu, select the department manager.",
+          "cot": "hr_department.manager_id"
+        },
+        {
+          "khai_niem": "Parent Department",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "**Parent Department**: if the new department is housed within another department",
+          "cot": "hr_department.parent_id"
+        },
+        {
+          "khai_niem": "Contract End Date",
+          "tep": "nhan_su-offboarding.md",
+          "cau_trich": "**Contract End Date**: Using the calendar selector, select the last day the employee is working for the company.",
+          "cot": "hr_employee.departure_date"
+        },
+        {
+          "khai_niem": "Customer",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "Begin by entering the customer's name in the **Customer** field at the top of the form.",
+          "cot": "sale_order.partner_id"
+        },
+        {
+          "khai_niem": "Invoice Address",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "enter the appropriate addresses in the **Invoice Address** and **Delivery Address** fields.",
+          "cot": "sale_order.partner_invoice_id"
+        },
+        {
+          "khai_niem": "Delivery Address",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "enter the appropriate addresses in the **Invoice Address** and **Delivery Address** fields.",
+          "cot": "sale_order.partner_shipping_id"
+        },
+        {
+          "khai_niem": "Pricelist",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "If desired, select a specific **Pricelist** to be applied to this quotation.",
+          "cot": "sale_order.pricelist_id"
+        },
+        {
+          "khai_niem": "Payment Terms",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "Lastly, select any specific **Payment Terms** to be used for this quotation.",
+          "cot": "sale_order.payment_term_id"
+        },
+        {
+          "khai_niem": "Salesperson",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "**Salesperson**: Assign a salesperson from the drop-down menu to be associated with this quotation.",
+          "cot": "sale_order.user_id"
+        },
+        {
+          "khai_niem": "Sales Team",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "**Sales Team**: Assign a specific sales team to this quotation.",
+          "cot": "sale_order.team_id"
+        },
+        {
+          "khai_niem": "Customer Reference",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "**Customer Reference**: Enter a custom reference ID for this customer.",
+          "cot": "sale_order.client_order_ref"
+        },
+        {
+          "khai_niem": "Locked",
+          "tep": "ban_hang-create-quotations.md",
+          "cau_trich": "If the *Lock Confirmed Sales* setting is enabled, the sales order becomes **Locked**",
+          "cot": "sale_order.locked"
+        },
+        {
+          "khai_niem": "Quotation Validity",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "in the **Quotation Validity** field, designate how many days the quotation template will remain valid for",
+          "cot": "sale_order_template.number_of_days"
+        },
+        {
+          "khai_niem": "Confirmation Mail",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "Next, in the **Confirmation Mail** field, click the blank field to reveal a drop-down menu.",
+          "cot": "sale_order_template.mail_template_id"
+        },
+        {
+          "khai_niem": "Lines tab",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "In the **Lines** tab, products can be added to the quotation template by clicking **Add a product**",
+          "cot": "sale_order_template_line"
+        },
+        {
+          "khai_niem": "Optional Products (quotation template)",
+          "tep": "ban_hang-optional-products.md",
+          "cau_trich": "Quotation templates also have an *Optional Products* tab, where related products or services can be added.",
+          "cot": "sale_order_template_option"
+        },
+        {
+          "khai_niem": "Min. Quantity",
+          "tep": "ban_hang-pricelists.md",
+          "cau_trich": "enter the amount under the **Min. Quantity** column.",
+          "cot": "product_pricelist_item.min_quantity"
+        },
+        {
+          "khai_niem": "Fixed Price",
+          "tep": "ban_hang-pricelists.md",
+          "cau_trich": "If **Fixed Price** is selected, enter the desired price in the **Fixed Price** field below.",
+          "cot": "product_pricelist_item.fixed_price"
+        },
+        {
+          "khai_niem": "Warehouse (name)",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Warehouse** (*required field*): the full name of the warehouse.",
+          "cot": "stock_warehouse.name"
+        },
+        {
+          "khai_niem": "Short Name",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "The short name for the default warehouse in Odoo is `WH`.",
+          "cot": "stock_warehouse.code"
+        },
+        {
+          "khai_niem": "Address",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Address** (*required field*): the address of the warehouse.",
+          "cot": "stock_warehouse.partner_id"
+        },
+        {
+          "khai_niem": "Incoming Shipments",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Incoming Shipments**: select the option to receive products from the warehouse in one, two, or three steps.",
+          "cot": "stock_warehouse.reception_steps"
+        },
+        {
+          "khai_niem": "Outgoing Shipments",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Outgoing Shipments**: select the option to deliver products from the warehouse in one, two, or three steps.",
+          "cot": "stock_warehouse.delivery_steps"
+        },
+        {
+          "khai_niem": "Done stage",
+          "tep": "kho-receipts-deliveries.md",
+          "cau_trich": "Once validated, the receipt moves to the **Done** stage.",
+          "cot": "stock_picking.state"
+        },
+        {
+          "khai_niem": "Demand",
+          "tep": "kho-receipts-deliveries.md",
+          "cau_trich": "change the value in the **Quantity** field to match the ordered quantity in the **Demand** field.",
+          "cot": "stock_move.product_uom_qty"
+        },
+        {
+          "khai_niem": "Tracking",
+          "tep": "kho-lots.md",
+          "cau_trich": "select the **By Lots** option in the **Tracking** field.",
+          "cot": "product_template.tracking"
+        },
+        {
+          "khai_niem": "Internal Reference",
+          "tep": "kho-lots.md",
+          "cau_trich": "**Internal Reference**: records an alternative lot/serial number used within the warehouse",
+          "cot": "stock_lot.ref"
+        },
+        {
+          "khai_niem": "Description",
+          "tep": "kho-lots.md",
+          "cau_trich": "**Description**: add extra details about the lot or serial number in this text field.",
+          "cot": "stock_lot.note"
+        },
+        {
+          "khai_niem": "Quantity",
+          "tep": "kho-scrap.md",
+          "cau_trich": "In the **Quantity** field, change the value to the quantity of the product that should be scrapped",
+          "cot": "stock_scrap.scrap_qty"
+        },
+        {
+          "khai_niem": "Source Location",
+          "tep": "kho-scrap.md",
+          "cau_trich": "The **Source Location** defaults to the location where the product is currently stored.",
+          "cot": "stock_scrap.location_id"
+        },
+        {
+          "khai_niem": "Scrap Location",
+          "tep": "kho-scrap.md",
+          "cau_trich": "The **Scrap Location** defaults to the designated scrap location",
+          "cot": "stock_scrap.scrap_location_id"
+        },
+        {
+          "khai_niem": "Source Document",
+          "tep": "kho-scrap.md",
+          "cau_trich": "specify the operation in the **Source Document** field.",
+          "cot": "stock_scrap.origin"
+        },
+        {
+          "khai_niem": "Replenish Quantities",
+          "tep": "kho-scrap.md",
+          "cau_trich": "tick the checkbox for **Replenish Quantities**.",
+          "cot": "stock_scrap.should_replenish"
+        },
+        {
+          "khai_niem": "Lot/Serial",
+          "tep": "kho-scrap.md",
+          "cau_trich": "a **Lot/Serial** field appears.",
+          "cot": "stock_scrap.lot_id"
+        },
+        {
+          "khai_niem": "Can be purchased",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "tick the **Can be purchased** checkbox, under the product name.",
+          "cot": "product_template.purchase_ok"
+        },
+        {
+          "khai_niem": "Vendor Reference",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "The **Vendor Reference** field points to the sales and delivery order numbers sent by the vendor.",
+          "cot": "purchase_order.partner_ref"
+        },
+        {
+          "khai_niem": "Blanket Order",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "The **Blanket Order** field refers to long-term purchase agreements on recurring orders with set pricing.",
+          "cot": "purchase_order.requisition_id"
+        },
+        {
+          "khai_niem": "Dropship address",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "the **Dropship address** field is enabled.",
+          "cot": "purchase_order.dest_address_id"
+        },
+        {
+          "khai_niem": "Products tab",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "In the **Products** tab, add the products to be ordered.",
+          "cot": "purchase_order_line"
+        },
+        {
+          "khai_niem": "RFQ Sent stage",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "Once sent, the RFQ moves to the **RFQ Sent** stage.",
+          "cot": "purchase_order.state"
+        },
+        {
+          "khai_niem": "Confirmation Date",
+          "tep": "mua_hang-rfq-purchase-orders.md",
+          "cau_trich": "the **Order Deadline** field changes to **Confirmation Date**, which displays the date and time the user confirmed the order.",
+          "cot": "purchase_order.date_approve"
+        },
+        {
+          "khai_niem": "Purchase Representative",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Purchase Representative**: the user assigned to this specific blanket order.",
+          "cot": "purchase_requisition.user_id"
+        },
+        {
+          "khai_niem": "Agreement Type",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Agreement Type**: the type of purchase agreement this blanket order is classified as.",
+          "cot": "purchase_requisition.type_id"
+        },
+        {
+          "khai_niem": "Agreement Deadline",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Agreement Deadline**: the date that this purchase agreement will be set to expire on.",
+          "cot": "purchase_requisition.date_end"
+        },
+        {
+          "khai_niem": "Ordering Date",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Ordering Date**: the date that this blanket order should be placed on",
+          "cot": "purchase_requisition.ordering_date"
+        },
+        {
+          "khai_niem": "Agreement Selection Type",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "the **Agreement Selection Type** can be changed, as well.",
+          "cot": "purchase_requisition_type.exclusive"
+        },
+        {
+          "khai_niem": "Unit Price (agreement line)",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "set a price in the **Unit Price** column.",
+          "cot": "purchase_requisition_line.price_unit"
+        },
+        {
+          "khai_niem": "account code",
+          "tep": "tai_chinh-chart-of-accounts.md",
+          "cau_trich": "Each account is identified by its **Name**; the account **Code** field is optional (not required) and may be left blank if the company does not use account numbering.",
+          "cot": "account_account.code",
+          "nguon": "lech_cai_san L02"
+        },
+        {
+          "khai_niem": "department name",
+          "tep": "nhan_su-departments.md",
+          "cau_trich": "**Department Name** (*optional*): enter a name for the department, if desired. A department can be saved without a name and renamed later.",
+          "cot": "hr_department.name",
+          "nguon": "lech_cai_san L03"
+        },
+        {
+          "khai_niem": "PIN code",
+          "tep": "nhan_su-new-employee.md",
+          "cau_trich": "The **PIN Code** is a six-digit number used to sign in and out of the *Attendance* app kiosk, and a POS (Point Of Sale) system.",
+          "cot": "hr_employee.pin",
+          "nguon": "lech_cai_san L04"
+        },
+        {
+          "khai_niem": "quotation template name",
+          "tep": "ban_hang-quotation-templates.md",
+          "cau_trich": "Optionally, enter a name for the template in the **Quotation Template** field; a template can be saved without a name.",
+          "cot": "sale_order_template.name",
+          "nguon": "lech_cai_san L06"
+        },
+        {
+          "khai_niem": "warehouse short name",
+          "tep": "kho-warehouses.md",
+          "cau_trich": "**Short Name** (*required field*): the abbreviated code for the warehouse (maximum eight characters).",
+          "cot": "stock_warehouse.code",
+          "nguon": "lech_cai_san L08"
+        },
+        {
+          "khai_niem": "blanket order vendor",
+          "tep": "mua_hang-blanket-orders.md",
+          "cau_trich": "**Vendor** (*required field*): the supplier to whom this agreement is tied, either once or on a recurring basis. A blanket order cannot be saved without a vendor.",
+          "cot": "purchase_requisition.vendor_id",
+          "nguon": "lech_cai_san L10"
+        }
+      ]
+    }
+  },
+  "lech": {
+    "ra_soat": {
+      "cap": 20,
+      "luat": 0,
+      "llm": 4,
+      "co_moi": 4,
+      "bi_loai": 0
+    },
+    "so_cai": 10,
+    "bat": 4,
+    "cai_co_anh_xa": 4,
+    "bat_khi_co_anh_xa": 4,
+    "theo_loai": {
+      "bat_buoc": [
+        0,
+        4
+      ],
+      "dinh_dang": [
+        0,
+        2
+      ],
+      "gia_tri": [
+        4,
+        4
+      ]
+    },
+    "co_ngoai_cai_san": 0,
+    "ngoai_may_cham_that": 0,
+    "chi_tiet": [
+      {
+        "id": "L01",
+        "loai": "gia_tri",
+        "cot": "account_move.state",
+        "bat": true,
+        "co_anh_xa": true
+      },
+      {
+        "id": "L02",
+        "loai": "bat_buoc",
+        "cot": "account_account.code",
+        "bat": false,
+        "co_anh_xa": false
+      },
+      {
+        "id": "L03",
+        "loai": "bat_buoc",
+        "cot": "hr_department.name",
+        "bat": false,
+        "co_anh_xa": false
+      },
+      {
+        "id": "L04",
+        "loai": "dinh_dang",
+        "cot": "hr_employee.pin",
+        "bat": false,
+        "co_anh_xa": false
+      },
+      {
+        "id": "L05",
+        "loai": "gia_tri",
+        "cot": "sale_order.state",
+        "bat": true,
+        "co_anh_xa": true
+      },
+      {
+        "id": "L06",
+        "loai": "bat_buoc",
+        "cot": "sale_order_template.name",
+        "bat": false,
+        "co_anh_xa": false
+      },
+      {
+        "id": "L07",
+        "loai": "gia_tri",
+        "cot": "stock_scrap.state",
+        "bat": true,
+        "co_anh_xa": true
+      },
+      {
+        "id": "L08",
+        "loai": "dinh_dang",
+        "cot": "stock_warehouse.code",
+        "bat": false,
+        "co_anh_xa": false
+      },
+      {
+        "id": "L09",
+        "loai": "gia_tri",
+        "cot": "purchase_order.state",
+        "bat": true,
+        "co_anh_xa": true
+      },
+      {
+        "id": "L10",
+        "loai": "bat_buoc",
+        "cot": "purchase_requisition.vendor_id",
+        "bat": false,
+        "co_anh_xa": false
+      }
+    ]
+  },
+  "schema_doi": {
+    "sua": {
+      "xoa": [
+        "account_move.state",
+        "sale_order.locked"
+      ],
+      "doi_kieu": [
+        "stock_scrap.state"
+      ],
+      "them_gia_tri": [
+        "sale_order.validity_date"
+      ],
+      "doi_chung": [
+        "uom_uom.name"
+      ]
+    },
+    "cap_nhat": {
+      "vung": 6,
+      "dong_doi": 47,
+      "muc_mat_trich": 4,
+      "muc_doi_dong": 43,
+      "mo_lai": 4,
+      "added": 0,
+      "thay": 0,
+      "flags": 4,
+      "lam_moi_anh_xa": 2
+    },
+    "mong_mo_lai": 4,
+    "dung": 4,
+    "thieu": 0,
+    "thua": 0,
+    "muc_thuong_ve_hang_cho": 0,
+    "anh_xa_da_duyet_truoc": 20
+  },
+  "chi_phi_usd": 2.5861
+}

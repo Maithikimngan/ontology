@@ -1,0 +1,521 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "mac-dinh-cua-cli (đề xuất, ánh xạ); claude-opus-5-5 (máy chấm)",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:40:20+00:00",
+    "so_luot": 1
+  },
+  "bo": "sao-mai",
+  "luot": 1,
+  "ghi_chu": "Đáp án ánh xạ do agent soạn, chưa người kiểm. Nhãn ngoài đáp án do máy chấm (không phải người). Bước schema đổi duyệt giả lập (by=tn15).",
+  "so_muc_de_xuat": 63,
+  "luat": {
+    "de_xuat": {
+      "luat": 5,
+      "llm": 0,
+      "added": 5,
+      "skipped": 0
+    },
+    "bi_cong_loai": 0,
+    "ly_do_loai": {},
+    "danh_gia": {
+      "so_anh_xa": 5,
+      "khop_dap_an": 5,
+      "ngoai_dap_an": 0,
+      "ngoai_dap_an_may_cham_dung": 0,
+      "ngoai_dap_an_chua_cham": 0,
+      "precision_theo_dap_an": 1.0,
+      "precision_dap_an_va_may_cham": 1.0,
+      "so_dap_an": 33,
+      "recall": 0.15151515151515152,
+      "dap_an_co_muc": 30,
+      "recall_khi_co_muc": 0.16666666666666666,
+      "chi_tiet": [
+        {
+          "id": "anh_xa_ho_kinh_doanh__tbl_hkd",
+          "muc": "ho_kinh_doanh",
+          "cot": "tbl_HKD",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_ky_khai__tbl_kykhai",
+          "muc": "ky_khai",
+          "cot": "tbl_KyKhai",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_to_khai__tbl_tk",
+          "muc": "to_khai",
+          "cot": "tbl_TK",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_hoa_don__tbl_hd",
+          "muc": "hoa_don",
+          "cot": "tbl_HD",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_doanh_thu_ky__tbl_tk_doanhthuky",
+          "muc": "doanh_thu_ky",
+          "cot": "tbl_TK.DoanhThuKy",
+          "khop_dap_an": true,
+          "may_cham": null
+        }
+      ],
+      "dap_an_khong_tim_thay": [
+        {
+          "khai_niem": "Chủ hộ",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Hộ kinh doanh là khách hàng của Sao Mai, do một cá nhân làm chủ hộ đứng tên.",
+          "cot": "tbl_HKD.TenChuHo"
+        },
+        {
+          "khai_niem": "Mã số thuế",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Mỗi hộ kinh doanh có đúng một mã số thuế.",
+          "cot": "tbl_HKD.MST"
+        },
+        {
+          "khai_niem": "Kế toán phụ trách",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+          "cot": "tbl_HKD.MaNV_PT"
+        },
+        {
+          "khai_niem": "Nhân viên (kế toán phụ trách)",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Kế toán phụ trách là người chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh.",
+          "cot": "tbl_NV"
+        },
+        {
+          "khai_niem": "Vai trò",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ.",
+          "cot": "tbl_NV.VaiTro"
+        },
+        {
+          "khai_niem": "Hồ sơ khách hàng",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Hồ sơ khách hàng là tập giấy tờ và thông tin Sao Mai lưu về một hộ kinh doanh.",
+          "cot": "tbl_HS"
+        },
+        {
+          "khai_niem": "Giấy uỷ quyền (ngày ký)",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Giấy uỷ quyền là văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai.",
+          "cot": "tbl_HS.NgayUQ"
+        },
+        {
+          "khai_niem": "Thời hạn giấy uỷ quyền",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký.",
+          "cot": "tbl_HS.HanUQ"
+        },
+        {
+          "khai_niem": "Ngành nghề chính",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Mỗi hộ kinh doanh có một ngành nghề chính.",
+          "cot": "tbl_HKD.NganhChinh"
+        },
+        {
+          "khai_niem": "Trạng thái hồ sơ",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Hồ sơ khách hàng đi qua các trạng thái sau: Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng, Đã đóng.",
+          "cot": "tbl_HS.TrangThai"
+        },
+        {
+          "khai_niem": "Ngày tạo hồ sơ",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+          "cot": "tbl_HS.NgayTao"
+        },
+        {
+          "khai_niem": "Hồ sơ thuộc hộ kinh doanh",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Hồ sơ khách hàng là tập giấy tờ và thông tin Sao Mai lưu về một hộ kinh doanh.",
+          "cot": "tbl_HS.MaHKD"
+        },
+        {
+          "khai_niem": "Khai theo quý",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+          "cot": "tbl_KyKhai.Quy"
+        },
+        {
+          "khai_niem": "Khai theo tháng",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+          "cot": "tbl_KyKhai.Thang"
+        },
+        {
+          "khai_niem": "Tờ khai thuộc kỳ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+          "cot": "tbl_TK.MaKy"
+        },
+        {
+          "khai_niem": "Tờ khai thuộc hộ kinh doanh",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+          "cot": "tbl_TK.MaHKD"
+        },
+        {
+          "khai_niem": "Tờ khai bổ sung",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+          "cot": "tbl_TK.LoaiTK"
+        },
+        {
+          "khai_niem": "Hoá đơn thuộc hộ kinh doanh",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+          "cot": "tbl_HD.MaHKD"
+        },
+        {
+          "khai_niem": "Hoá đơn thuộc kỳ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+          "cot": "tbl_HD.MaKy"
+        },
+        {
+          "khai_niem": "Hoá đơn huỷ",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+          "cot": "tbl_HD.DaHuy"
+        },
+        {
+          "khai_niem": "Tổng tiền hoá đơn",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Doanh thu kỳ là tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+          "cot": "tbl_HD.TongTien"
+        },
+        {
+          "khai_niem": "Trạng thái tờ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại.",
+          "cot": "tbl_TK.TrangThai"
+        },
+        {
+          "khai_niem": "Kế toán soát tờ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Kế toán phụ trách soát tờ khai Nháp.",
+          "cot": "tbl_TK.MaNV_Soat"
+        },
+        {
+          "khai_niem": "Chủ hộ xác nhận",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Tờ khai được chủ hộ xác nhận thì chuyển sang Đã xác nhận.",
+          "cot": "tbl_TK.NgayXN"
+        },
+        {
+          "khai_niem": "Mã giao dịch",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi lần nộp phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng.",
+          "cot": "tbl_TK.MaGD"
+        },
+        {
+          "khai_niem": "Đã nộp",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Sau khi cổng trả mã giao dịch, tờ khai chuyển sang Đã nộp.",
+          "cot": "tbl_TK.NgayNop"
+        },
+        {
+          "khai_niem": "Gói dịch vụ",
+          "tep": "chinh-sach-noi-bo.md",
+          "cau_trich": "Gói dịch vụ có ba mức: Cơ bản, Tiêu chuẩn, Trọn gói.",
+          "cot": "tbl_HKD.GoiDV"
+        },
+        {
+          "khai_niem": "Tạm ngưng",
+          "tep": "chinh-sach-noi-bo.md",
+          "cau_trich": "hồ sơ khách hàng chuyển sang Tạm ngưng cho tới khi thanh toán.",
+          "cot": "tbl_HS.TrangThai"
+        }
+      ]
+    }
+  },
+  "luat_llm": {
+    "de_xuat": {
+      "luat": 5,
+      "llm": 7,
+      "added": 12,
+      "skipped": 0
+    },
+    "bi_cong_loai": 0,
+    "ly_do_loai": {},
+    "danh_gia": {
+      "so_anh_xa": 12,
+      "khop_dap_an": 11,
+      "ngoai_dap_an": 1,
+      "ngoai_dap_an_may_cham_dung": 1,
+      "ngoai_dap_an_chua_cham": 0,
+      "precision_theo_dap_an": 0.9166666666666666,
+      "precision_dap_an_va_may_cham": 1.0,
+      "so_dap_an": 33,
+      "recall": 0.3333333333333333,
+      "dap_an_co_muc": 30,
+      "recall_khi_co_muc": 0.36666666666666664,
+      "chi_tiet": [
+        {
+          "id": "anh_xa_ho_kinh_doanh__tbl_hkd",
+          "muc": "ho_kinh_doanh",
+          "cot": "tbl_HKD",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_ky_khai__tbl_kykhai",
+          "muc": "ky_khai",
+          "cot": "tbl_KyKhai",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_to_khai__tbl_tk",
+          "muc": "to_khai",
+          "cot": "tbl_TK",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_hoa_don__tbl_hd",
+          "muc": "hoa_don",
+          "cot": "tbl_HD",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_doanh_thu_ky__tbl_tk_doanhthuky",
+          "muc": "doanh_thu_ky",
+          "cot": "tbl_TK.DoanhThuKy",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_ho_so_khach_hang__tbl_hs",
+          "muc": "ho_so_khach_hang",
+          "cot": "tbl_HS",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_thoi_han_uy_quyen__tbl_hs_hanuq",
+          "muc": "thoi_han_uy_quyen",
+          "cot": "tbl_HS.HanUQ",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_nganh_nghe_chinh__tbl_hkd_nganhchinh",
+          "muc": "nganh_nghe_chinh",
+          "cot": "tbl_HKD.NganhChinh",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_tt_ho_so__tbl_hs_trangthai",
+          "muc": "tt_ho_so",
+          "cot": "tbl_HS.TrangThai",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_tt_tam_ngung__tbl_hs_trangthai",
+          "muc": "tt_tam_ngung",
+          "cot": "tbl_HS.TrangThai",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_tt_to_khai__tbl_tk_trangthai",
+          "muc": "tt_to_khai",
+          "cot": "tbl_TK.TrangThai",
+          "khop_dap_an": true,
+          "may_cham": null
+        },
+        {
+          "id": "anh_xa_tt_bi_tra_lai__tbl_tk_trangthai",
+          "muc": "tt_bi_tra_lai",
+          "cot": "tbl_TK.TrangThai",
+          "khop_dap_an": false,
+          "may_cham": "dung"
+        }
+      ],
+      "dap_an_khong_tim_thay": [
+        {
+          "khai_niem": "Chủ hộ",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Hộ kinh doanh là khách hàng của Sao Mai, do một cá nhân làm chủ hộ đứng tên.",
+          "cot": "tbl_HKD.TenChuHo"
+        },
+        {
+          "khai_niem": "Mã số thuế",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Mỗi hộ kinh doanh có đúng một mã số thuế.",
+          "cot": "tbl_HKD.MST"
+        },
+        {
+          "khai_niem": "Kế toán phụ trách",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Mỗi hộ kinh doanh có đúng một kế toán phụ trách tại một thời điểm.",
+          "cot": "tbl_HKD.MaNV_PT"
+        },
+        {
+          "khai_niem": "Nhân viên (kế toán phụ trách)",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Kế toán phụ trách là người chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh.",
+          "cot": "tbl_NV"
+        },
+        {
+          "khai_niem": "Vai trò",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Nhân viên tiếp nhận là người nhận yêu cầu đầu tiên từ chủ hộ và mở hồ sơ.",
+          "cot": "tbl_NV.VaiTro"
+        },
+        {
+          "khai_niem": "Giấy uỷ quyền (ngày ký)",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Giấy uỷ quyền là văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai.",
+          "cot": "tbl_HS.NgayUQ"
+        },
+        {
+          "khai_niem": "Ngày tạo hồ sơ",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Nhân viên tiếp nhận tạo hồ sơ ở trạng thái Mới tạo ngay khi chủ hộ gửi yêu cầu.",
+          "cot": "tbl_HS.NgayTao"
+        },
+        {
+          "khai_niem": "Hồ sơ thuộc hộ kinh doanh",
+          "tep": "quy-trinh-tiep-nhan.md",
+          "cau_trich": "Hồ sơ khách hàng là tập giấy tờ và thông tin Sao Mai lưu về một hộ kinh doanh.",
+          "cot": "tbl_HS.MaHKD"
+        },
+        {
+          "khai_niem": "Khai theo quý",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+          "cot": "tbl_KyKhai.Quy"
+        },
+        {
+          "khai_niem": "Khai theo tháng",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Hộ kinh doanh khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng.",
+          "cot": "tbl_KyKhai.Thang"
+        },
+        {
+          "khai_niem": "Tờ khai thuộc kỳ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+          "cot": "tbl_TK.MaKy"
+        },
+        {
+          "khai_niem": "Tờ khai thuộc hộ kinh doanh",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hộ kinh doanh có nhiều nhất một tờ khai chính thức cho một kỳ khai.",
+          "cot": "tbl_TK.MaHKD"
+        },
+        {
+          "khai_niem": "Tờ khai bổ sung",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Tờ khai bổ sung là tờ khai sửa một tờ khai chính thức đã nộp.",
+          "cot": "tbl_TK.LoaiTK"
+        },
+        {
+          "khai_niem": "Hoá đơn thuộc hộ kinh doanh",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+          "cot": "tbl_HD.MaHKD"
+        },
+        {
+          "khai_niem": "Hoá đơn thuộc kỳ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi hoá đơn thuộc về đúng một hộ kinh doanh và đúng một kỳ khai.",
+          "cot": "tbl_HD.MaKy"
+        },
+        {
+          "khai_niem": "Hoá đơn huỷ",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Hoá đơn huỷ là hoá đơn đã xuất nhưng bị huỷ; hoá đơn huỷ không được tính vào doanh thu kỳ.",
+          "cot": "tbl_HD.DaHuy"
+        },
+        {
+          "khai_niem": "Tổng tiền hoá đơn",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Doanh thu kỳ là tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu.",
+          "cot": "tbl_HD.TongTien"
+        },
+        {
+          "khai_niem": "Kế toán soát tờ khai",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Kế toán phụ trách soát tờ khai Nháp.",
+          "cot": "tbl_TK.MaNV_Soat"
+        },
+        {
+          "khai_niem": "Chủ hộ xác nhận",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Tờ khai được chủ hộ xác nhận thì chuyển sang Đã xác nhận.",
+          "cot": "tbl_TK.NgayXN"
+        },
+        {
+          "khai_niem": "Mã giao dịch",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Mỗi lần nộp phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng.",
+          "cot": "tbl_TK.MaGD"
+        },
+        {
+          "khai_niem": "Đã nộp",
+          "tep": "quy-trinh-lap-to-khai.md",
+          "cau_trich": "Sau khi cổng trả mã giao dịch, tờ khai chuyển sang Đã nộp.",
+          "cot": "tbl_TK.NgayNop"
+        },
+        {
+          "khai_niem": "Gói dịch vụ",
+          "tep": "chinh-sach-noi-bo.md",
+          "cau_trich": "Gói dịch vụ có ba mức: Cơ bản, Tiêu chuẩn, Trọn gói.",
+          "cot": "tbl_HKD.GoiDV"
+        }
+      ]
+    }
+  },
+  "schema_doi": {
+    "sua": {
+      "xoa": [
+        "tbl_TK.DoanhThuKy",
+        "tbl_HKD.NganhChinh"
+      ],
+      "doi_kieu": [
+        "tbl_HS.HanUQ"
+      ],
+      "them_gia_tri": [
+        "tbl_TK.TrangThai"
+      ],
+      "doi_chung": [
+        "tbl_HS.NgayUQ"
+      ]
+    },
+    "cap_nhat": {
+      "vung": 3,
+      "dong_doi": 31,
+      "muc_mat_trich": 5,
+      "muc_doi_dong": 6,
+      "mo_lai": 5,
+      "added": 0,
+      "thay": 0,
+      "flags": 5,
+      "lam_moi_anh_xa": 3
+    },
+    "mong_mo_lai": 5,
+    "dung": 5,
+    "thieu": 0,
+    "thua": 0,
+    "muc_thuong_ve_hang_cho": 0,
+    "anh_xa_da_duyet_truoc": 7
+  },
+  "chi_phi_usd": 0.6471
+}

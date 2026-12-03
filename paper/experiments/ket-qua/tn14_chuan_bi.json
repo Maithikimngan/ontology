@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "mac-dinh-cua-cli (cài sai, gán miền)",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:48:28+00:00",
+    "so_luot": 1
+  },
+  "gan_mien": {
+    "tep_va_bang": {
+      "gan": {
+        "luat": 141,
+        "llm": 0,
+        "khong_ro": 0
+      },
+      "so_muc": 141,
+      "dung": 141,
+      "do_dung": 1.0,
+      "theo_cach": {
+        "luat": [
+          141,
+          141
+        ],
+        "llm": [
+          0,
+          0
+        ]
+      },
+      "tai_moi_mien": {
+        "tai_chinh": 35,
+        "nhan_su": 22,
+        "ban_hang": 31,
+        "kho": 22,
+        "mua_hang": 31
+      },
+      "hang_chung": 0
+    },
+    "chi_bang": {
+      "gan": {
+        "luat": 0,
+        "llm": 141,
+        "khong_ro": 17
+      },
+      "so_muc": 141,
+      "dung": 121,
+      "do_dung": 0.8581560283687943,
+      "theo_cach": {
+        "luat": [
+          0,
+          0
+        ],
+        "llm": [
+          121,
+          141
+        ]
+      },
+      "tai_moi_mien": {
+        "tai_chinh": 32,
+        "nhan_su": 22,
+        "ban_hang": 23,
+        "kho": 16,
+        "mua_hang": 31
+      },
+      "hang_chung": 17
+    }
+  },
+  "chi_phi_usd": 0.7739,
+  "ghi_chu": "Cấu hình chính cho duyệt là chi_bang (workspace tn14-gan-chi_bang)."
+}

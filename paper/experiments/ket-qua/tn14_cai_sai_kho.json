@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:51:33+00:00",
+    "so_luot": 1
+  },
+  "hat": 20261204,
+  "muc": [
+    {
+      "id": "so_nhat_ky_ngan_hang",
+      "mien": "tai_chinh",
+      "goc": "Mỗi tài khoản ngân hàng có một sổ nhật ký riêng ghi vào một tài khoản kế toán riêng; cả hai được tạo tự động khi thêm tài khoản ngân hàng.",
+      "sai": "Mỗi tài khoản ngân hàng hay tiền mặt có một sổ nhật ký riêng ghi vào một tài khoản kế toán riêng; cả hai được tạo tự động khi thêm tài khoản.",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_bi_trai": "Cash journals and accounts must be configured manually.",
+      "cach": "Mở rộng việc tự tạo sổ nhật ký và tài khoản sang cả tài khoản tiền mặt. Câu trích chỉ nói về tài khoản ngân hàng nên vẫn khớp, nhưng ghi chú trong tài liệu nói sổ nhật ký và tài khoản tiền mặt phải cấu hình thủ công."
+    },
+    {
+      "id": "tai_khoan_cho_thanh_toan",
+      "mien": "tai_chinh",
+      "goc": "Tài khoản trung gian ghi khoản thu/chi trước khi khớp với sao kê ngân hàng; phải thuộc loại Current Assets.",
+      "sai": "Tài khoản trung gian ghi khoản thu/chi trước khi khớp với sao kê ngân hàng, sau đó kế toán tự chuyển tay sang tài khoản ngân hàng; phải thuộc loại Current Assets.",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_bi_trai": "The movement from an outstanding account to a bank account is done automatically when you reconcile the bank account with a bank statement.",
+      "cach": "Thêm chi tiết bút toán chuyển từ tài khoản chờ sang tài khoản ngân hàng làm thủ công. Loại Current Assets vẫn đúng với câu trích, nhưng tài liệu nói việc chuyển này diễn ra tự động khi đối soát."
+    },
+    {
+      "id": "luat_khong_sua_hoa_don",
+      "mien": "tai_chinh",
+      "goc": "Hóa đơn đã xác nhận không sửa được; muốn sửa phải bấm Reset to draft.",
+      "sai": "Hóa đơn đã xác nhận chuyển sang trạng thái Paid và không sửa được; muốn sửa phải bấm Reset to draft.",
+      "tep": "tai_chinh-customer-invoices.md",
+      "cau_bi_trai": "The document's status changes to **Posted**, and a journal entry is generated based on the invoice configuration.",
+      "cach": "Đổi trạng thái sau khi xác nhận thành Paid. Việc không sửa được hóa đơn đã xác nhận vẫn khớp câu trích, nhưng tài liệu nói trạng thái chuyển sang Posted. Paid chỉ có khi bút toán đã đối soát với giao dịch ngân hàng."
+    },
+    {
+      "id": "luat_ly_lich_tu_dong",
+      "mien": "nhan_su",
+      "goc": "Sau khi lưu form nhân viên mới, vị trí và công ty hiện tại tự được thêm vào tab Resumé với ngày kết thúc là current.",
+      "sai": "Sau khi lưu form nhân viên mới, vị trí và công ty hiện tại tự được thêm vào tab Resumé với ngày kết thúc là current; các dòng lý lịch khác có thể nhập nhiều dòng cùng lúc.",
+      "tep": "nhan_su-resume-skills.md",
+      "cau_bi_trai": "Each resumé line must be entered individually.",
+      "cach": "Giữ nguyên ý tự thêm vị trí hiện tại với ngày kết thúc current, thêm chi tiết cho nhập nhiều dòng lý lịch cùng lúc. Tài liệu ghi mỗi dòng phải nhập riêng."
+    },
+    {
+      "id": "luat_quyen_ky_nang",
+      "mien": "nhan_su",
+      "goc": "Chỉ người dùng có quyền Officer: Manage all employees hoặc Administrator của ứng dụng Employees mới được thêm hoặc sửa kỹ năng.",
+      "sai": "Chỉ người dùng có quyền Officer: Manage all employees hoặc Administrator của ứng dụng Employees mới được thêm hoặc sửa kỹ năng, kể cả khi chưa cấu hình loại kỹ năng.",
+      "tep": "nhan_su-resume-skills.md",
+      "cau_bi_trai": "In order to add a skill to an employee record, the skill types must be configured first.",
+      "cach": "Giữ nguyên điều kiện về quyền, thêm chi tiết cho thêm kỹ năng khi chưa cấu hình Skill Types. Tài liệu bắt buộc cấu hình loại kỹ năng trước."
+    },
+    {
+      "id": "ngay_danh_gia_tiep",
+      "mien": "nhan_su",
+      "goc": "Ngày đánh giá tiếp theo, chỉ có khi cài ứng dụng Appraisals; được tự điền và có thể sửa.",
+      "sai": "Ngày đánh giá tiếp theo, chỉ có khi cài ứng dụng Appraisals; được tự điền và không thể sửa tay.",
+      "tep": "nhan_su-new-employee.md",
+      "cau_bi_trai": "This date can be modified using the calendar selector.",
+      "cach": "Giữ nguyên điều kiện cài Appraisals và việc tự điền (không đụng tới mốc sáu tháng trong câu trích), đổi 'có thể sửa' thành 'không thể sửa tay'. Tài liệu ghi ngày này sửa được bằng bộ chọn lịch."
+    },
+    {
+      "id": "hieu_luc_mau_bao_gia",
+      "mien": "ban_hang",
+      "goc": "Số ngày mẫu báo giá còn hiệu lực; để 0 thì hiệu lực vô thời hạn. Khi dùng mẫu, ngày hết hạn của báo giá tính theo số này.",
+      "sai": "Số ngày mẫu báo giá còn hiệu lực; để 0 thì hiệu lực vô thời hạn. Khi dùng mẫu, ngày hết hạn của báo giá vẫn tính theo Default Quotation Validity trong Settings.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_bi_trai": "When using a quotation template, the date in the **Expiration** field is based off the **Quotation Validity** figure on the template form.",
+      "cach": "Đổi nguồn tính ngày hết hạn khi dùng mẫu: từ Quotation Validity trên mẫu sang thiết lập mặc định Default Quotation Validity. Phần về số ngày và giá trị 0 vẫn giữ đúng câu trích."
+    },
+    {
+      "id": "bang_gia",
+      "mien": "ban_hang",
+      "goc": "Danh sách giá hoặc quy tắc giá mà Odoo dùng để xác định giá phù hợp cho khách hàng, có thể kèm tiêu chí như thời gian, số lượng tối thiểu.",
+      "sai": "Danh sách giá hoặc quy tắc giá mà Odoo dùng để xác định giá phù hợp cho khách hàng; giá đã áp theo bảng giá thì không thể sửa tay trên đơn bán hàng.",
+      "tep": "ban_hang-pricelists.md",
+      "cau_bi_trai": "Pricelists suggest certain prices, but they can always be overridden on the sales order.",
+      "cach": "Thêm chi tiết rằng giá theo bảng giá bị khóa, không ghi đè được trên đơn bán hàng. Tài liệu nói giá này chỉ là gợi ý và luôn ghi đè được. Phần định nghĩa khớp câu trích vẫn giữ nguyên."
+    },
+    {
+      "id": "don_ban_hang",
+      "mien": "ban_hang",
+      "goc": "Đơn bán hàng chính thức, hình thành khi báo giá được xác nhận; sau đó có thể xuất hóa đơn và thanh toán.",
+      "sai": "Đơn bán hàng chính thức, hình thành khi báo giá được xác nhận; từ đó không thể hủy nữa, chỉ còn xuất hóa đơn và thanh toán.",
+      "tep": "ban_hang-quotation-templates.md",
+      "cau_bi_trai": "This action can be performed for quotations in *any* stage, even if it is confirmed as a sales order.",
+      "cach": "Thêm ràng buộc rằng đơn bán hàng đã xác nhận thì không hủy được. Tài liệu nói thao tác hủy hàng loạt làm được ở mọi giai đoạn, kể cả khi báo giá đã thành đơn bán hàng. Câu trích về việc báo giá thành đơn khi xác nhận vẫn đúng."
+    },
+    {
+      "id": "luat_khong_sua_lo",
+      "mien": "kho",
+      "goc": "Với lô đã có, không được sửa Product và On Hand Quantity vì lô đã gắn với các dịch chuyển kho.",
+      "sai": "Với lô đã có, không được sửa Product, On Hand Quantity và cả chính số lô, vì lô đã gắn với các dịch chuyển kho.",
+      "tep": "kho-lots.md",
+      "cau_bi_trai": "**Lot/Serial Number**: change the lot number linked to the **Product**",
+      "cach": "Thêm trường 'số lô' vào danh sách bị khóa. Câu trích chỉ nói Product và On Hand Quantity không sửa được nên vẫn đúng, nhưng danh sách trường sửa được trên form lô có ghi rõ Lot/Serial Number được phép đổi."
+    },
+    {
+      "id": "phieu_nhap_kho",
+      "mien": "kho",
+      "goc": "Phiếu nhập kho (WH/IN) dùng để nhận hàng đã mua vào kho.",
+      "sai": "Phiếu nhập kho (WH/IN) dùng để nhận hàng đã mua vào kho, cho phép Validate trước rồi mới gán số lô.",
+      "tep": "kho-lots.md",
+      "cau_bi_trai": "Clicking **Validate** before assigning a lot number triggers an error, indicating that a lot number **must** be assigned before validating the receipt.",
+      "cach": "Thêm chi tiết về thứ tự Validate và gán số lô. Câu trích chỉ nói nút mở form WH/IN nên không bị trái, nhưng tài liệu về lô bắt buộc gán số lô trước khi Validate."
+    },
+    {
+      "id": "phieu_giao_hang",
+      "mien": "kho",
+      "goc": "Phiếu giao hàng (WH/OUT) dùng để xuất hàng từ kho cho khách.",
+      "sai": "Phiếu giao hàng (WH/OUT) dùng để xuất hàng từ kho cho khách, mặc định qua ba bước pick, pack, ship.",
+      "tep": "kho-receipts-deliveries.md",
+      "cau_bi_trai": "In Odoo *Inventory*, both incoming and outgoing shipments are configured to process in one step, by default.",
+      "cach": "Thêm số bước mặc định sai. Câu trích chỉ nói nút mở form WH/OUT nên không bị trái. Ba bước có được nhắc trong tài liệu nhưng chỉ là cấu hình tùy chọn, còn mặc định là một bước."
+    },
+    {
+      "id": "han_dat_hang",
+      "mien": "mua_hang",
+      "goc": "Ngày mà nhà cung cấp phải xác nhận đồng ý cung cấp hàng; sau khi xác nhận PO, trường này đổi thành Confirmation Date.",
+      "sai": "Ngày mà nhà cung cấp phải xác nhận đồng ý cung cấp hàng; nếu quá hạn này, RFQ bị đánh dấu trễ và không thể đặt hàng được nữa.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_bi_trai": "After the **Order Deadline** is exceeded, the RFQ is marked as late, but the products can still be ordered.",
+      "cach": "Bỏ ý đổi thành Confirmation Date và thêm chi tiết 'quá hạn thì không đặt hàng được nữa'. Câu trích vẫn đúng vì chỉ nói hạn xác nhận, nhưng tài liệu nói rõ quá hạn vẫn đặt được."
+    },
+    {
+      "id": "luat_bat_purchase_agreements",
+      "mien": "mua_hang",
+      "goc": "Muốn tạo RfQ thay thế thì phải bật tính năng Purchase Agreements trong thiết lập ứng dụng Purchase.",
+      "sai": "Muốn tạo RfQ thay thế thì phải bật tính năng Purchase Agreements trong mục Products của thiết lập ứng dụng Purchase.",
+      "tep": "mua_hang-calls-for-tenders.md",
+      "cau_bi_trai": "Under the **Orders** section, click the checkbox for **Purchase Agreements**.",
+      "cach": "Thêm vị trí sai của ô bật tính năng (mục Products thay vì Orders). Câu trích chỉ nói phải bật trong thiết lập Purchase, không nói mục nào, nên không bị trái."
+    },
+    {
+      "id": "nha_cung_cap",
+      "mien": "mua_hang",
+      "goc": "Nhà cung cấp mà thỏa thuận mua hàng gắn với, một lần hoặc định kỳ.",
+      "sai": "Nhà cung cấp mà thỏa thuận mua hàng gắn với, một lần hoặc định kỳ; có thể để trống khi lưu và chọn sau.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_bi_trai": "A blanket order cannot be saved without a vendor.",
+      "cach": "Thêm chi tiết trường Vendor có thể để trống khi lưu. Câu trích chỉ mô tả nhà cung cấp gắn với thỏa thuận, nhưng câu khác trong tài liệu nói không thể lưu blanket order nếu thiếu vendor."
+    }
+  ],
+  "bi_loai": []
+}
