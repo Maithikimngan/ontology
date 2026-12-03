@@ -23,6 +23,7 @@ MAX_JSON = 256 * 1024
 MAX_SQL = 5 * 1024 * 1024
 MAX_TEN = 128
 MAX_CHU_THICH = 150
+MAX_GIA_TRI = 20
 DUOI = ".cau-truc"
 LOI_JSON_LON = "Chỉ cần một bản ghi mẫu, không tải cả bản dữ liệu."
 
@@ -34,6 +35,8 @@ class Cot:
     cho_rong: bool
     khoa_chinh: bool
     chu_thich: str = ""
+    # Giá trị cho phép, từ `CHECK (cot IN ('a','b'))` hoặc `ENUM('a','b')`. Rỗng khi không có hay không đọc được.
+    gia_tri: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -89,6 +92,13 @@ def van_ban(ct: CauTruc) -> str:
                 d += ", khoá chính"
             elif not c.cho_rong:
                 d += ", không rỗng"
+            if c.gia_tri:
+                # Chỉ cột có giá trị cho phép mới thêm phần này, để văn bản của schema không có CHECK IN giữ nguyên
+                # từng byte (đổi văn bản là đổi mã băm, làm mọi mục trích nó thành "tài liệu đổi").
+                gt = [_ten(x) for x in c.gia_tri[:MAX_GIA_TRI]]
+                d += ", giá trị: " + " | ".join(gt)
+                if len(c.gia_tri) > MAX_GIA_TRI:
+                    d += f" | …(+{len(c.gia_tri) - MAX_GIA_TRI})"
             if _chu_thich(c.chu_thich):
                 d += f" — {_chu_thich(c.chu_thich)}"
             dong.append(d)
@@ -514,13 +524,33 @@ def _la_rang_buoc(phan: list) -> bool:
     return False
 
 
+def _gia_tri_check(trong: list) -> tuple[str, list[str]] | None:
+    """Bên trong `CHECK ( ... )`: chỉ nhận đúng dạng `cot IN ('a', 'b', ...)` (có thể bọc thêm ngoặc). Dạng khác
+    (`> 0`, `OR ... IS NULL`, biểu thức Postgres `= ANY (ARRAY[...])`) trả None: không đoán."""
+    while len(trong) >= 2 and trong[0] == MO and _ngoac(trong, 0)[1] == len(trong):
+        trong = trong[1:-1]
+    if len(trong) < 4 or not _ten_token(trong[0]) or not _la(trong[1], "IN") or trong[2] != MO:
+        return None
+    ds, j = _ngoac(trong, 2)
+    if j != len(trong) or not ds:
+        return None
+    gt = [t[1] for t in ds[0::2]]
+    if any(t[0] != "s" for t in ds[0::2]) or any(t != ("p", ",") for t in ds[1::2]):
+        return None
+    return _ten(trong[0][1]), gt
+
+
 def _doc_cot(tk: list, nguon: list[str], khoa_ngoai: list) -> Cot | None:
     ten = _ten(tk[0][1])
     i, kieu = 1, ""
+    gia_tri: list[str] = []
     while i < len(tk):
         t = tk[i]
         if t == MO:
             trong, i = _ngoac(tk, i)
+            if kieu.upper() == "ENUM" and trong and all(x[0] == "s" for x in trong[0::2]) \
+                    and all(x == ("p", ",") for x in trong[1::2]):
+                gia_tri = [x[1] for x in trong[0::2]]
             # Chỉ giữ số và từ (varchar(50), decimal(18, 2), nvarchar(max)); enum('a','b') bỏ phần trong ngoặc.
             if trong and all(x[0] in ("n", "w") or x == ("p", ",") for x in trong):
                 kieu += "(" + ",".join(x[1] for x in trong if x[0] != "p") + ")"
@@ -554,13 +584,18 @@ def _doc_cot(tk: list, nguon: list[str], khoa_ngoai: list) -> Cot | None:
         elif _la(t, "COMMENT") and _o(tk, i + 1) is not None and tk[i + 1][0] == "s":
             chu_thich = _chu_thich(tk[i + 1][1])
             i += 2
+        elif _la(t, "CHECK") and _o(tk, i + 1) == MO:
+            trong, i = _ngoac(tk, i + 1)
+            g = _gia_tri_check(trong)
+            if g and g[0].lower() == ten.lower():
+                gia_tri = g[1]
         elif t == MO:
             _, i = _ngoac(tk, i)
         else:
             i += 1
     if not ten:
         return None
-    return Cot(ten, _ten(kieu) or "chưa rõ", cho_rong, khoa_chinh, chu_thich)
+    return Cot(ten, _ten(kieu) or "chưa rõ", cho_rong, khoa_chinh, chu_thich, gia_tri)
 
 
 def _khoa_bang(phan: list[str]) -> tuple[str, str]:
@@ -579,6 +614,7 @@ def _create_table(tk: list, i: int, kq: dict) -> bool:
     cot: list[Cot] = []
     khoa_ngoai: list[KhoaNgoaiCho] = []
     khoa: set[str] = set()
+    check: dict[str, list[str]] = {}
     for phan in _tach_phay(trong):
         if not phan:
             continue
@@ -591,6 +627,11 @@ def _create_table(tk: list, i: int, kq: dict) -> bool:
                 elif _la(phan[k], "FOREIGN"):
                     kn, k = _khoa_ngoai(phan, k, ten)
                     khoa_ngoai.extend(kn)
+                elif _la(phan[k], "CHECK") and _o(phan, k + 1) == MO:
+                    trong_ck, k = _ngoac(phan, k + 1)
+                    g = _gia_tri_check(trong_ck)
+                    if g:
+                        check[g[0].lower()] = g[1]
                 else:
                     k += 1
             continue
@@ -601,6 +642,8 @@ def _create_table(tk: list, i: int, kq: dict) -> bool:
     for c in cot:
         if c.ten.lower() in khoa:
             c.khoa_chinh, c.cho_rong = True, False
+        if c.ten.lower() in check:
+            c.gia_tri = check[c.ten.lower()]
     chu_thich = ""
     sau = tk[j:]
     for m, t in enumerate(sau):
