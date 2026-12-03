@@ -386,6 +386,7 @@ def board(request: Request, domain: str) -> dict[str, Any]:
             "flags": doc.get("flags", []), "cham": doc.get("cham", {}), "lech": extract.kiem_lai(domain),
             "mau_thuan_mo": sum(1 for i in doc["items"] if i.get("status") == "da_duyet" and store.co_mo(doc, i["id"])),
             "cham_mac_dinh": _cham_mac_dinh(), "nli_san_sang": nli.san_sang(),
+            "owners": doc.get("owners", {}),
             "mcp_cmd": f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"}
 
 
