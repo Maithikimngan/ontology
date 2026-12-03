@@ -66,6 +66,7 @@ QUYEN: dict[tuple[str, str], str | None] = {
     ("DELETE", "/api/{domain}/sources/{name}"): "duyet",
     ("POST", "/api/{domain}/propose"): "duyet",
     ("POST", "/api/{domain}/anh-xa/de-xuat"): "duyet",
+    ("POST", "/api/{domain}/anh-xa/ra-soat-lech"): "duyet",
     ("POST", "/api/{domain}/nli"): "duyet",
     ("POST", "/api/{domain}/ra-soat"): "duyet",
     ("POST", "/api/{domain}/sources/{name}/cap-nhat"): "duyet",

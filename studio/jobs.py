@@ -175,3 +175,16 @@ def start_de_xuat_anh_xa(domain: str, *, runner=None, dung_llm: bool = True, ids
         return {"state": "xong", "loai": "anh_xa", "result": kq, "message": message}
 
     return _chay_nen(domain, by, "Bắt đầu đề xuất ánh xạ", "anh_xa", f"anh-xa-{domain}", lam)
+
+
+def start_ra_soat_lech(domain: str, *, runner=None, dung_llm: bool = True, by: str = "nguoi-duyet") -> dict:
+    """Rà lệch giữa tài liệu và cấu trúc dữ liệu (luật rồi model) ở nền."""
+    def lam(progress) -> dict:
+        kw: dict = {"progress": progress, "dung_llm": dung_llm}
+        if runner:
+            kw["runner"] = runner
+        kq = extract.ra_soat_lech_cau_truc(domain, **kw)
+        message = f"Xét {kq['cap']} ánh xạ, thêm {kq['co_moi']} cờ lệch (luật: {kq['luat']}, LLM: {kq['llm']})"
+        return {"state": "xong", "loai": "ra_soat_lech", "result": kq, "message": message}
+
+    return _chay_nen(domain, by, "Bắt đầu rà lệch cấu trúc", "ra_soat_lech", f"ra-soat-lech-{domain}", lam)

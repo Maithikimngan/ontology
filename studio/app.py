@@ -475,6 +475,20 @@ def de_xuat_anh_xa(request: Request, domain: str, body: DeXuatAnhXa | None = Non
     return _guard(jobs.start_de_xuat_anh_xa, domain, dung_llm=b.dung_llm, ids=b.ids, by=_nguoi(request).ten)
 
 
+class RaSoatLech(BaseModel):
+    dung_llm: bool = True
+
+
+@app.post("/api/{domain}/anh-xa/ra-soat-lech")
+def ra_soat_lech(request: Request, domain: str, body: RaSoatLech | None = None) -> dict:
+    doc = _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
+    if not any(i.get("kind") == "anh_xa" and i.get("status") != "da_bo" for i in doc["items"]):
+        raise HTTPException(400, "Chưa có ánh xạ nào để rà lệch cấu trúc.")
+    b = body or RaSoatLech()
+    return _guard(jobs.start_ra_soat_lech, domain, dung_llm=b.dung_llm, by=_nguoi(request).ten)
+
+
 @app.post("/api/{domain}/nli")
 def gan_nli(request: Request, domain: str) -> dict:
     """Gắn nhãn NLI (câu trích có kéo theo định nghĩa không) cho mục chưa có nhãn, chạy nền."""
