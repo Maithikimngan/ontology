@@ -81,7 +81,7 @@ Trang không đưa vào:
 Mọi đáp án do agent soạn bằng cách đọc tài liệu, không gọi app, và chưa có người kiểm.
 
 - `dap_an_mien.json`: miền của 20 tệp tài liệu (mỗi miền 4 tệp) và của 52 bảng.
-- `dap_an_anh_xa.json`: 100 cặp khái niệm ↔ cột, mỗi miền 20 cặp (tính theo tệp tài liệu). Cột có thể thuộc bảng `chung`, ví dụ `product_template.tracking` trích từ tài liệu kho. Không có cặp nào dùng câu trích của chỗ lệch cài sẵn.
+- `dap_an_anh_xa.json`: 100 cặp khái niệm ↔ cột, mỗi miền 20 cặp (tính theo tệp tài liệu). Cột có thể thuộc bảng `chung`, ví dụ `product_template.tracking` trích từ tài liệu kho. Không có cặp nào dùng câu trích của chỗ lệch cài sẵn. Sau đó thêm 10 cặp (khoá `nguon: "lech_cai_san Lxx"`), mỗi chỗ lệch một cặp: câu cài lệch ↔ cột của nó. Lý do: rà lệch chỉ đọc quanh câu trích của ánh xạ, nên nếu đáp án ánh xạ không có các câu này thì số "bắt được lệch" chỉ đo việc hệ thống tình cờ ánh xạ đúng câu đó. Thêm trước mọi lượt chạy thật; tổng 110 cặp.
 - `lech_cai_san.json`: 10 chỗ lệch.
 - `../sao-mai/dap_an_anh_xa.json`: 33 cặp cho bộ mẫu Sao Mai (`paper/tai-lieu-mau/*.md` ↔ `he-thong-cu.sql`).
 
@@ -117,7 +117,7 @@ Tài liệu gốc của Odoo đã lệch với schema ở vài chỗ. Bộ kiể
 ## Kết quả kiểm câu trích
 
 Script kiểm (không nằm trong repo) chạy ngày 2026-12-03 trên các tệp đã ghi:
-- `dap_an_anh_xa.json` (D2): `studio.sources.locate` tìm thấy 100/100 câu trích trong tệp tương ứng; 100/100 cột có trong cấu trúc đọc từ `odoo-schema.sql`.
+- `dap_an_anh_xa.json` (D2): `studio.sources.locate` tìm thấy 110/110 câu trích trong tệp tương ứng; 110/110 cột có trong cấu trúc đọc từ `odoo-schema.sql`.
 - `sao-mai/dap_an_anh_xa.json`: tìm thấy 33/33 câu trích; 33/33 cột có trong `he-thong-cu.sql`.
 - `lech_cai_san.json`: 10/10 câu trích tìm thấy đúng dòng ghi trong `dong`; 10/10 `dong_cau_truc_mong_doi` trùng với dòng `van_ban` thực tế.
 - `cau_truc.doc_sql` trên `odoo-schema.sql`: 52 bảng, 1329 cột.

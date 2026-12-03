@@ -105,10 +105,19 @@ def ghi_ket_qua(ten: str, du_lieu: dict, *, chay_lai: bool = False) -> bool:
 class Ngansach:
     """Theo dõi chi phí quy đổi cộng dồn từ CLI và dừng khi vượt trần USD."""
 
-    def __init__(self, tran_usd: float) -> None:
+    def __init__(self, tran_usd: float, tran_loi_goi: int = 0) -> None:
         self.tran_usd = float(tran_usd)
         self.da_dung = 0.0
+        self.tran_loi_goi = int(tran_loi_goi)  # cho agy (Gemini): không có USD, đếm lời gọi; 0 là không giới hạn
+        self.so_loi_goi = 0
         self._khoa = threading.Lock()
+
+    def dem_loi_goi(self) -> int:
+        with self._khoa:
+            self.so_loi_goi += 1
+            if self.tran_loi_goi and self.so_loi_goi > self.tran_loi_goi:
+                raise RuntimeError(f"Vượt trần lời gọi agy: {self.so_loi_goi} > {self.tran_loi_goi}.")
+            return self.so_loi_goi
 
     def cong(self, usd: float | None) -> float:
         with self._khoa:
@@ -174,3 +183,63 @@ def ghi(ten: str, du_lieu) -> Path:
     p = KQ / ten
     p.write_text(json.dumps(du_lieu, ensure_ascii=False, indent=2), encoding="utf-8")
     return p
+
+
+# ---------- Bộ D2 (Odoo) và agent đóng vai ----------
+D2 = GOC.parent / "du-lieu" / "d2"
+SAO_MAI_DAP_AN = GOC.parent / "du-lieu" / "sao-mai"
+
+
+def nap_d2(thu_muc_du_lieu: Path, bo: str = "d2") -> list[str]:
+    """Tạo bộ D2 trong `thu_muc_du_lieu`: tài liệu Odoo (paper/du-lieu/d2/tai-lieu/*.md) và schema odoo-schema.sql, qua
+    đúng hàm của Studio. Trả tên các tài liệu thường (không gồm tệp cấu trúc)."""
+    os.environ["ONTO_DATA"] = str(thu_muc_du_lieu)
+    from studio import cau_truc, sources, store
+    thu_muc_du_lieu.mkdir(parents=True, exist_ok=True)
+    if not (thu_muc_du_lieu / bo / "ontology.json").exists():
+        store.create(bo, "Odoo Community 17 (D2)")
+    ten = []
+    for f in sorted((D2 / "tai-lieu").glob("*.md")):
+        sources.add(bo, f.name, f.read_bytes())
+        ten.append(f.name)
+    sql = D2 / "odoo-schema.sql"
+    cau_truc.luu(bo, "odoo-schema", cau_truc.doc_sql(sql.name, sql.read_bytes()))
+    return ten
+
+
+def goi_agy(prompt: str, *, nhan: str, model: str = "gemini-4-neon-medium", ngansach: "Ngansach | None" = None) -> str:
+    """Một lời gọi Antigravity (Gemini) không tương tác. Chạy trong thư mục tạm rỗng để agent không đụng được repo.
+    agy không trả chi phí: ghi số lời gọi; `ngansach` (nếu có) đếm lời gọi theo trần `tran_loi_goi`."""
+    import tempfile
+    agy = shutil.which("agy") or os.environ.get("AGY_BIN", "")
+    if not agy:
+        raise RuntimeError("Không thấy agy.")
+    if ngansach is not None:
+        ngansach.dem_loi_goi()
+    t0 = time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        proc = subprocess.run([agy, "-p", prompt, "--model", model, "--output-format", "json", "--print-timeout", "900s"],
+                              capture_output=True, text=True, timeout=1000, cwd=tmp)
+    out = None
+    for dong in reversed(proc.stdout.strip().splitlines()):
+        try:
+            out = json.loads(dong)
+            break
+        except ValueError:
+            continue
+    if out is None:
+        raise RuntimeError(f"agy lỗi (mã {proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
+    if out.get("status") == "ERROR" or out.get("error"):
+        raise RuntimeError(f"agy báo lỗi: {str(out.get('error'))[:400]}")
+    SO_GOI.append({"nhan": nhan, "model": [model], "chi_phi_usd": None, "giay": round(time.time() - t0, 1),
+                   "ky_tu_prompt": len(prompt)})
+    return out.get("response") or ""
+
+
+def runner_vai(ho: str, ngansach: "Ngansach", *, nhan: str, model: str = "") -> Callable[[str], str]:
+    """Runner cho agent đóng vai: họ "claude" (claude -p, đo USD) hoặc "gemini" (agy -p, đếm lời gọi)."""
+    if ho == "claude":
+        return ngansach.runner(model or None, nhan=nhan)
+    if ho == "gemini":
+        return lambda p: goi_agy(p, nhan=nhan, model=model or "gemini-4-neon-medium", ngansach=ngansach)
+    raise ValueError(f"Họ model không hợp lệ: {ho}")

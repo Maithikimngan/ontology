@@ -15,7 +15,7 @@ Bộ có 5 miền: `tai_chinh` (account), `nhan_su` (hr), `ban_hang` (sale_manag
 | `tai-lieu/<mien>-<chu-de>.md` | 20 trang hướng dẫn của Odoo (4 trang mỗi miền), chuyển từ `.rst` sang markdown, mỗi trang không quá khoảng 8000 ký tự. Văn bản tiếng Anh, giấy phép CC BY-SA 4.0 |
 | `nguon.md` | Nguồn từng tệp (đường dẫn, commit của repo documentation), những gì đã cắt, danh sách bảng và lý do chọn, kết quả kiểm câu trích |
 | `dap_an_mien.json` | `{"tai_lieu": {tệp: miền}, "bang": {bảng: miền}}`. Bảng dùng chung (`res_*`, `product_*`, `uom_uom`, `crm_team*`) có miền là `chung` |
-| `dap_an_anh_xa.json` | 100 cặp `{khai_niem, tep, cau_trich, cot}`, mỗi miền 20 cặp. `cau_trich` là câu có nguyên văn trong `tep`. `cot` có dạng `bang` hoặc `bang.cot` và có trong `odoo-schema.sql` |
+| `dap_an_anh_xa.json` | 110 cặp `{khai_niem, tep, cau_trich, cot}`: 100 cặp soạn trước (mỗi miền 20) và 10 cặp lấy từ câu cài lệch (có thêm khoá `nguon`). `cau_trich` là câu có nguyên văn trong `tep`. `cot` có dạng `bang` hoặc `bang.cot` và có trong `odoo-schema.sql` |
 | `lech_cai_san.json` | 10 chỗ tài liệu ↔ database lệch do bộ dữ liệu cài vào, mỗi miền 2 chỗ, thuộc 3 loại `gia_tri`, `bat_buoc`, `dinh_dang`. Mỗi mục có: tệp, dòng, câu trích sau khi sửa, cột, dòng cấu trúc mong đợi, bản gốc trước khi sửa, mô tả |
 
 ## `sao-mai/`: bộ mẫu Sao Mai
