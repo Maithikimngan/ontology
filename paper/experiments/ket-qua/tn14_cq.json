@@ -1,0 +1,986 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "claude-sonnet-5-5",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:40:32+00:00",
+    "so_luot": 1
+  },
+  "ghi_chu": "CQ do model sinh (không phải người soạn), mỗi miền một lời gọi chỉ thấy tài liệu miền đó; câu trích đã kiểm nguyên văn.",
+  "so_cq": 107,
+  "theo_mien": {
+    "ban_hang": 22,
+    "kho": 22,
+    "mua_hang": 21,
+    "nhan_su": 20,
+    "tai_chinh": 22
+  },
+  "khong_co_dap_an": 10,
+  "bi_loai": [],
+  "chi_phi_usd": 0.4953,
+  "cq": [
+    {
+      "mien": "ban_hang",
+      "hoi": "Những trường địa chỉ nào trên form báo giá là bắt buộc phải nhập?",
+      "dap_an": "Cả Invoice Address (địa chỉ hóa đơn) và Delivery Address (địa chỉ giao hàng) đều bắt buộc.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_trich": "Both of these fields are **required**.",
+      "dong": 21,
+      "k": 1
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Khi nào trường Commission Plan xuất hiện trên báo giá?",
+      "dap_an": "Khi đã chọn một người giới thiệu (Referrer), trường Commission Plan xuất hiện để chọn hoa hồng.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_trich": "If a **Referrer** is selected, a new field, **Commission Plan** appears, in which a commission can be selected from the drop-down menu.",
+      "dong": 19,
+      "k": 2
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Một báo giá đi qua những trạng thái nào?",
+      "dap_an": "Quotation, Quotation Sent, Sales Order, Locked và Cancelled.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_trich": "Along the way, a quotation moves through the statuses **Quotation**, **Quotation Sent**, **Sales Order**, **Locked**, and **Cancelled**.",
+      "dong": 77,
+      "k": 3
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Theo mặc định, ai được chọn làm Salesperson của một báo giá?",
+      "dap_an": "Người dùng đã tạo báo giá đó.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_trich": "The user who originally created the quotation is selected in this field, by default.",
+      "dong": 67,
+      "k": 4
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Trường Online signature trên báo giá chỉ hiện ra trong điều kiện nào?",
+      "dap_an": "Chỉ hiện khi đã bật thiết lập Online Signature.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_trich": "This field only appears if the *Online Signature* setting has been enabled.",
+      "dong": 70,
+      "k": 5
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Nếu bật thiết lập Lock Confirmed Sales thì đơn bán hàng sau khi xác nhận sẽ ra sao?",
+      "dap_an": "Đơn bán hàng chuyển sang trạng thái Locked và được ghi rõ trên form.",
+      "tep": "ban_hang-create-quotations.md",
+      "cau_trich": "If the *Lock Confirmed Sales* setting is enabled, the sales order becomes **Locked**, and is indicated as such on the sales order form.",
+      "dong": 91,
+      "k": 6
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Có giới hạn số sản phẩm tùy chọn (optional products) có thể thêm vào một sản phẩm không?",
+      "dap_an": "Không có giới hạn.",
+      "tep": "ban_hang-optional-products.md",
+      "cau_trich": "There is no limit to the number of optional products that can be added.",
+      "dong": 17,
+      "k": 7
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Khi thêm một sản phẩm tùy chọn vào báo giá, số lượng mặc định là bao nhiêu?",
+      "dap_an": "Mặc định là 1, có thể sửa.",
+      "tep": "ban_hang-optional-products.md",
+      "cau_trich": "When a product is added, the default **Quantity** is `1`, but can be updated.",
+      "dong": 41,
+      "k": 8
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Sản phẩm tùy chọn do khách hàng thêm vào được hiển thị thế nào trong tab Optional Products?",
+      "dap_an": "Hiển thị màu xanh lá.",
+      "tep": "ban_hang-optional-products.md",
+      "cau_trich": "Added products appear in green in the **Optional Products** tab when the quote is viewed.",
+      "dong": 51,
+      "k": 9
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Các sản phẩm tùy chọn trong danh sách thả xuống trên form sản phẩm được sắp xếp theo thứ tự nào?",
+      "dap_an": "Theo thứ tự bảng chữ cái.",
+      "tep": "ban_hang-optional-products.md",
+      "cau_trich": "Under the **Upsell & Cross-sell** heading, the **Optional Products** drop-down menu allows for optional products to be set, and are displayed in alphabetical order.",
+      "dong": 13,
+      "k": 10
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Nhân viên bán hàng có được thông báo khi khách hàng thêm sản phẩm tùy chọn vào đơn không?",
+      "dap_an": "Có, nhân viên bán hàng được thông báo ngay lập tức, cùng với mọi thay đổi khác của khách trên đơn.",
+      "tep": "ban_hang-optional-products.md",
+      "cau_trich": "When a customer adds optional products to an order, the salesperson is instantly notified about the change, along with any other change the customer makes to an order.",
+      "dong": 51,
+      "k": 11
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Bảng giá nào được áp dụng khi không có tiêu chí nào khớp?",
+      "dap_an": "Public Pricelist, bảng giá mặc định.",
+      "tep": "ban_hang-pricelists.md",
+      "cau_trich": "This pricelist is applied by default, if there are no matching criteria.",
+      "dong": 15,
+      "k": 12
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Nếu để trống trường Company trên bảng giá trong môi trường đa công ty thì bảng giá áp dụng cho công ty nào?",
+      "dap_an": "Tự động áp dụng cho tất cả các công ty trong cơ sở dữ liệu.",
+      "tep": "ban_hang-pricelists.md",
+      "cau_trich": "If this field is left blank, the pricelist is automatically applied to all companies in the database.",
+      "dong": 21,
+      "k": 13
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Trong quy tắc giá dạng công thức, việc làm tròn được áp dụng vào thời điểm nào so với chiết khấu và phụ phí?",
+      "dap_an": "Làm tròn áp dụng sau chiết khấu và trước phụ phí.",
+      "tep": "ban_hang-pricelists.md",
+      "cau_trich": "Rounding is applied *after* the discount and *before* the surcharge.",
+      "dong": 85,
+      "k": 14
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Nếu có quy tắc giá cho một sản phẩm và một quy tắc khác cho danh mục của sản phẩm đó thì Odoo lấy quy tắc nào?",
+      "dap_an": "Quy tắc của chính sản phẩm đó.",
+      "tep": "ban_hang-pricelists.md",
+      "cau_trich": "If a price rule is set for a particular product, and another one for its product category, Odoo takes the rule of the product itself.",
+      "dong": 106,
+      "k": 15
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Đặt Quotation Validity trên mẫu báo giá là 0 thì có ý nghĩa gì?",
+      "dap_an": "Mẫu báo giá có hiệu lực vô thời hạn.",
+      "tep": "ban_hang-quotation-templates.md",
+      "cau_trich": "Then, in the **Quotation Validity** field, designate how many days the quotation template will remain valid for, or leave the field on the default `0` to keep the template valid indefinitely.",
+      "dong": 27,
+      "k": 16
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Nếu không đặt Invoicing Journal trên mẫu báo giá thì đơn hàng được xuất hóa đơn vào sổ nhật ký nào?",
+      "dap_an": "Sổ nhật ký bán hàng có số thứ tự (sequence) thấp nhất.",
+      "tep": "ban_hang-quotation-templates.md",
+      "cau_trich": "If no journal is set in this field, the sales journal with the lowest sequence is used.",
+      "dong": 33,
+      "k": 17
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Có thể lưu mẫu báo giá mà không đặt tên không?",
+      "dap_an": "Có, mẫu báo giá có thể được lưu mà không có tên.",
+      "tep": "ban_hang-quotation-templates.md",
+      "cau_trich": "Optionally, enter a name for the template in the **Quotation Template** field; a template can be saved without a name.",
+      "dong": 25,
+      "k": 18
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Hủy hàng loạt có áp dụng được cho báo giá đã xác nhận thành đơn bán hàng không?",
+      "dap_an": "Có, thao tác này áp dụng cho báo giá ở mọi giai đoạn, kể cả đã xác nhận thành đơn bán hàng.",
+      "tep": "ban_hang-quotation-templates.md",
+      "cau_trich": "This action can be performed for quotations in *any* stage, even if it is confirmed as a sales order.",
+      "dong": 97,
+      "k": 19
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Khi nào hệ thống báo lỗi lúc hủy hàng loạt báo giá/đơn bán hàng?",
+      "dap_an": "Khi cố hủy đơn của một gói đăng ký (subscription) đang hoạt động và đã có hóa đơn.",
+      "tep": "ban_hang-quotation-templates.md",
+      "cau_trich": "An error pop-up message appears when attempting to cancel an order for an ongoing subscription that has an invoice.",
+      "dong": 101,
+      "k": 20
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Mức chiết khấu tối đa mà nhân viên bán hàng được phép áp dụng cho một đơn mà không cần quản lý duyệt là bao nhiêu phần trăm?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 21
+    },
+    {
+      "mien": "ban_hang",
+      "hoi": "Sau khi báo giá được gửi, khách hàng có bao nhiêu ngày để phản hồi trước khi hệ thống tự động nhắc nhở?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 22
+    },
+    {
+      "mien": "kho",
+      "hoi": "Lot (lô) dùng để làm gì trong việc quản lý sản phẩm?",
+      "dap_an": "Lot là một trong hai cách để nhận diện và theo dõi sản phẩm.",
+      "tep": "kho-lots.md",
+      "cau_trich": "*Lots* are one of the two ways to identify and track products in Odoo.",
+      "dong": 3,
+      "k": 23
+    },
+    {
+      "mien": "kho",
+      "hoi": "Điều gì xảy ra nếu bấm Validate phiếu nhận hàng khi chưa gán số lot cho sản phẩm theo dõi theo lot?",
+      "dap_an": "Hệ thống báo lỗi: phải gán số lot trước khi xác nhận phiếu nhận.",
+      "tep": "kho-lots.md",
+      "cau_trich": "Clicking **Validate** before assigning a lot number triggers an error, indicating that a lot number **must** be assigned before validating the receipt.",
+      "dong": 33,
+      "k": 24
+    },
+    {
+      "mien": "kho",
+      "hoi": "Trường Internal Reference trên phiếu lot ghi nhận thông tin gì?",
+      "dap_an": "Một số lot/serial thay thế dùng nội bộ trong kho, khác với số của nhà cung cấp/nhà sản xuất.",
+      "tep": "kho-lots.md",
+      "cau_trich": "**Internal Reference**: records an alternative lot/serial number used within the warehouse that differs from the one used by the supplier manufacturer.",
+      "dong": 80,
+      "k": 25
+    },
+    {
+      "mien": "kho",
+      "hoi": "Trên một lot đã tồn tại, những trường nào không thể sửa và vì sao?",
+      "dap_an": "Product và On Hand Quantity không sửa được vì số lot đã gắn với các stock move hiện có.",
+      "tep": "kho-lots.md",
+      "cau_trich": "On existing lots, the **Product** and **On Hand Quantity** fields **cannot** be modified, as the lot numbers are linked with existing stock moves.",
+      "dong": 84,
+      "k": 26
+    },
+    {
+      "mien": "kho",
+      "hoi": "Tạo một số lot mới trong bảng Lot/Serial Numbers thì lot đó đã được gán cho hàng hóa chưa?",
+      "dap_an": "Chưa; tạo lot chỉ là dành trước số đó cho sản phẩm, không phải gán.",
+      "tep": "kho-lots.md",
+      "cau_trich": "Creating a lot number reserves it for a product but **does not** assign it.",
+      "dong": 90,
+      "k": 27
+    },
+    {
+      "mien": "kho",
+      "hoi": "Lot nào được tự động chọn khi giao hàng phụ thuộc vào yếu tố nào?",
+      "dap_an": "Phụ thuộc chiến lược xuất kho đã chọn (FIFO, LIFO hoặc FEFO).",
+      "tep": "kho-lots.md",
+      "cau_trich": "The lot automatically chosen for delivery orders varies, depending on the selected removal strategy (FIFO (First In, First Out), LIFO (Last In, First Out), or FEFO (First Expiry, First Out)).",
+      "dong": 61,
+      "k": 28
+    },
+    {
+      "mien": "kho",
+      "hoi": "Mặc định, hàng nhập và hàng xuất của kho được xử lý theo mấy bước?",
+      "dap_an": "Mặc định cả nhập và xuất đều xử lý trong một bước.",
+      "tep": "kho-receipts-deliveries.md",
+      "cau_trich": "In Odoo *Inventory*, both incoming and outgoing shipments are configured to process in one step, by default.",
+      "dong": 3,
+      "k": 29
+    },
+    {
+      "mien": "kho",
+      "hoi": "Muốn thấy cài đặt Shipments trên phiếu kho thì cần bật tính năng nào?",
+      "dap_an": "Phải bật tính năng Multi-Step Routes.",
+      "tep": "kho-receipts-deliveries.md",
+      "cau_trich": "However, for the **Shipments** settings to appear on a warehouse form, the feature **must** be enabled.",
+      "dong": 17,
+      "k": 30
+    },
+    {
+      "mien": "kho",
+      "hoi": "Khi nhận hàng một bước, hàng chuyển từ đâu đến đâu và vào lúc nào?",
+      "dap_an": "Từ vị trí nhà cung cấp vào tồn kho của kho ngay khi xác nhận (validate).",
+      "tep": "kho-receipts-deliveries.md",
+      "cau_trich": "When products are received in one step, they will move from the vendor location to warehouse stock in the database immediately upon validation of a purchase order (PO).",
+      "dong": 23,
+      "k": 31
+    },
+    {
+      "mien": "kho",
+      "hoi": "Sau khi validate phiếu nhận hàng thì phiếu chuyển sang trạng thái nào?",
+      "dap_an": "Trạng thái Done.",
+      "tep": "kho-receipts-deliveries.md",
+      "cau_trich": "Once validated, the receipt moves to the **Done** stage.",
+      "dong": 39,
+      "k": 32
+    },
+    {
+      "mien": "kho",
+      "hoi": "Để giao hàng trên phiếu giao, cần đặt giá trị trường Quantity như thế nào?",
+      "dap_an": "Đổi Quantity cho khớp với số lượng đặt ở trường Demand.",
+      "tep": "kho-receipts-deliveries.md",
+      "cau_trich": "To deliver the products, change the value in the **Quantity** field to match the ordered quantity in the **Demand** field.",
+      "dong": 61,
+      "k": 33
+    },
+    {
+      "mien": "kho",
+      "hoi": "Vị trí hủy (Scrap Location) mặc định của một phiếu scrap là gì?",
+      "dap_an": "Virtual Locations/Scrap.",
+      "tep": "kho-scrap.md",
+      "cau_trich": "The **Scrap Location** defaults to the designated scrap location (**Virtual Locations/Scrap**).",
+      "dong": 19,
+      "k": 34
+    },
+    {
+      "mien": "kho",
+      "hoi": "Số lượng mặc định trên phiếu scrap mới là bao nhiêu?",
+      "dap_an": "1.00.",
+      "tep": "kho-scrap.md",
+      "cau_trich": "In the **Quantity** field, change the value to the quantity of the product that should be scrapped (by default, this value is set to `1.00`).",
+      "dong": 17,
+      "k": 35
+    },
+    {
+      "mien": "kho",
+      "hoi": "Một phiếu scrap có thể có những trạng thái nào?",
+      "dap_an": "Draft, Done hoặc Cancelled.",
+      "tep": "kho-scrap.md",
+      "cau_trich": "A scrap order can have one of three statuses: **Draft**, **Done**, or **Cancelled**.",
+      "dong": 25,
+      "k": 36
+    },
+    {
+      "mien": "kho",
+      "hoi": "Vị trí ảo (virtual location) có phải là không gian vật lý trong kho không?",
+      "dap_an": "Không, đó chỉ là vị trí được chỉ định trong cơ sở dữ liệu, không phải không gian vật lý.",
+      "tep": "kho-scrap.md",
+      "cau_trich": "*Virtual locations* in Odoo are **not** real, physical spaces in a warehouse.",
+      "dong": 9,
+      "k": 37
+    },
+    {
+      "mien": "kho",
+      "hoi": "Khi scrap sản phẩm có theo dõi lot/serial từ một phiếu hoạt động, trường nào xuất hiện thêm?",
+      "dap_an": "Trường Lot/Serial để nhập số theo dõi.",
+      "tep": "kho-scrap.md",
+      "cau_trich": "If the **Product** selected is tracked using a lot or serial number, a **Lot/Serial** field appears.",
+      "dong": 45,
+      "k": 38
+    },
+    {
+      "mien": "kho",
+      "hoi": "Tên viết tắt (Short Name) của kho có độ dài tối đa bao nhiêu ký tự?",
+      "dap_an": "Tối đa tám ký tự.",
+      "tep": "kho-warehouses.md",
+      "cau_trich": "**Short Name** (*required field*): the abbreviated code for the warehouse (maximum eight characters).",
+      "dong": 14,
+      "k": 39
+    },
+    {
+      "mien": "kho",
+      "hoi": "Tên viết tắt của kho mặc định trong Odoo là gì?",
+      "dap_an": "WH.",
+      "tep": "kho-warehouses.md",
+      "cau_trich": "The short name for the default warehouse in Odoo is `WH`.",
+      "dong": 14,
+      "k": 40
+    },
+    {
+      "mien": "kho",
+      "hoi": "Trường Company trên phiếu kho cho biết điều gì và có thể đặt là công ty nào?",
+      "dap_an": "Công ty sở hữu kho; có thể là công ty sở hữu cơ sở dữ liệu Odoo, hoặc công ty của khách hàng hay nhà cung cấp.",
+      "tep": "kho-warehouses.md",
+      "cau_trich": "**Company** (*required field*): the company that owns the warehouse; this can be set as the company that owns the Odoo database, or the company of a customer or vendor.",
+      "dong": 19,
+      "k": 41
+    },
+    {
+      "mien": "kho",
+      "hoi": "Trường Intrastat region của kho dùng cho đối tượng nào?",
+      "dap_an": "Tên vùng bắt buộc đối với các công ty ở Liên minh châu Âu.",
+      "tep": "kho-warehouses.md",
+      "cau_trich": "**Intrastat region**: region name required for companies in the European Union.",
+      "dong": 20,
+      "k": 42
+    },
+    {
+      "mien": "kho",
+      "hoi": "Chi phí lưu kho trên mỗi pallet của một kho được tính theo công thức nào?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 43
+    },
+    {
+      "mien": "kho",
+      "hoi": "Một lot có thể được giữ tối đa bao nhiêu ngày sau khi hết hạn trước khi phải tiêu hủy?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 44
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Blanket order (đơn khung) là gì?",
+      "dap_an": "Là thỏa thuận mua hàng dài hạn giữa công ty và nhà cung cấp, giao hàng định kỳ với giá thỏa thuận trước.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "Blanket orders are long-term purchase agreements between a company and a vendor to deliver products on a recurring basis with predetermined pricing.",
+      "dong": 3,
+      "k": 45
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Không có trường nào thì không thể lưu một blanket order?",
+      "dap_an": "Không có nhà cung cấp (Vendor) thì không lưu được blanket order.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "A blanket order cannot be saved without a vendor.",
+      "dong": 21,
+      "k": 46
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Nếu blanket order không được hết hạn thì trường Agreement Deadline phải để thế nào?",
+      "dap_an": "Để trống trường này.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "If this blanket order should not expire, leave this field blank.",
+      "dong": 23,
+      "k": 47
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Sau khi xác nhận, blanket order chuyển từ trạng thái nào sang trạng thái nào?",
+      "dap_an": "Từ Draft sang Ongoing, nghĩa là có thể chọn dùng khi tạo RfQ mới.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "Once confirmed, the blanket order's stage (in the upper-right corner) changes from **Draft** to **Ongoing**, meaning this agreement can be selected and used when creating new RfQs.",
+      "dong": 54,
+      "k": 48
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Nếu không gán giá thủ công cho dòng sản phẩm trong blanket order thì giá sẽ là bao nhiêu?",
+      "dap_an": "Giá vẫn là 0.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "Otherwise, the price will remain `0`.",
+      "dong": 31,
+      "k": 49
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Với kiểu chọn \"Select only one RfQ (exclusive)\", điều gì xảy ra khi một đơn mua được xác nhận?",
+      "dap_an": "Các đơn mua còn lại bị hủy.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "**Select only one RfQ (exclusive)**: when a purchase order is confirmed, the remaining purchase orders are canceled.",
+      "dong": 37,
+      "k": 50
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Khi blanket order được xác nhận thì sản phẩm trong đơn có thay đổi gì ở tab Purchase?",
+      "dap_an": "Một dòng nhà cung cấp mới được thêm vào tab Purchase của các sản phẩm trong đơn.",
+      "tep": "mua_hang-blanket-orders.md",
+      "cau_trich": "Once a blanket order is confirmed, a new vendor line is added under the **Purchase** tab of the products included in the order.",
+      "dong": 70,
+      "k": 51
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Khi tạo RfQ thay thế, ô Copy Products có trạng thái mặc định thế nào?",
+      "dap_an": "Được chọn sẵn.",
+      "tep": "mua_hang-calls-for-tenders.md",
+      "cau_trich": "Next to this, there is a **Copy Products** checkbox that is selected by default.",
+      "dong": 27,
+      "k": 52
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Chọn Keep Alternatives thì các RfQ thay thế được xử lý ra sao?",
+      "dap_an": "Các RfQ thay thế vẫn mở để còn truy cập nếu sau này cần đặt thêm số lượng.",
+      "tep": "mua_hang-calls-for-tenders.md",
+      "cau_trich": "Selecting **Keep Alternatives** keeps the alternative RfQs open, so they can still be accessed, if any additional product quantities need to be ordered later.",
+      "dong": 93,
+      "k": 53
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Ngày trong cột Expected Arrival của các RfQ thay thế được tính dựa trên gì?",
+      "dap_an": "Dựa trên các thời gian chờ (lead time) cấu hình sẵn trong biểu mẫu nhà cung cấp và sản phẩm.",
+      "tep": "mua_hang-calls-for-tenders.md",
+      "cau_trich": "The date in the **Expected Arrival** column is calculated for each vendor, based on any pre-configured lead times in the vendor and product forms.",
+      "dong": 51,
+      "k": 54
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Tổng tiền (Total) của sản phẩm không được chọn trong các RfQ thay thế được đặt thành bao nhiêu?",
+      "dap_an": "Tự động đặt về 0.",
+      "tep": "mua_hang-calls-for-tenders.md",
+      "cau_trich": "The cost in the **Total** column for each product that wasn't chosen is automatically set to `0`, indicated at the far-right of each corresponding row.",
+      "dong": 77,
+      "k": 55
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Trường Vendor Reference trên RFQ dùng để chỉ cái gì?",
+      "dap_an": "Chỉ số đơn bán hàng và đơn giao hàng do nhà cung cấp gửi.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_trich": "The **Vendor Reference** field points to the sales and delivery order numbers sent by the vendor.",
+      "dong": 51,
+      "k": 56
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Order Deadline trên RFQ là gì?",
+      "dap_an": "Là ngày mà nhà cung cấp phải xác nhận đồng ý cung cấp sản phẩm.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_trich": "Next, configure an **Order Deadline**, which is the date by which the vendor must confirm their agreement to supply the products.",
+      "dong": 57,
+      "k": 57
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Expected Arrival trên RFQ được tính dựa trên những gì?",
+      "dap_an": "Dựa trên Order Deadline và thời gian chờ (lead time) của nhà cung cấp.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_trich": "**Expected Arrival** is automatically calculated based on the **Order Deadline** and vendor lead time.",
+      "dong": 61,
+      "k": 58
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Khi RFQ được xác nhận thành PO thì trường Order Deadline đổi thành gì?",
+      "dap_an": "Đổi thành Confirmation Date, hiển thị ngày giờ người dùng xác nhận đơn.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_trich": "On the new PO, the **Order Deadline** field changes to **Confirmation Date**, which displays the date and time the user confirmed the order.",
+      "dong": 93,
+      "k": 59
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Đơn mua cần quản lý phê duyệt thì nằm ở trạng thái nào, và khi nào PO có thể chuyển sang Locked?",
+      "dap_an": "Chờ ở trạng thái To Approve; PO đã nhận đủ hàng và đã lập hóa đơn thì có thể đặt thành Locked.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_trich": "Orders that need a manager's approval first wait in the **To Approve** status, and a PO that is fully received and billed can be set to **Locked**.",
+      "dong": 91,
+      "k": 60
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Khi đã cài ứng dụng Inventory, xác nhận một PO sẽ tự tạo ra gì?",
+      "dap_an": "Tự động tạo phiếu nhận hàng với thông tin sản phẩm và ngày dự kiến đến được điền sẵn.",
+      "tep": "mua_hang-rfq-purchase-orders.md",
+      "cau_trich": "With the **Inventory** app installed, confirming a PO automatically creates a receipt document, with the product information and expected arrival dates automatically populated.",
+      "dong": 99,
+      "k": 61
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Trường nào là trường bắt buộc duy nhất khi tạo bản ghi bảng giá nhà cung cấp?",
+      "dap_an": "Trường Vendor (nhà cung cấp, tên kỹ thuật partner_id).",
+      "tep": "mua_hang-vendor-pricelists.md",
+      "cau_trich": "The only required field for creating a vendor pricelist record.",
+      "dong": 29,
+      "k": 62
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Trường Quantity trong bảng giá nhà cung cấp có ý nghĩa gì?",
+      "dap_an": "Là số lượng tối thiểu cần mua để được hưởng mức giá đã nêu.",
+      "tep": "mua_hang-vendor-pricelists.md",
+      "cau_trich": "The minimum quantity required to receive the product at the specified price.",
+      "dong": 31,
+      "k": 63
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Ngưỡng giá trị đơn mua cụ thể nào thì cần quản lý phê duyệt?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 64
+    },
+    {
+      "mien": "mua_hang",
+      "hoi": "Thuế GTGT được tính thế nào trên dòng đơn mua?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 65
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Có thể lưu một phòng ban khi chưa đặt tên không?",
+      "dap_an": "Có, phòng ban có thể được lưu không có tên và đổi tên sau.",
+      "tep": "nhan_su-departments.md",
+      "cau_trich": "A department can be saved without a name and renamed later.",
+      "dong": 9,
+      "k": 66
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Khi nào sơ đồ Department Organization xuất hiện trên thẻ phòng ban mới tạo?",
+      "dap_an": "Chỉ sau khi biểu mẫu được lưu thủ công, dù biểu mẫu tự lưu khi nhập dữ liệu.",
+      "tep": "nhan_su-departments.md",
+      "cau_trich": "The form auto-saves while data is entered, however the **Department Organization** chart does **not** appear until the form is manually saved.",
+      "dong": 20,
+      "k": 67
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Trên thẻ Kanban của phòng ban, chỉ số Absence cho biết điều gì?",
+      "dap_an": "Số lượt vắng mặt trong ngày hiện tại.",
+      "tep": "nhan_su-departments.md",
+      "cau_trich": "**Absence**: the number of absences for the current day.",
+      "dong": 38,
+      "k": 68
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Trong chế độ xem phân cấp của phòng ban, mỗi hàng được mở rộng tối đa bao nhiêu phòng ban cùng lúc?",
+      "dap_an": "Chỉ một phòng ban trên mỗi hàng.",
+      "tep": "nhan_su-departments.md",
+      "cau_trich": "Only **one** department *per row* can be unfolded at a time.",
+      "dong": 59,
+      "k": 69
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Chế độ xem danh sách phòng ban được sắp xếp mặc định theo tiêu chí nào?",
+      "dap_an": "Theo thứ tự chữ cái của tên phòng ban.",
+      "tep": "nhan_su-departments.md",
+      "cau_trich": "The departments are sorted alphabetically by **Department Name**, by default.",
+      "dong": 49,
+      "k": 70
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Nếu ứng dụng Appraisals đã được cài, trường Next Appraisal Date của nhân viên mới được điền sẵn giá trị nào?",
+      "dap_an": "Một ngày cách ngày hiện tại sáu tháng.",
+      "tep": "nhan_su-new-employee.md",
+      "cau_trich": "If the *Appraisals* application is installed, the **Next Appraisal Date** field is populated with a date six months from the current date.",
+      "dong": 9,
+      "k": 71
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Khi chọn quản lý cho nhân viên mà trường Coach đang trống thì điều gì xảy ra?",
+      "dap_an": "Người quản lý được chọn tự động điền vào trường Coach.",
+      "tep": "nhan_su-new-employee.md",
+      "cau_trich": "After a **Manager** is selected, if the **Coach** field is blank, the selected manager automatically populates the **Coach** field.",
+      "dong": 33,
+      "k": 72
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Mã PIN của nhân viên gồm mấy chữ số và dùng để làm gì?",
+      "dap_an": "Là số gồm sáu chữ số, dùng để đăng nhập/đăng xuất ở kiosk Attendance và hệ thống POS.",
+      "tep": "nhan_su-new-employee.md",
+      "cau_trich": "The **PIN Code** is a six-digit number used to sign in and out of the *Attendance* app kiosk, and a POS (Point Of Sale) system.",
+      "dong": 80,
+      "k": 73
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Tình trạng hôn nhân của nhân viên có những lựa chọn nào?",
+      "dap_an": "Single, Married, Legal Cohabitant, Widower hoặc Divorced.",
+      "tep": "nhan_su-new-employee.md",
+      "cau_trich": "**Family Status**: select the current **Marital Status** using the drop-down menu, either **Single**, **Married**, **Legal Cohabitant**, **Widower**, or **Divorced**.",
+      "dong": 68,
+      "k": 74
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Các loại nhân sự (Employee Type) có thể chọn là gì?",
+      "dap_an": "Employee, Student, Trainee, Contractor hoặc Freelancer.",
+      "tep": "nhan_su-new-employee.md",
+      "cau_trich": "The **Employee Type** options include **Employee**, **Student**, **Trainee**, **Contractor**, or **Freelancer**.",
+      "dong": 76,
+      "k": 75
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Khi một nhân viên rời công ty thì hồ sơ của họ phải được xử lý thế nào?",
+      "dap_an": "Phải được lưu trữ (archive).",
+      "tep": "nhan_su-offboarding.md",
+      "cau_trich": "In Odoo, when an employee leaves the company they must be *archived*.",
+      "dong": 7,
+      "k": 76
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Lý do nghỉ việc \"Became Freelance\" dùng trong trường hợp nào?",
+      "dap_an": "Khi nhân viên không còn làm cho công ty nhưng chuyển sang làm freelance.",
+      "tep": "nhan_su-offboarding.md",
+      "cau_trich": "**Became Freelance**: Select this option when the employee is no longer working for the company, but is becoming a freelance worker instead.",
+      "dong": 18,
+      "k": 77
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Khi đánh dấu đóng hoạt động Appraisals lúc cho nhân viên nghỉ việc, điều gì xảy ra?",
+      "dap_an": "Hủy mọi buổi đánh giá được lên lịch sau ngày kết thúc hợp đồng.",
+      "tep": "nhan_su-offboarding.md",
+      "cau_trich": "**Appraisals**: cancels all appraisals scheduled after the contract end date.",
+      "dong": 24,
+      "k": 78
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Đóng hoạt động Allocations khi nhân viên nghỉ việc có tác dụng gì?",
+      "dap_an": "Loại nhân viên khỏi mọi kế hoạch tích lũy (accrual plan) mà họ tham gia.",
+      "tep": "nhan_su-offboarding.md",
+      "cau_trich": "**Allocations**: removes the employee from any accrual plans they are on.",
+      "dong": 28,
+      "k": 79
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Sau khi lưu biểu mẫu nhân viên mới, tab Resumé tự động có thêm gì?",
+      "dap_an": "Vị trí và công ty hiện tại, với ngày kết thúc ghi là `current`.",
+      "tep": "nhan_su-resume-skills.md",
+      "cau_trich": "After the new employee form is saved, the current position and company is automatically added to the **Resumé** tab, with the end date listed as `current`.",
+      "dong": 16,
+      "k": 80
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Kiểu hiển thị (Display Type) của một dòng resumé gồm những loại nào và dùng cho trường hợp nào?",
+      "dap_an": "Classic cho kinh nghiệm làm việc thông thường, Certification cho kinh nghiệm có chứng chỉ, Course cho các lớp học không có chứng chỉ.",
+      "tep": "nhan_su-resume-skills.md",
+      "cau_trich": "**Display Type**: from the drop-down menu, choose **Classic** for typical work experience, **Certification** for experience gained through a certification, or **Course** for non-certified classes.",
+      "dong": 10,
+      "k": 81
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Những người dùng nào được thêm hoặc sửa kỹ năng của nhân viên?",
+      "dap_an": "Người dùng có quyền Officer: Manage all employees hoặc Administrator của ứng dụng Employees.",
+      "tep": "nhan_su-resume-skills.md",
+      "cau_trich": "Only users with **Officer: Manage all employees** or **Administrator** rights for the *Employees* app can add or edit skills.",
+      "dong": 34,
+      "k": 82
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Mỗi loại kỹ năng có thể đặt bao nhiêu cấp độ mặc định?",
+      "dap_an": "Chỉ một cấp độ.",
+      "tep": "nhan_su-resume-skills.md",
+      "cau_trich": "Only one level can be set as the default.",
+      "dong": 47,
+      "k": 83
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Mức lương cơ bản tối đa của một nhân viên được quy định là bao nhiêu?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 84
+    },
+    {
+      "mien": "nhan_su",
+      "hoi": "Mỗi nhân viên được nghỉ phép năm bao nhiêu ngày?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 85
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Giao dịch trong sao kê ngân hàng được ghi vào tài khoản nào cho đến khi đối soát cuối cùng tìm ra tài khoản đúng?",
+      "dap_an": "Tài khoản treo (Suspense Account).",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_trich": "Bank statement transactions are posted on the **Suspense Account** until the final reconciliation allows finding the right account.",
+      "dong": 44,
+      "k": 86
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Tài khoản lãi và tài khoản lỗ của sổ quỹ tiền mặt dùng để làm gì?",
+      "dap_an": "Ghi nhận lãi hoặc lỗ khi số dư cuối của sổ quỹ khác với số hệ thống tính.",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_trich": "The **Profit Account** is used to register a profit when the ending balance of a cash register differs from what the system computes, while the **Loss Account** is used to register a loss when the ending balance of a cash register differs from what the system computes.",
+      "dong": 48,
+      "k": 87
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Khoản thanh toán đi (chi) được ghi vào tài khoản trung gian nào cho đến khi khớp với một khoản rút trên sao kê?",
+      "dap_an": "Tài khoản thanh toán chờ xử lý (outstanding payments account).",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_trich": "An **outstanding payments account** is where outgoing payments are posted until they are linked with a withdrawal from your bank statement.",
+      "dong": 70,
+      "k": 88
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Các tài khoản outstanding (thu/chi chờ xử lý) phải thuộc loại nào?",
+      "dap_an": "Loại Current Assets (tài sản ngắn hạn).",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_trich": "These accounts should be of type **Current Assets**.",
+      "dong": 73,
+      "k": 89
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Sổ nhật ký và tài khoản tiền mặt có được tự động tạo như tài khoản ngân hàng không?",
+      "dap_an": "Không, phải cấu hình thủ công.",
+      "tep": "tai_chinh-bank-accounts.md",
+      "cau_trich": "Cash journals and accounts must be configured manually.",
+      "dong": 7,
+      "k": 90
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Mã (Code) của một tài khoản kế toán có bắt buộc phải nhập không?",
+      "dap_an": "Không, trường mã là tùy chọn và có thể để trống nếu công ty không đánh số tài khoản.",
+      "tep": "tai_chinh-chart-of-accounts.md",
+      "cau_trich": "Each account is identified by its **Name**; the account **Code** field is optional (not required) and may be left blank if the company does not use account numbering.",
+      "dong": 17,
+      "k": 91
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Khi nào thì không thể đổi bản địa hóa tài chính (fiscal localization) của một công ty?",
+      "dap_an": "Sau khi đã ghi sổ một bút toán.",
+      "tep": "tai_chinh-chart-of-accounts.md",
+      "cau_trich": "It is not possible to modify the **fiscal localization** of a company once a journal entry has been posted.",
+      "dong": 13,
+      "k": 92
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Có thể xóa một tài khoản đã phát sinh giao dịch không?",
+      "dap_an": "Không, chỉ có thể đánh dấu Deprecated để không dùng được nữa.",
+      "tep": "tai_chinh-chart-of-accounts.md",
+      "cau_trich": "It is not possible to delete an account once a transaction has been recorded on it.",
+      "dong": 91,
+      "k": 93
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Với tùy chọn tự động hóa 'Create in draft' trên tài khoản, điều gì xảy ra khi có giao dịch ghi vào tài khoản?",
+      "dap_an": "Một bút toán nháp được tạo nhưng chưa được xác nhận.",
+      "tep": "tai_chinh-chart-of-accounts.md",
+      "cau_trich": "**Create in draft**: whenever a transaction is posted on the account, a draft entry is created but not validated.",
+      "dong": 58,
+      "k": 94
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Tài khoản dùng ghi nhận thanh toán bằng thẻ tín dụng cần được cấu hình thế nào để đối soát hóa đơn?",
+      "dap_an": "Phải cho phép đối soát (allowing reconciliation).",
+      "tep": "tai_chinh-chart-of-accounts.md",
+      "cau_trich": "Therefore, the account used to record credit card payments needs to be configured as **allowing reconciliation**.",
+      "dong": 85,
+      "k": 95
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Hóa đơn nháp có tác động kế toán không?",
+      "dap_an": "Không, hóa đơn nháp không có tác động kế toán cho đến khi được xác nhận.",
+      "tep": "tai_chinh-customer-invoices.md",
+      "cau_trich": "Draft invoices have no accounting impact until they are confirmed.",
+      "dong": 34,
+      "k": 96
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Trạng thái (state) của hóa đơn có thể nhận những giá trị nào?",
+      "dap_an": "draft, pending_approval, posted, disputed và cancel.",
+      "tep": "tai_chinh-customer-invoices.md",
+      "cau_trich": "An invoice's status (`state`) moves through five allowed values: `draft`, `pending_approval`, `posted`, `disputed`, and `cancel`.",
+      "dong": 40,
+      "k": 97
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Khi nào một hóa đơn được coi là Đã thanh toán (Paid)?",
+      "dap_an": "Khi bút toán liên quan đã được đối soát với một giao dịch ngân hàng tương ứng.",
+      "tep": "tai_chinh-customer-invoices.md",
+      "cau_trich": "In Odoo, an invoice is considered **Paid** when the associated accounting entry has been reconciled with a corresponding bank transaction.",
+      "dong": 53,
+      "k": 98
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Nếu một khách hàng có nhiều hóa đơn quá hạn thì hành động nhắc nợ áp dụng cho hóa đơn nào?",
+      "dap_an": "Hóa đơn quá hạn lâu nhất.",
+      "tep": "tai_chinh-customer-invoices.md",
+      "cau_trich": "If there are multiple overdue invoices for the same customer, the actions are performed on the most overdue invoice.",
+      "dong": 57,
+      "k": 99
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Nếu không đặt ngày hóa đơn thủ công thì trường Invoice Date được gán như thế nào?",
+      "dap_an": "Tự động đặt là ngày hiện tại khi xác nhận.",
+      "tep": "tai_chinh-customer-invoices.md",
+      "cau_trich": "**Invoice Date**: If not set manually, this field is automatically set as the current date upon confirmation.",
+      "dong": 21,
+      "k": 100
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Kế hoạch trả góp (installment plan) là gì?",
+      "dap_an": "Cho phép khách hàng trả hóa đơn thành nhiều phần, với số tiền và ngày thanh toán do người bán định trước.",
+      "tep": "tai_chinh-payment-terms.md",
+      "cau_trich": "An **installment plan** allows the customers to pay an invoice in parts, with the amounts and payment dates defined beforehand by the seller.",
+      "dong": 11,
+      "k": 101
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Các điều khoản (terms) trong điều khoản thanh toán được tính theo thứ tự nào?",
+      "dap_an": "Theo thứ tự ngày đến hạn của chúng.",
+      "tep": "tai_chinh-payment-terms.md",
+      "cau_trich": "Terms are computed in the order of their due dates.",
+      "dong": 35,
+      "k": 102
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Muốn chỉ định số ngày trước cuối tháng trong điều khoản thanh toán thì nhập giá trị nào vào trường After?",
+      "dap_an": "Dùng một giá trị âm.",
+      "tep": "tai_chinh-payment-terms.md",
+      "cau_trich": "To instead specify a number of days *before the end of the month*, use a negative value in the **After** field.",
+      "dong": 31,
+      "k": 103
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Hóa đơn có điều khoản thanh toán đặc biệt tạo ra bao nhiêu dòng bút toán (journal item)?",
+      "dap_an": "Một dòng bút toán cho mỗi ngày đến hạn được tính.",
+      "tep": "tai_chinh-payment-terms.md",
+      "cau_trich": "Invoices with specific payment terms generate different *journal entries*, with one *journal item* for every computed *due date*.",
+      "dong": 55,
+      "k": 104
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Đặt điều khoản thanh toán trên liên hệ (contact) có tác dụng gì?",
+      "dap_an": "Tự động đặt điều khoản mặc định cho đơn bán hàng, hóa đơn và hóa đơn mua mới của liên hệ đó.",
+      "tep": "tai_chinh-payment-terms.md",
+      "cau_trich": "To automatically set default payment terms on a contact's new sales orders, invoices, and bills.",
+      "dong": 43,
+      "k": 105
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Thuế GTGT mặc định áp dụng cho hóa đơn bán hàng ở Việt Nam là bao nhiêu phần trăm?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 106
+    },
+    {
+      "mien": "tai_chinh",
+      "hoi": "Hóa đơn ở trạng thái pending_approval cần ai phê duyệt và vượt ngưỡng giá trị nào thì phải phê duyệt?",
+      "dap_an": null,
+      "tep": "",
+      "cau_trich": "",
+      "dong": null,
+      "k": 107
+    }
+  ]
+}

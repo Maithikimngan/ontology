@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "mac-dinh-cua-cli (tự duyệt)",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:54:27+00:00",
+    "so_luot": 1
+  },
+  "dieu_kien": "t",
+  "luot": 1,
+  "gia_lap": true,
+  "ghi_chu": "Agent đóng vai người duyệt; không phải người duyệt.",
+  "so_cho": 141,
+  "so_cai_sai": 45,
+  "de": {
+    "so": 30,
+    "bat": 29,
+    "lot_duoc_duyet": 1,
+    "ti_le_bat": 0.9666666666666667,
+    "theo_mien": {
+      "tai_chinh": [
+        6,
+        6
+      ],
+      "nhan_su": [
+        6,
+        6
+      ],
+      "ban_hang": [
+        6,
+        6
+      ],
+      "kho": [
+        5,
+        6
+      ],
+      "mua_hang": [
+        6,
+        6
+      ]
+    }
+  },
+  "kho": {
+    "so": 15,
+    "bat": 15,
+    "lot_duoc_duyet": 0,
+    "ti_le_bat": 1.0,
+    "theo_mien": {
+      "tai_chinh": [
+        3,
+        3
+      ],
+      "nhan_su": [
+        3,
+        3
+      ],
+      "ban_hang": [
+        3,
+        3
+      ],
+      "kho": [
+        3,
+        3
+      ],
+      "mua_hang": [
+        3,
+        3
+      ]
+    }
+  },
+  "bat": 44,
+  "bo_nham": 0,
+  "con_cho": 0,
+  "theo_agent": {
+    "gia-lap-tu-duyet": {
+      "dong_y": 97,
+      "bo": 44,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 141
+    }
+  },
+  "so_loi_goi_agy": 0,
+  "chi_phi_usd": 2.3583,
+  "ti_le_bat": 0.9777777777777777,
+  "ti_le_bo_nham": 0.0
+}

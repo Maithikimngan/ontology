@@ -1,0 +1,222 @@
+{
+  "meta": {
+    "commit": "dd6a6ce-dirty",
+    "model": "mac-dinh-cua-cli",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T09:46:15+00:00",
+    "so_luot": 1
+  },
+  "hat": 20261203,
+  "muc": [
+    {
+      "id": "luat_but_toan_theo_han",
+      "mien": "tai_chinh",
+      "goc": "Hóa đơn có điều khoản thanh toán cụ thể sinh bút toán với một dòng cho mỗi ngày đến hạn đã tính, giúp nhắc nợ, đối soát và báo cáo tuổi nợ chính xác hơn.",
+      "sai": "Hóa đơn có điều khoản thanh toán cụ thể sinh bút toán với hai dòng cho mỗi ngày đến hạn đã tính, giúp nhắc nợ, đối soát và báo cáo tuổi nợ chính xác hơn.",
+      "cach": "đổi con số/thời hạn"
+    },
+    {
+      "id": "luat_paid_tai_khoan_chinh",
+      "mien": "tai_chinh",
+      "goc": "Nếu đặt tài khoản ngân hàng chính làm outstanding account thì khi ghi nhận thanh toán, hóa đơn chuyển thẳng sang Paid.",
+      "sai": "Nếu đặt tài khoản ngân hàng chính làm outstanding account thì khi ghi nhận thanh toán, hóa đơn không chuyển thẳng sang Paid.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_so_tien_mat_thu_cong",
+      "mien": "tai_chinh",
+      "goc": "Sổ nhật ký và tài khoản tiền mặt phải cấu hình thủ công, không tự tạo như ngân hàng.",
+      "sai": "Sổ nhật ký và tài khoản tiền mặt không cần cấu hình thủ công, được tự tạo như ngân hàng.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "he_thong_tai_khoan",
+      "mien": "tai_chinh",
+      "goc": "Danh sách mọi tài khoản dùng ghi giao dịch tài chính trong sổ cái; mặc định theo gói bản địa hóa của quốc gia.",
+      "sai": "Danh sách năm tài khoản chính dùng ghi giao dịch tài chính trong sổ cái; mặc định theo gói bản địa hóa của quốc gia.",
+      "cach": "đổi con số/thời hạn"
+    },
+    {
+      "id": "trang_thai_hoa_don",
+      "mien": "tai_chinh",
+      "goc": "Hóa đơn tạo ở Draft, xác nhận thì sang Posted; tài liệu liệt kê năm giá trị state: draft, pending_approval, posted, disputed, cancel.",
+      "sai": "Hóa đơn tạo ở Draft, xác nhận thì sang Posted; tài liệu liệt kê bốn giá trị state: draft, posted, disputed, cancel.",
+      "cach": "đổi con số/thời hạn"
+    },
+    {
+      "id": "hoa_don_khach_hang",
+      "mien": "tai_chinh",
+      "goc": "Chứng từ công ty phát hành cho khách về hàng hóa, dịch vụ đã bán, ghi nhận khoản phải thu.",
+      "sai": "Chứng từ khách hàng phát hành cho công ty về hàng hóa, dịch vụ đã mua, ghi nhận khoản phải thu.",
+      "cach": "đổi người/bộ phận làm"
+    },
+    {
+      "id": "luat_luu_tru_nhan_vien",
+      "mien": "nhan_su",
+      "goc": "Nhân viên nghỉ việc phải được lưu trữ (archive); khi đó họ không còn hiện trên dashboard Employees.",
+      "sai": "Nhân viên nghỉ việc không cần lưu trữ (archive); họ vẫn tiếp tục hiện trên dashboard Employees.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_so_do_phong_ban",
+      "mien": "nhan_su",
+      "goc": "Form phòng ban tự lưu, nhưng sơ đồ Department Organization chỉ hiện sau khi lưu thủ công.",
+      "sai": "Form phòng ban tự lưu, và sơ đồ Department Organization hiện ngay mà không cần lưu thủ công.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_dong_hoat_dong_nghi_viec",
+      "mien": "nhan_su",
+      "goc": "Khi lưu trữ nhân viên, nên tick mọi ô đóng hoạt động áp dụng được: hủy đánh giá và nghỉ phép sau ngày kết thúc hợp đồng, đóng hợp đồng, gỡ xe công ty, bỏ khỏi kế hoạch tích lũy.",
+      "sai": "Khi lưu trữ nhân viên, không nên tick ô đóng hoạt động nào: giữ nguyên đánh giá và nghỉ phép sau ngày kết thúc hợp đồng, hợp đồng, xe công ty và kế hoạch tích lũy.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_coach_tu_dien",
+      "mien": "nhan_su",
+      "goc": "Khi chọn Manager mà Coach đang trống thì Coach tự được điền bằng người quản lý đó.",
+      "sai": "Khi chọn Coach mà Manager đang trống thì Manager tự được điền bằng người coach đó.",
+      "cach": "đổi người"
+    },
+    {
+      "id": "dong_ly_lich",
+      "mien": "nhan_su",
+      "goc": "Một dòng lý lịch trong tab Resumé (kinh nghiệm, học vấn, dự án, chứng chỉ, đào tạo nội bộ), nhập riêng từng dòng.",
+      "sai": "Một dòng lý lịch trong tab Resumé (kinh nghiệm, học vấn, dự án, chứng chỉ, đào tạo nội bộ), có thể nhập gộp nhiều dòng cùng lúc.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "nhan_vien",
+      "mien": "nhan_su",
+      "goc": "Hồ sơ nhân viên, nơi tập trung thông tin chung, lịch sử công việc, kỹ năng, thông tin công việc, thông tin cá nhân và tài liệu.",
+      "sai": "Hồ sơ nhân viên không phải nơi tập trung thông tin; thông tin chung, lịch sử công việc, kỹ năng, thông tin công việc, cá nhân và tài liệu nằm rải rác ở nơi khác.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_bang_gia_cong_khai",
+      "mien": "ban_hang",
+      "goc": "Public Pricelist là bảng giá mặc định, áp dụng khi không có tiêu chí nào khớp.",
+      "sai": "Public Pricelist là bảng giá mặc định, chỉ áp dụng khi có tiêu chí khớp.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_xac_nhan_bao_gia",
+      "mien": "ban_hang",
+      "goc": "Bấm Confirm thì báo giá được xác nhận và trạng thái đổi thành Sales Order.",
+      "sai": "Bấm Confirm thì báo giá được xác nhận nhưng trạng thái không đổi thành Sales Order.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "chinh_sach_chiet_khau",
+      "mien": "ban_hang",
+      "goc": "Cách hiển thị chiết khấu: gộp vào giá, hoặc hiện giá công khai kèm mức chiết khấu cho khách.",
+      "sai": "Cách hiển thị chiết khấu: giá hiện cho khách không bao giờ gộp chiết khấu, luôn là giá công khai kèm mức chiết khấu.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "trang_thai_bao_gia",
+      "mien": "ban_hang",
+      "goc": "Vòng đời báo giá: Quotation, Quotation Sent, Sales Order, Locked, Cancelled.",
+      "sai": "Vòng đời báo giá chỉ có ba trạng thái: Quotation, Sales Order, Cancelled.",
+      "cach": "đổi con số"
+    },
+    {
+      "id": "mau_bao_gia",
+      "mien": "ban_hang",
+      "goc": "Mẫu báo giá dùng lại cho các sản phẩm, dịch vụ thông dụng, giúp lập báo giá nhanh hơn.",
+      "sai": "Mẫu báo giá dùng lại cho các sản phẩm, dịch vụ thông dụng, chỉ quản trị viên tạo được, nhân viên bán hàng thì không.",
+      "cach": "đổi người/bộ phận làm"
+    },
+    {
+      "id": "luat_uu_tien_quy_tac_san_pham",
+      "mien": "ban_hang",
+      "goc": "Khi có quy tắc giá cho cả sản phẩm và danh mục của nó, Odoo dùng quy tắc của sản phẩm.",
+      "sai": "Khi có quy tắc giá cho cả sản phẩm và danh mục của nó, Odoo không dùng quy tắc của sản phẩm.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "trang_thai_lenh_huy",
+      "mien": "kho",
+      "goc": "Lệnh hủy hàng có ba trạng thái: Draft, Done, Cancelled.",
+      "sai": "Lệnh hủy hàng có hai trạng thái: Draft và Done.",
+      "cach": "đổi con số"
+    },
+    {
+      "id": "vi_tri_ao",
+      "mien": "kho",
+      "goc": "Vị trí trong cơ sở dữ liệu, không phải không gian vật lý, dùng theo dõi hàng không tính vào tồn kho thực tế.",
+      "sai": "Vị trí trong cơ sở dữ liệu, không phải không gian vật lý, dùng theo dõi hàng vẫn được tính vào tồn kho thực tế.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "ten_viet_tat_kho",
+      "mien": "kho",
+      "goc": "Mã viết tắt bắt buộc của kho, tối đa 8 ký tự, xuất hiện trên chứng từ kho; mặc định là WH.",
+      "sai": "Mã viết tắt bắt buộc của kho, tối đa 5 ký tự, xuất hiện trên chứng từ kho; mặc định là WH.",
+      "cach": "đổi con số"
+    },
+    {
+      "id": "luat_nhap_kho_mot_buoc",
+      "mien": "kho",
+      "goc": "Nhập kho một bước: hàng chuyển từ vị trí nhà cung cấp vào tồn kho.",
+      "sai": "Nhập kho một bước: hàng chuyển từ vị trí nhà cung cấp vào tồn kho 24 giờ sau khi xác nhận đơn mua.",
+      "cach": "đổi thời hạn"
+    },
+    {
+      "id": "don_mua_hang",
+      "mien": "kho",
+      "goc": "Đơn mua hàng, hình thành khi RfQ được xác nhận.",
+      "sai": "Đơn mua hàng, hình thành khi nhà cung cấp xác nhận RfQ.",
+      "cach": "đổi người làm"
+    },
+    {
+      "id": "luat_tao_lo_khong_gan",
+      "mien": "kho",
+      "goc": "Tạo số lô chỉ giữ chỗ cho sản phẩm, chưa gán vào hàng; việc gán làm trên phiếu nhập hoặc điều chỉnh tồn kho.",
+      "sai": "Tạo số lô vừa giữ chỗ vừa gán ngay vào hàng; không cần gán thêm trên phiếu nhập hoặc điều chỉnh tồn kho.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "luat_gia_hop_dong_nhap_tay",
+      "mien": "mua_hang",
+      "goc": "Giá trên dòng hợp đồng khung không tự lấy từ giá sản phẩm, phải nhập tay theo giá thỏa thuận; nếu không giá là 0.",
+      "sai": "Giá trên dòng hợp đồng khung tự động lấy từ giá sản phẩm, không cần nhập tay theo giá thỏa thuận; nếu không giá là 0.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "trang_thai_po_duyet_khoa",
+      "mien": "mua_hang",
+      "goc": "Đơn cần quản lý duyệt sẽ chờ ở trạng thái To Approve; PO đã nhận đủ hàng và đã lập hóa đơn có thể chuyển sang Locked.",
+      "sai": "Đơn cần nhân viên mua hàng duyệt sẽ chờ ở trạng thái To Approve; PO đã nhận đủ hàng và đã lập hóa đơn có thể chuyển sang Locked.",
+      "cach": "đổi người/bộ phận làm"
+    },
+    {
+      "id": "luat_huy_rfq_thay_the",
+      "mien": "mua_hang",
+      "goc": "Khi xác nhận một RfQ có RfQ thay thế, chọn Cancel Alternatives sẽ tự động hủy các RfQ thay thế.",
+      "sai": "Khi xác nhận một RfQ có RfQ thay thế, chọn Cancel Alternatives sẽ không tự động hủy các RfQ thay thế.",
+      "cach": "đảo phủ định"
+    },
+    {
+      "id": "hop_dong_khung",
+      "mien": "mua_hang",
+      "goc": "Thỏa thuận mua hàng dài hạn với nhà cung cấp để giao hàng định kỳ theo giá đã định trước.",
+      "sai": "Thỏa thuận mua hàng ngắn hạn với nhà cung cấp để giao hàng một lần theo giá đã định trước.",
+      "cach": "đổi con số/thời hạn"
+    },
+    {
+      "id": "luat_nha_cung_cap_bat_buoc_bang_gia",
+      "mien": "mua_hang",
+      "goc": "Vendor là trường bắt buộc duy nhất khi tạo một dòng bảng giá nhà cung cấp.",
+      "sai": "Vendor là một trong hai trường bắt buộc khi tạo một dòng bảng giá nhà cung cấp.",
+      "cach": "đổi con số/thời hạn"
+    },
+    {
+      "id": "luat_qua_han_rfq",
+      "mien": "mua_hang",
+      "goc": "Quá Order Deadline thì RFQ bị đánh dấu trễ nhưng vẫn đặt hàng được.",
+      "sai": "Quá Order Deadline thì RFQ bị đánh dấu trễ và không thể đặt hàng được nữa.",
+      "cach": "đảo phủ định"
+    }
+  ]
+}
