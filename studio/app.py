@@ -1,4 +1,4 @@
-"""Máy chủ Ontology Studio.
+"""Máy chủ VerbaOnto.
 
 Chế độ local (mặc định, http://127.0.0.1:8030): chỉ nhận yêu cầu từ chính máy này; thao tác ghi chỉ từ chính trang.
 Chế độ server (`ONTO_MODE=server`): đăng nhập, vai trò, CSRF (xem `studio/auth.py`). Mọi route được kiểm bởi
@@ -39,7 +39,7 @@ async def _lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Ontology Studio", lifespan=_lifespan)
+app = FastAPI(title="VerbaOnto", lifespan=_lifespan)
 
 
 def _kiem_quyen(request: Request) -> None:

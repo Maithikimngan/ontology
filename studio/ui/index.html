@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ontology Studio</title>
+<title>VerbaOnto</title>
 <link rel="stylesheet" href="/vendor/fonts.css">
 <script src="/vendor/lucide.min.js"></script>
 <script src="/vendor/cytoscape.min.js"></script>
@@ -288,7 +288,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
 <body>
 <div class="app">
   <header class="titlebar">
-    <div class="brand"><span class="brand-mark"><i data-lucide="network"></i></span><span class="hide-sm">Ontology Studio</span></div>
+    <div class="brand"><span class="brand-mark"><i data-lucide="network"></i></span><span class="hide-sm">VerbaOnto</span></div>
     <div class="doc" id="doc"></div>
     <div class="right">
       <select class="field field-sm only-sm" id="dom-sm" aria-label="Chọn bộ ontology"></select>
@@ -715,7 +715,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
     const l = ((data.lech) || []).find((x) => x.id === i.id);
     const lech = l ? `<div class="flag flag-soft">${icon("file-warning")}<div><b>${esc(LECH[l.tinh_trang] || l.tinh_trang)}</b>
         ${l.tinh_trang === "doi_dong" ? ` Dòng hiện tại: ${esc(l.dong_moi)}.` : ""}
-        <span class="t-caption" style="display:block">${l.con_ban_ghim ? `Bản tài liệu lúc đề xuất vẫn được giữ${canDuyet() ? `: <a class="link" target="_blank" rel="noopener" href="${D()}/ghim/${esc((i.source || {}).sha256 || "")}">mở bản đó</a>` : ""}.` : "Mục này được đề xuất trước khi Studio giữ bản tài liệu theo lượt."}</span></div></div>` : "";
+        <span class="t-caption" style="display:block">${l.con_ban_ghim ? `Bản tài liệu lúc đề xuất vẫn được giữ${canDuyet() ? `: <a class="link" target="_blank" rel="noopener" href="${D()}/ghim/${esc((i.source || {}).sha256 || "")}">mở bản đó</a>` : ""}.` : "Mục này được đề xuất trước khi VerbaOnto giữ bản tài liệu theo lượt."}</span></div></div>` : "";
     // Nhãn NLI: mô hình nhỏ chạy trên máy xét câu trích có nói đúng điều định nghĩa nói không. Chỉ hiện khi không kéo theo.
     const n = i.nli;
     const nliHtml = i.status === "de_xuat" && n && n.nhan !== "keo_theo"
