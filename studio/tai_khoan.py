@@ -102,7 +102,7 @@ def _kiem_ten_hien_thi(ten_hien_thi) -> str:
 
 def _hong(p: Path) -> ValueError:
     return ValueError(f"File tài khoản {p} bị hỏng hoặc không đúng định dạng. Hãy khôi phục từ bản sao lưu; "
-                      "Studio không ghi đè file này.")
+                      "VerbaOnto không ghi đè file này.")
 
 
 def _ban_ghi_hop_le(ten, r) -> bool:
