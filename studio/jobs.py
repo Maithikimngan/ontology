@@ -129,3 +129,17 @@ def start_nli(domain: str, by: str = "nguoi-duyet", mo_hinh=None) -> dict:
                 "message": f"Gắn nhãn {kq['da_gan']} mục, {kq['mau_thuan']} mục câu trích nói ngược định nghĩa"}
 
     return _chay_nen(domain, by, "Bắt đầu gắn nhãn NLI", "nli", f"nli-{domain}", lam)
+
+
+def start_cap_nhat(domain: str, name: str, runner=None, by: str = "nguoi-duyet") -> dict:
+    """Đối chiếu mục với bản mới của tài liệu `name` và đề xuất trên vùng đổi, ở nền."""
+    def lam(progress) -> dict:
+        kw = {"progress": progress}
+        if runner:
+            kw["runner"] = runner
+        kq = extract.cap_nhat(domain, name, **kw)
+        message = (f"{kq['muc_mat_trich']} mục mất câu trích về hàng duyệt, {kq['muc_doi_dong']} mục đổi dòng, "
+                   f"{kq['added']} mục mới, {kq['thay']} mục đề xuất lại")
+        return {"state": "xong", "loai": "cap_nhat", "result": kq, "message": message, "tai_lieu": name}
+
+    return _chay_nen(domain, by, f"Bắt đầu cập nhật theo bản mới của {name}", "cap_nhat", f"cap-nhat-{domain}", lam)
