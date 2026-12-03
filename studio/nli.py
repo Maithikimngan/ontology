@@ -100,7 +100,7 @@ def gan_nli(domain: str, ids: list[str] | None = None, *, mo_hinh: MoHinh | None
     can = set(ids) if ids is not None else None
     chon = [i for i in doc["items"]
             if "nli" not in i and i.get("status") != "da_bo" and (i.get("source") or {}).get("quote")
-            and not str(i["source"].get("file") or "").endswith(DUOI_CAU_TRUC)
+            and not str(i["source"].get("file") or "").endswith(DUOI_CAU_TRUC) and i.get("kind") != "anh_xa"
             and (can is None or i["id"] in can)]
     gt = [gia_thuyet(i, theo_ma) for i in chon]
     kq = phan_loai([(i["source"]["quote"], h) for i, h in zip(chon, gt)], mo_hinh=mo_hinh)

@@ -225,8 +225,11 @@ def test_cookie_insecure(server, monkeypatch):
 def test_cookie_sua_mot_ky_tu(server):
     v, h = _phien("xem1")
     assert server.get("/api/domains", headers=h).status_code == 200
+    b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
     for i in (0, len(v) // 2, len(v) - 1):
-        doi = v[:i] + ("A" if v[i] != "A" else "B") + v[i + 1:]
+        # Lật bit cao nhất của ký tự base64: ký tự cuối của chuỗi không đệm có vài bit thấp chỉ để đệm, đổi "B" thành
+        # "A" ở đó không đổi byte nào sau khi giải mã (test cũ hỏng ngẫu nhiên khoảng 1/3 lần vì vậy).
+        doi = v[:i] + (b64[b64.index(v[i]) ^ 32] if v[i] in b64 else "A") + v[i + 1:]
         assert server.get("/api/domains", headers={"cookie": f"{auth.COOKIE}={doi}"}).status_code == 401, i
 
 

@@ -25,7 +25,9 @@ import yaml
 from . import sources
 from .config import atomic_write, data_dir, domain_dir
 
-KINDS = ("thuc_the", "thuoc_tinh", "quan_he", "trang_thai", "luat", "quy_dinh")
+KINDS = ("thuc_the", "thuoc_tinh", "quan_he", "trang_thai", "luat", "quy_dinh", "anh_xa")
+# Ánh xạ mục nghiệp vụ ↔ bảng/cột. Chỉ tạo qua `extract.them_anh_xa` (hai căn cứ), không qua `propose`.
+TRUONG_ANH_XA = ("muc", "cot", "source_ct")
 CERTAINTY = ("chac", "can_doi_chieu", "mau_thuan")
 ACTIONS = ("dong_y", "sua", "bo", "mo_lai")
 QUYET_DINH_DUYET = ("dong_y", "sua", "bo")
@@ -75,7 +77,7 @@ def _save(domain: str, doc: dict[str, Any]) -> None:
     atomic_write(domain_dir(domain) / "approved.yaml", export_yaml(domain, doc))
 
 
-TRUONG_DE_XUAT_LAI = ("kind", "name", "definition", "certainty", "note", "source", "from", "to")
+TRUONG_DE_XUAT_LAI = ("kind", "name", "definition", "certainty", "note", "source", "from", "to") + TRUONG_ANH_XA
 
 
 class DaDoi(ValueError):
@@ -114,6 +116,9 @@ def add_items(domain: str, items: list[dict], *, thay_the: set[str] | frozenset[
                     if it.get("kind") != "quan_he":
                         cu.pop("from", None)
                         cu.pop("to", None)
+                    if it.get("kind") != "anh_xa":
+                        for k in TRUONG_ANH_XA:
+                            cu.pop(k, None)
                     cu.pop("review_note", None)  # căn cứ cũ viết cho chữ cũ
                     cu.pop("nli", None)
                     if cu.get("name") != ten_cu:
@@ -459,6 +464,13 @@ def export_yaml(domain: str, doc: Optional[dict] = None) -> str:
     out = {"domain": doc.get("domain", domain), "title": doc.get("title", domain),
            "classes": pick("thuc_the"), "attributes": pick("thuoc_tinh"), "relations": relations,
            "states": pick("trang_thai"), "rules": pick("luat"), "regulations": pick("quy_dinh")}
+    # Khoá chỉ có khi có ánh xạ, để YAML của bộ không có ánh xạ giữ nguyên như trước.
+    mappings = [{"id": k, "item": v["muc"], "column": v["cot"], **base(v),
+                 "structure_source": f"{v['source_ct'].get('file')}:{v['source_ct'].get('line')}"}
+                for k, v in ok.items() if v["kind"] == "anh_xa" and v.get("muc") in ok
+                and isinstance(v.get("source_ct"), dict)]
+    if mappings:
+        out["mappings"] = mappings
     return yaml.safe_dump(out, allow_unicode=True, sort_keys=False)
 
 
@@ -476,12 +488,19 @@ def versions(domain: str) -> list[dict]:
 SNAPSHOT_FIELDS = ("kind", "name", "definition", "certainty", "note", "from", "to", "review_note", "source")
 
 
+def _con_dau(v: dict, snap: dict[str, dict]) -> bool:
+    if v.get("kind") == "quan_he":
+        return v.get("from") in snap and v.get("to") in snap
+    if v.get("kind") == "anh_xa":
+        return v.get("muc") in snap
+    return True
+
+
 def bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
-    """Bỏ quan hệ có đầu (from/to) không nằm trong ảnh chụp. Bản chốt cũ có thể còn quan hệ treo như vậy.
-    Lặp tới khi không bỏ thêm được gì: quan hệ trỏ tới một quan hệ vừa bị bỏ cũng thành treo."""
+    """Bỏ quan hệ có đầu (from/to), và ánh xạ có mục (muc), không nằm trong ảnh chụp. Bản chốt cũ có thể còn mục treo
+    như vậy. Lặp tới khi không bỏ thêm được gì: quan hệ trỏ tới một quan hệ vừa bị bỏ cũng thành treo."""
     while True:
-        kept = {k: v for k, v in snap.items()
-                if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
+        kept = {k: v for k, v in snap.items() if _con_dau(v, snap)}
         if len(kept) == len(snap):
             return kept
         snap = kept
@@ -490,7 +509,10 @@ def bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
 def snapshot_of(doc: dict) -> dict[str, dict]:
     """Ảnh chụp các mục đã duyệt, chỉ giữ SNAPSHOT_FIELDS; quan hệ chỉ giữ khi cả hai đầu cùng đã duyệt.
     Dùng chung cho freeze và cho diff khi so với hiện tại, để hai nơi không lệch nhau."""
-    snap = {k: {f: v.get(f) for f in SNAPSHOT_FIELDS} for k, v in approved(doc).items()}
+    # Trường của ánh xạ chỉ thêm khi mục có, để ảnh chụp của mục thường giữ đúng dạng cũ (freeze so ảnh chụp với bản
+    # trước; thêm khoá rỗng sẽ làm bộ không đổi gì cũng ra bản mới).
+    snap = {k: {**{f: v.get(f) for f in SNAPSHOT_FIELDS}, **{f: v[f] for f in TRUONG_ANH_XA if f in v}}
+            for k, v in approved(doc).items()}
     for k, v in snap.items():
         # Mục đã duyệt mà còn cờ mở: bản chốt mang theo các chỗ nói khác, để agent đọc mục này thấy được.
         mo = [{"file": f["source"]["file"], "line": f["source"]["line"], "quote": f["source"]["quote"],
@@ -551,7 +573,8 @@ def diff(domain: str, a: int, b: Optional[int] = None) -> dict:
     changed = []
     for k in new:
         if k in old:
-            fields = [f for f in ("name", "definition", "from", "to") if (old[k].get(f) or "") != (new[k].get(f) or "")]
+            fields = [f for f in ("name", "definition", "from", "to", "muc", "cot")
+                      if (old[k].get(f) or "") != (new[k].get(f) or "")]
             doi = {f: [old[k].get(f), new[k].get(f)] for f in fields}
             # Cảnh báo agent nhận kèm mục cũng là thứ đổi giữa hai bản: có cờ mới chưa xem, hoặc cờ đã được xử lý.
             if (old[k].get("noi_khac") or []) != (new[k].get("noi_khac") or []):
