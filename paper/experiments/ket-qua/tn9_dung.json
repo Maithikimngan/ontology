@@ -18,15 +18,17 @@
         "so_loai": 0
       },
       "c": {
-        "da_duyet": 162,
-        "bo_qua_mau_thuan": 6,
+        "da_duyet": 168,
         "phien_ban": 1,
+        "so_muc_chot": 168,
+        "mau_thuan_mo": 6,
         "tong_muc": 168
       },
       "c-trich": {
-        "da_duyet": 162,
-        "bo_qua_mau_thuan": 6,
+        "da_duyet": 168,
         "phien_ban": 1,
+        "so_muc_chot": 168,
+        "mau_thuan_mo": 6,
         "tong_muc": 168,
         "muc_them": 168,
         "muc_khong_luu_duoc": 0
@@ -43,15 +45,17 @@
         "so_loai": 0
       },
       "c": {
-        "da_duyet": 138,
-        "bo_qua_mau_thuan": 7,
+        "da_duyet": 145,
         "phien_ban": 1,
+        "so_muc_chot": 145,
+        "mau_thuan_mo": 7,
         "tong_muc": 145
       },
       "c-trich": {
-        "da_duyet": 138,
-        "bo_qua_mau_thuan": 7,
+        "da_duyet": 145,
         "phien_ban": 1,
+        "so_muc_chot": 145,
+        "mau_thuan_mo": 7,
         "tong_muc": 145,
         "muc_them": 145,
         "muc_khong_luu_duoc": 0
@@ -68,19 +72,32 @@
         "so_loai": 0
       },
       "c": {
-        "da_duyet": 143,
-        "bo_qua_mau_thuan": 5,
+        "da_duyet": 148,
         "phien_ban": 1,
+        "so_muc_chot": 148,
+        "mau_thuan_mo": 5,
         "tong_muc": 148
       },
       "c-trich": {
-        "da_duyet": 143,
-        "bo_qua_mau_thuan": 5,
+        "da_duyet": 148,
         "phien_ban": 1,
+        "so_muc_chot": 148,
+        "mau_thuan_mo": 5,
         "tong_muc": 148,
         "muc_them": 148,
         "muc_khong_luu_duoc": 0
       }
+    }
+  ],
+  "dung_lai_phai_sinh": [
+    {
+      "commit": "bb0f3e2-dirty",
+      "luc": "2026-12-03T02:12:56+00:00",
+      "luot": [
+        1,
+        2,
+        3
+      ]
     }
   ]
 }
