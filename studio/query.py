@@ -142,8 +142,14 @@ def xem_muc(bo: str, ma: str, phien_ban: int | None = None) -> dict:
     if v.get("noi_khac") and os.environ.get("ONTO_AN_CANH_BAO") != "1":
         # Lúc chốt mục này còn chỗ tài liệu khác nói khác mà chưa ai xem: agent phải biết để không trả lời chắc chắn.
         r["canh_bao"] = "Có tài liệu khác nói khác mục này và chưa được người duyệt xem lại."
-        r["noi_khac"] = [{"tep": x.get("file"), "dong": x.get("line"), "trich": x.get("quote"),
-                          "ghi_chu": x.get("note") or ""} for x in v["noi_khac"]]
+        nk_ds = []
+        for x in v["noi_khac"]:
+            nk: dict = {"tep": x.get("file"), "dong": x.get("line"), "trich": x.get("quote"),
+                        "ghi_chu": x.get("note") or ""}
+            if isinstance(x.get("source_ct"), dict) and x["source_ct"]:
+                nk["dong_cau_truc"] = _nguon({"source": x["source_ct"]})
+            nk_ds.append(nk)
+        r["noi_khac"] = nk_ds
     if v.get("kind") == "quan_he":
         r["tu"], r["den"] = _dau(snap, v["from"]), _dau(snap, v["to"])
     if v.get("kind") == "anh_xa":

@@ -217,7 +217,17 @@ def add_flags(domain: str, flags: list[dict]) -> dict[str, int]:
         co = doc.setdefault("flags", [])
         added = skipped = 0
         for f in flags:
-            if f.get("loai"):
+            if f.get("loai") == "lech_cau_truc":
+                q_tl = sources._norm((f.get("source") or {}).get("quote") or "")
+                q_ct = (f.get("source_ct") or {}).get("quote") or ""
+                trung = any(
+                    c["item"] == f["item"]
+                    and c.get("loai") == "lech_cau_truc"
+                    and sources._norm((c.get("source") or {}).get("quote") or "") == q_tl
+                    and ((c.get("source_ct") or {}).get("quote") or "") == q_ct
+                    for c in co
+                )
+            elif f.get("loai"):
                 # Cờ có loại (tài liệu đổi): một cờ cho mỗi bản tài liệu, không so câu trích (câu trích là câu cũ).
                 trung = any(c["item"] == f["item"] and c.get("loai") == f["loai"]
                             and c["source"].get("sha256") == f["source"].get("sha256") for c in co)
@@ -539,8 +549,14 @@ def snapshot_of(doc: dict) -> dict[str, dict]:
             for k, v in approved(doc).items()}
     for k, v in snap.items():
         # Mục đã duyệt mà còn cờ mở: bản chốt mang theo các chỗ nói khác, để agent đọc mục này thấy được.
-        mo = [{"file": f["source"]["file"], "line": f["source"]["line"], "quote": f["source"]["quote"],
-               "note": f.get("note", "")} for f in co_mo(doc, k)]
+        mo = []
+        for f in co_mo(doc, k):
+            nk: dict[str, Any] = {"file": f["source"]["file"], "line": f["source"]["line"],
+                                  "quote": f["source"]["quote"], "note": f.get("note", "")}
+            sct = f.get("source_ct")
+            if isinstance(sct, dict) and sct:
+                nk["source_ct"] = {"file": sct.get("file"), "line": sct.get("line"), "quote": sct.get("quote")}
+            mo.append(nk)
         if mo:
             v["noi_khac"] = mo
     return bo_quan_he_treo(snap)

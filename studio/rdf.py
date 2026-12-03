@@ -100,6 +100,8 @@ def version_ttl(domain: str, n: int, *, co_so: str = "urn:onto:") -> str:
         for k in v.get("noi_khac") or []:
             if isinstance(k, dict):
                 g.add((s, os.conflictingExcerpt, _excerpt(g, os, k, k.get("note"))))
+                if isinstance(k.get("source_ct"), dict) and k["source_ct"]:
+                    g.add((s, os.conflictingExcerpt, _excerpt(g, os, k["source_ct"], k.get("note"))))
     return g.serialize(format="turtle")
 
 

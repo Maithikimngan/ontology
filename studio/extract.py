@@ -577,6 +577,277 @@ def de_xuat_anh_xa(domain: str, *, runner: Callable[[str], str] | None = None, d
             "rejected": res["rejected"]}
 
 
+_KIEU_LECH = frozenset({"gia_tri", "bat_buoc", "dinh_dang", "khac"})
+_KHONG_BAT_BUOC = re.compile(
+    r"(?i)\b(?:không\s+bắt\s+buộc|tuỳ\s+chọn|tùy\s+chọn|có\s+thể\s+để\s+trống"
+    r"|optional|not\s+required|can\s+be\s+left\s+empty)\b"
+)
+_BAT_BUOC = re.compile(
+    r"(?i)(?<!không\s)(?<!not\s)\b(?:bắt\s+buộc|phải\s+có|required|mandatory)\b"
+)
+_DO_DAI_COT = re.compile(r"(?i)\bN?(?:VAR)?CHAR\s*\(\s*(\d+)\s*\)")
+_KIEU_INT = re.compile(r"(?i)\b(?:SMALLINT|INTEGER|INT)\b")
+_SO_KY_TU = re.compile(
+    r"(?i)\b(\d+)\s*(?:-|\s)?(?:chữ\s+số|ký\s+tự|kí\s+tự"
+    r"|số(?!\s+(?:lượng|liệu|hiệu|thứ|tiền|dư|ngày|tháng|năm|lần|mục|bản|tờ|hồ))"
+    r"|digits?|characters?|chars?)\b"
+)
+
+PROMPT_LECH = """Bạn là kỹ sư tri thức. So sánh từng cặp (đoạn tài liệu nghiệp vụ, dòng cấu trúc cột database) dưới đây để tìm chỗ HAI BÊN NÓI KHÁC NHAU không thể cùng đúng:
+- "gia_tri": tài liệu liệt kê danh sách giá trị/trạng thái khác với danh sách "giá trị:" của cột (thiếu, thừa, hoặc khác hẳn).
+- "bat_buoc": một bên nói bắt buộc / không rỗng, bên kia nói không bắt buộc / có thể để trống.
+- "dinh_dang": độ dài, kiểu dữ liệu, số chữ số hoặc định dạng không khớp nhau.
+- "khac": mâu thuẫn rõ ràng khác giữa tài liệu và cột.
+
+Chỉ báo khi hai bên KHÔNG THỂ CÙNG ĐÚNG; một bên chỉ nói chi tiết hơn hoặc bổ sung mà không trái nhau thì không báo.
+
+Trả về DUY NHẤT một JSON hợp lệ dạng {{"lech": [{{"anh_xa": mã ánh xạ, "loai": "gia_tri"|"bat_buoc"|"dinh_dang"|"khac", "quote": câu NGUYÊN VĂN chép đúng từng ký tự từ "doan_tai_lieu" nói khác, "note": khác nhau ở điểm nào}}]}}, không markdown, không giải thích. Không thấy chỗ lệch thì trả {{"lech": []}}.
+
+CÁC CẶP CẦN SO:
+{caps}"""
+
+
+def _doan_tai_lieu_cap(domain: str, ax: dict, muc_item: dict | None,
+                       cache: dict[str, tuple[str, list[str]] | None]) -> str:
+    """Gộp đoạn ±2 dòng quanh câu trích của ánh xạ và của mục nghiệp vụ."""
+    cac_doan: list[str] = []
+    for it in (ax, muc_item):
+        if it is None:
+            continue
+        bc = store.bang_chung_muc(domain, it, le=2, _cache=cache)
+        doan = (bc["doan"] if bc is not None else str((it.get("source") or {}).get("quote") or "")).strip()
+        if not doan:
+            continue
+        if any(doan in d for d in cac_doan):
+            continue
+        cac_doan = [d for d in cac_doan if d not in doan]
+        cac_doan.append(doan)
+    return "\n".join(cac_doan)
+
+
+def _dong_ve_muc(dong: str, ax: dict, muc_item: dict | None, cot: str, vt: dict[str, str]) -> bool:
+    """Dòng có nhắc đúng khái niệm của cặp ánh xạ (trùng câu trích của ánh xạ/mục, hoặc nhắc tên mục/cột)."""
+    q_ax = str((ax.get("source") or {}).get("quote") or "")
+    q_muc = str(((muc_item or {}).get("source") or {}).get("quote") or "")
+    if (q_ax and sources.trung_trich(dong, q_ax)) or (q_muc and sources.trung_trich(dong, q_muc)):
+        return True
+    dong_chuan = query.chuan_hoa(dong)
+    if not dong_chuan:
+        return False
+    ten_cot = cot.split(".", 1)[1] if "." in cot else cot
+    ten_cand = [
+        query.chuan_hoa((muc_item or {}).get("name") or ""),
+        chuan_hoa_ten((muc_item or {}).get("name") or "", vt),
+        chuan_hoa_ten(ten_cot, vt),
+        query.chuan_hoa(ten_cot),
+    ]
+    return any(len(t) >= 2 and t in dong_chuan for t in ten_cand)
+
+
+def _chon_trich_dong(dong: str, ax: dict) -> str:
+    q = dong.strip()
+    if len(sources._norm(q)) >= 8:
+        return q
+    return str((ax.get("source") or {}).get("quote") or "").strip()
+
+
+def _luat_bat_buoc(doan: str, dong_ct: str, ax: dict, muc_item: dict | None, cot: str,
+                   vt: dict[str, str]) -> list[tuple[str, str, str]]:
+    """Luật `bat_buoc`: tài liệu nói không bắt buộc nhưng cột không rỗng/khoá chính, hoặc ngược lại."""
+    phan_cot = dong_ct.split(" — ", 1)[0]
+    cot_bat_buoc = (", không rỗng" in phan_cot) or (", khoá chính" in phan_cot)
+    for ln in doan.splitlines():
+        if not ln.strip() or not _dong_ve_muc(ln, ax, muc_item, cot, vt):
+            continue
+        norm_ln = " ".join(ln.split())
+        co_khong = bool(_KHONG_BAT_BUOC.search(norm_ln))
+        co_bat = bool(_BAT_BUOC.search(norm_ln))
+        if co_khong and co_bat:
+            # Một dòng có cả hai vế: ưu tiên mệnh đề nhắc đúng khái niệm.
+            cac_ve = [v.strip() for v in re.split(r"[;.!?]", norm_ln) if v.strip()]
+            ve_dung = [v for v in cac_ve if _dong_ve_muc(v, ax, muc_item, cot, vt)]
+            if ve_dung:
+                norm_ln = " ".join(ve_dung)
+                co_khong = bool(_KHONG_BAT_BUOC.search(norm_ln))
+                co_bat = bool(_BAT_BUOC.search(norm_ln))
+        if cot_bat_buoc and co_khong:
+            return [("bat_buoc", _chon_trich_dong(ln, ax),
+                     "Tài liệu nói không bắt buộc nhưng cột trong cấu trúc không cho rỗng.")]
+        if not cot_bat_buoc and not co_khong and co_bat:
+            return [("bat_buoc", _chon_trich_dong(ln, ax),
+                     "Tài liệu nói bắt buộc nhưng cột trong cấu trúc cho phép rỗng.")]
+    return []
+
+
+def _luat_dinh_dang(doan: str, dong_ct: str, ax: dict, muc_item: dict | None, cot: str,
+                    vt: dict[str, str]) -> list[tuple[str, str, str]]:
+    """Luật `dinh_dang`: độ dài/số chữ số trong tài liệu vượt độ dài kiểu cột (VARCHAR/NVARCHAR/CHAR) hoặc > 9 cho INT."""
+    phan_cot = dong_ct.split(" — ", 1)[0]
+    phan_kieu = phan_cot.split(":", 1)[1] if ":" in phan_cot else ""
+    m_char = _DO_DAI_COT.search(phan_kieu)
+    m_int = None if m_char else _KIEU_INT.search(phan_kieu)
+    if m_char:
+        gioi_han, la_int, ten_kieu = int(m_char.group(1)), False, m_char.group(0)
+    elif m_int:
+        gioi_han, la_int, ten_kieu = 9, True, m_int.group(0)
+    else:
+        return []
+    for ln in doan.splitlines():
+        if not ln.strip() or not _dong_ve_muc(ln, ax, muc_item, cot, vt):
+            continue
+        norm_ln = " ".join(ln.split())
+        cac_so = [int(m.group(1)) for m in _SO_KY_TU.finditer(norm_ln)]
+        if not cac_so:
+            continue
+        so_lon = max(cac_so)
+        if so_lon > gioi_han:
+            note = (f"Tài liệu nói {so_lon} chữ số nhưng cột kiểu {ten_kieu} chỉ chứa tối đa 9 chữ số đầy đủ."
+                    if la_int else f"Tài liệu nói {so_lon} ký tự/chữ số nhưng cột chỉ khai {ten_kieu}.")
+            return [("dinh_dang", _chon_trich_dong(ln, ax), note)]
+    return []
+
+
+def _tao_co_lech(cap: dict, kieu: str, quote: str, note: str, by: str, texts: dict[str, str]) -> dict | None:
+    """Kiểm câu trích trong đúng tệp của `anh_xa.source.file`; qua được thì dựng cờ `lech_cau_truc`."""
+    ax_file = cap["ax_file"]
+    text = texts.get(ax_file, "")
+    line = sources.locate(text, quote) if text and quote else None
+    if not line:
+        return None
+    return {
+        "item": cap["muc"],
+        "loai": "lech_cau_truc",
+        "kieu": kieu if kieu in _KIEU_LECH else "khac",
+        "qua": cap["id"],
+        "note": note.strip(),
+        "by": by,
+        "source": {"file": ax_file, "line": line, "quote": " ".join(quote.split()), "sha256": cap["ax_sha"]},
+        "source_ct": {"file": cap["ct_file"], "line": cap["ct_line"], "quote": cap["dong_ct"], "sha256": cap["ct_sha"]},
+    }
+
+
+def ra_soat_lech_cau_truc(domain: str, *, runner: Callable[[str], str] | None = None, dung_llm: bool = True,
+                          lo: int = 40, progress: Callable[[str], None] = lambda s: None) -> dict:
+    """Rà chỗ tài liệu và database nói khác nhau qua các mục `anh_xa` cấp cột: lớp luật trước, lớp model sau."""
+    if lo <= 0:
+        raise ValueError("Kích thước lô phải dương.")
+    doc = store.load(domain)
+    ct = van_ban_cau_truc(domain)
+    if not ct:
+        return {"cap": 0, "luat": 0, "llm": 0, "co_moi": 0, "bi_loai": 0}
+    theo_ma = {i["id"]: i for i in doc["items"]}
+    vt = doc_viet_tat(domain)
+    bc_cache: dict[str, tuple[str, list[str]] | None] = {}
+    texts: dict[str, str] = {}
+    shas: dict[str, str] = {}
+
+    caps: list[dict] = []
+    for ax in doc["items"]:
+        if ax.get("kind") != "anh_xa" or ax.get("status") == "da_bo":
+            continue
+        cot = str(ax.get("cot") or "")
+        muc = str(ax.get("muc") or "")
+        if "." not in cot or not muc:
+            continue
+        ct_file_uu_tien = str((ax.get("source_ct") or {}).get("file") or "")
+        thu_tu_ct = ([ct_file_uu_tien] if ct_file_uu_tien in ct else []) + [f for f in ct if f != ct_file_uu_tien]
+        tim_ct = None
+        for f_ct in thu_tu_ct:
+            d = dong_cua_cot(ct[f_ct], cot)
+            if d:
+                tim_ct = (f_ct, d[0], d[1], sources.ma_bam(ct[f_ct]))
+                break
+        if not tim_ct:
+            continue
+        ax_file = str((ax.get("source") or {}).get("file") or "")
+        if ax_file and ax_file not in texts:
+            try:
+                texts[ax_file] = sources.text_of(domain, ax_file)
+                shas[ax_file] = sources.ma_bam(texts[ax_file])
+            except OSError:
+                texts[ax_file] = ""
+                shas[ax_file] = ""
+        muc_item = theo_ma.get(muc)
+        doan = _doan_tai_lieu_cap(domain, ax, muc_item, bc_cache)
+        caps.append({
+            "id": ax["id"],
+            "ax": ax,
+            "muc": muc,
+            "muc_item": muc_item,
+            "cot": cot,
+            "ax_file": ax_file,
+            "ax_sha": shas.get(ax_file, ""),
+            "ct_file": tim_ct[0],
+            "ct_line": tim_ct[1],
+            "dong_ct": tim_ct[2],
+            "ct_sha": tim_ct[3],
+            "doan": doan,
+        })
+
+    if not caps:
+        return {"cap": 0, "luat": 0, "llm": 0, "co_moi": 0, "bi_loai": 0}
+
+    progress("Rà lệch cấu trúc: đối chiếu theo luật")
+    co_luat: list[dict] = []
+    bi_loai = 0
+    da_bat_luat: set[str] = set()
+    for cap in caps:
+        phat_hien = (
+            _luat_bat_buoc(cap["doan"], cap["dong_ct"], cap["ax"], cap["muc_item"], cap["cot"], vt)
+            + _luat_dinh_dang(cap["doan"], cap["dong_ct"], cap["ax"], cap["muc_item"], cap["cot"], vt)
+        )
+        for kieu, quote, note in phat_hien:
+            co = _tao_co_lech(cap, kieu, quote, note, "luat", texts)
+            if co is None:
+                bi_loai += 1
+            else:
+                co_luat.append(co)
+                da_bat_luat.add(cap["id"])
+
+    co_llm: list[dict] = []
+    if dung_llm:
+        gui_llm = [
+            cap for cap in caps
+            if ", giá trị: " in cap["dong_ct"].split(" — ", 1)[0] or cap["id"] not in da_bat_luat
+        ]
+        if gui_llm:
+            runner = runner or _mac_dinh()
+            ten_model = models.ten_hien_tai()
+            theo_ax = {cap["id"]: cap for cap in gui_llm}
+            lots = [gui_llm[i:i + lo] for i in range(0, len(gui_llm), lo)]
+            for n, lot in enumerate(lots, 1):
+                progress(f"Rà lệch cấu trúc (LLM): lô {n}/{len(lots)}")
+                du_lieu = [{"anh_xa": c["id"], "doan_tai_lieu": c["doan"], "dong_cau_truc": c["dong_ct"]} for c in lot]
+                tra_loi = runner(PROMPT_LECH.format(caps=json.dumps(du_lieu, ensure_ascii=False, indent=1)))
+                try:
+                    data = _json(tra_loi)
+                except ValueError:
+                    continue
+                ds = data.get("lech") if isinstance(data, dict) else None
+                if not isinstance(ds, list):
+                    continue
+                for r in ds:
+                    if not isinstance(r, dict):
+                        continue
+                    ax_id = str(r.get("anh_xa") or "").strip()
+                    cap = theo_ax.get(ax_id)
+                    if cap is None:
+                        bi_loai += 1
+                        continue
+                    kieu = str(r.get("loai") or "khac").strip()
+                    quote = str(r.get("quote") or "").strip()
+                    note = str(r.get("note") or "").strip()
+                    co = _tao_co_lech(cap, kieu, quote, note, ten_model, texts)
+                    if co is None:
+                        bi_loai += 1
+                    else:
+                        co_llm.append(co)
+
+    tat_ca = co_luat + co_llm
+    co_moi = store.add_flags(domain, tat_ca)["added"] if tat_ca else 0
+    return {"cap": len(caps), "luat": len(co_luat), "llm": len(co_llm), "co_moi": co_moi, "bi_loai": bi_loai}
+
+
 def verify_mau_thuan(domain: str, raw: list[dict], names: list[str],
                      nguon_da_co: dict[str, dict]) -> tuple[list[dict], list[dict]]:
     """Giữ cờ mâu thuẫn trỏ tới mục đã có và có câu trích thật; trả (giữ, loại kèm lý do). Cùng phép tìm câu trích với
