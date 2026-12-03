@@ -690,6 +690,8 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
   }
 
   /* ---------- duyệt ---------- */
+  // Số dòng lịch sử của mục lúc người duyệt đang nhìn: máy đề xuất lại dưới nền thì máy chủ trả 409 thay vì áp quyết định.
+  const phienCua = (id) => { const x = data && data.items.find((i) => i.id === id); return x ? (x.history || []).length : null; };
   const nameOf = (id) => { const x = data.items.find((i) => i.id === id); return x ? x.name : id; };
 
   function lastDecider(i) {
@@ -1525,7 +1527,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       const id = b.dataset.save;
       const changes = { name: document.getElementById("e-name").value, definition: document.getElementById("e-def").value },
             note = document.getElementById("e-note").value;
-      const payload = { item_id: id, action: "sua", changes, note };
+      const payload = { item_id: id, action: "sua", changes, note, phien: phienCua(id) };
       const giay = giayCua(id);
       if (giay !== null) payload.giay = giay;
       dtc = dtcMoi();
@@ -1538,7 +1540,7 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
       });
     } else if (b.dataset.act) {
       const id = b.dataset.id, action = b.dataset.act, note = drafts[id] || "";
-      const payload = { item_id: id, action, note };
+      const payload = { item_id: id, action, note, phien: phienCua(id) };
       if (action !== "mo_lai") {
         const giay = giayCua(id);
         if (giay !== null) payload.giay = giay;

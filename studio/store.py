@@ -78,6 +78,16 @@ def _save(domain: str, doc: dict[str, Any]) -> None:
 TRUONG_DE_XUAT_LAI = ("kind", "name", "definition", "certainty", "note", "source", "from", "to")
 
 
+class DaDoi(ValueError):
+    """Mục đã đổi (máy đề xuất lại hay người khác quyết định) từ lúc người duyệt mở nó; quyết định không áp."""
+
+
+def _may_lam_cuoi(it: dict) -> bool:
+    """Lần đổi cuối của mục do máy làm (đề xuất, đề xuất lại, mở lại vì tài liệu đổi), chưa có người đụng vào sau đó."""
+    h = (it.get("history") or [{}])[-1]
+    return h.get("action") in ("de_xuat", "de_xuat_lai") or (h.get("action") == "mo_lai" and h.get("by") == "cap-nhat")
+
+
 def add_items(domain: str, items: list[dict], *, thay_the: set[str] | frozenset[str] = frozenset()) -> dict[str, int]:
     """Thêm mục đề xuất mới. Mã đã có (dù đã duyệt hay đã bỏ) thì giữ nguyên, không ghi đè quyết định của người.
 
@@ -92,12 +102,24 @@ def add_items(domain: str, items: list[dict], *, thay_the: set[str] | frozenset[
         for it in items:
             if it["id"] in have:
                 cu = theo_ma.get(it["id"])
-                if it["id"] in thay_the and cu is not None and cu.get("status", "de_xuat") == "de_xuat":
+                if (it["id"] in thay_the and cu is not None and cu.get("status", "de_xuat") == "de_xuat"
+                        and _may_lam_cuoi(cu)):
+                    # Chỉ thay khi chưa người nào đụng vào mục từ lúc nó được mở lại: người đã sửa rồi mở lại để sửa
+                    # tiếp thì chữ của người được giữ.
                     luc = _now()
+                    ten_cu = cu.get("name")
                     for k in TRUONG_DE_XUAT_LAI:
                         if k in it:
                             cu[k] = it[k]
+                    if it.get("kind") != "quan_he":
+                        cu.pop("from", None)
+                        cu.pop("to", None)
+                    cu.pop("review_note", None)  # căn cứ cũ viết cho chữ cũ
                     cu.pop("nli", None)
+                    if cu.get("name") != ten_cu:
+                        for r in doc["items"]:
+                            if r.get("kind") == "quan_he" and it["id"] in (r.get("from"), r.get("to")):
+                                r.pop("nli", None)
                     doc.get("cham", {}).pop(it["id"], None)
                     cu.setdefault("history", []).append({"action": "de_xuat_lai", "by": it.get("proposed_by", "may"),
                                                          "at": luc})
@@ -118,22 +140,41 @@ def add_items(domain: str, items: list[dict], *, thay_the: set[str] | frozenset[
         return {"added": added, "skipped": skipped, "thay": thay}
 
 
-def mo_lai_vi_tai_lieu(domain: str, ids: list[str], *, ly_do: str) -> int:
-    """Đưa mục đã duyệt về hàng chờ duyệt vì tài liệu nguồn đổi; trả số mục đã mở lại. Mục đang chờ duyệt hay đã bỏ
-    giữ nguyên. Cờ "tài liệu đổi" đi kèm khiến duyệt lại phải ghi căn cứ."""
-    can = set(ids)
+def danh_dau_tai_lieu_doi(domain: str, flags: list[dict], *, ly_do: str) -> dict[str, Any]:
+    """Gắn cờ "tài liệu đổi" và đưa mục đã duyệt về hàng chờ duyệt, trong cùng một lần khoá (người duyệt không chen vào
+    giữa được). Mục đã có cờ "tài liệu đổi" cho đúng bản tài liệu này (còn mở hay người đã xử lý) thì bỏ qua cả hai việc:
+    người đã quyết cho bản này rồi, chạy lại không mở lại. Trả số cờ thêm, số mục mở lại, và mã các mục nhận cờ mới."""
     with _LOCK:
         doc = load(domain)
+        theo_ma = {i["id"]: i for i in doc["items"]}
+        co = doc.setdefault("flags", [])
         luc = _now()
-        n = 0
-        for it in doc["items"]:
-            if it["id"] in can and it.get("status") == "da_duyet":
+        ids: list[str] = []
+        mo_lai = 0
+        for f in flags:
+            it = theo_ma.get(f["item"])
+            if it is None or any(c["item"] == f["item"] and c.get("loai") == f["loai"]
+                                 and c["source"].get("sha256") == f["source"].get("sha256") for c in co):
+                continue
+            co.append(dict(f, status="mo", at=luc))
+            ids.append(it["id"])
+            if it.get("status") == "da_duyet":
                 it["status"] = "de_xuat"
                 it.setdefault("history", []).append({"action": "mo_lai", "by": "cap-nhat", "at": luc, "note": ly_do})
-                n += 1
-        if n:
+                mo_lai += 1
+        if ids:
             _save(domain, doc)
-        return n
+        return {"added": len(ids), "mo_lai": mo_lai, "ids": ids}
+
+
+def ghi_ban_da_doc(domain: str, ban: dict[str, str]) -> None:
+    """Ghi mã băm bản tài liệu mà máy đã đọc xong gần nhất, theo tên tệp. Lần cập nhật sau so vùng đổi với bản này."""
+    if not ban:
+        return
+    with _LOCK:
+        doc = load(domain)
+        doc.setdefault("ban_da_doc", {}).update(ban)
+        _save(domain, doc)
 
 
 def cap_nhat_nguon(domain: str, moi: dict[str, tuple[int, str]]) -> int:
@@ -232,7 +273,7 @@ def set_cham(domain: str, ket_qua: dict[str, dict], da_doc: Optional[dict[str, t
 
 
 def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional[dict] = None,
-           note: str = "", giay: Optional[float] = None) -> dict[str, Any]:
+           note: str = "", giay: Optional[float] = None, phien: Optional[int] = None) -> dict[str, Any]:
     if action not in ACTIONS:
         raise ValueError(f"Thao tác không hợp lệ: {action}. Chỉ nhận: {', '.join(ACTIONS)}.")
     note = (note or "").strip()
@@ -241,6 +282,9 @@ def decide(domain: str, item_id: str, action: str, *, by: str, changes: Optional
         item = next((i for i in doc["items"] if i["id"] == item_id), None)
         if item is None:
             raise ValueError(f"Không có mục {item_id}.")
+        if phien is not None and len(item.get("history") or []) != phien:
+            raise DaDoi(f"Mục {item_id} vừa đổi (máy đề xuất lại theo tài liệu mới, hoặc có người vừa quyết định). "
+                        "Xem lại nội dung mới rồi quyết định lại.")
         entry: dict[str, Any] = {"action": action, "by": by, "at": _now()}
         if action == "sua":
             changes = {k: str(v).strip() for k, v in (changes or {}).items()}
