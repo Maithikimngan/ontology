@@ -158,3 +158,20 @@ def start_gan_mien(domain: str, runner=None, by: str = "nguoi-duyet") -> dict:
                 "message": f"Gán theo luật {kq['luat']} mục, theo model {kq['llm']} mục ({kq['khong_ro']} chưa rõ)"}
 
     return _chay_nen(domain, by, "Bắt đầu gán miền", "gan_mien", f"gan-mien-{domain}", lam)
+
+
+def start_de_xuat_anh_xa(domain: str, *, runner=None, dung_llm: bool = True, ids: list[str] | None = None,
+                         by: str = "nguoi-duyet") -> dict:
+    """Đề xuất ánh xạ mục nghiệp vụ ↔ bảng/cột (lớp luật rồi lớp LLM) ở nền."""
+    def lam(progress) -> dict:
+        kw: dict = {"progress": progress, "dung_llm": dung_llm}
+        if runner:
+            kw["runner"] = runner
+        if ids is not None:
+            kw["ids"] = ids
+        kq = extract.de_xuat_anh_xa(domain, **kw)
+        message = (f"Thêm {kq['added']} ánh xạ (luật: {kq['luat']}, LLM: {kq['llm']}), "
+                   f"loại {len(kq['rejected'])}")
+        return {"state": "xong", "loai": "anh_xa", "result": kq, "message": message}
+
+    return _chay_nen(domain, by, "Bắt đầu đề xuất ánh xạ", "anh_xa", f"anh-xa-{domain}", lam)

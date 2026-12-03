@@ -7,10 +7,14 @@ from __future__ import annotations
 
 import difflib
 import json
+from pathlib import Path
 import re
 from typing import Callable
+import unicodedata
 
-from . import models, query, sources, store
+import yaml
+
+from . import config, models, query, sources, store
 
 CHUNK_CHARS = 60_000
 CHUNK_STRUCT_LINES = 40
@@ -343,6 +347,234 @@ def them_anh_xa(domain: str, raw: list[dict], *, thay_the: set[str] | frozenset[
     res = store.add_items(domain, kept, thay_the=thay_the)
     _ghim(domain, sorted({i["source"]["file"] for i in kept} | {i["source_ct"]["file"] for i in kept}))
     return dict(res, rejected=rejected)
+
+
+VIET_TAT_MAC_DINH = Path(__file__).with_name("viet_tat.yaml")
+ANH_XA_MOI_LO = 40
+LOAI_ANH_XA = frozenset({"thuc_the", "thuoc_tinh", "trang_thai"})
+_TIEN_TO_BANG = re.compile(r"^(?:tbl_|tb_|t_)", re.IGNORECASE)
+_CAMEL_1 = re.compile(r"([a-z0-9])([A-Z])")
+_CAMEL_2 = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_THUOC = re.compile(r"thu[oộ]c\s+([^.;,\n]+)", re.IGNORECASE)
+
+PROMPT_ANH_XA = """Bạn là kỹ sư tri thức. Hãy ánh xạ các mục nghiệp vụ dưới đây vào đúng bảng hoặc cột tương ứng trong cấu trúc dữ liệu.
+
+Chỉ đề xuất ánh xạ khi CHẮC CHẮN mục nghiệp vụ và bảng/cột nói về cùng một khái niệm:
+- Thực thể (thuc_the) ánh xạ vào tên bảng (ví dụ "tbl_HKD").
+- Thuộc tính (thuoc_tinh) và trạng thái (trang_thai) ánh xạ vào tên cột dạng "bang.cot" (ví dụ "tbl_HKD.MST").
+- Không chắc hoặc không có bảng/cột tương ứng thì bỏ qua, không đoán.
+
+Trả về DUY NHẤT một JSON hợp lệ dạng {{"anh_xa": [{{"muc": mã mục, "cot": "bang" hoặc "bang.cot", "file": tên tệp tài liệu, "quote": câu NGUYÊN VĂN trong tài liệu nói về đúng khái niệm đó (có thể dùng đúng "quote" của mục), "note": giải thích ngắn}}]}}, không markdown, không giải thích. Không có ánh xạ nào chắc chắn thì trả {{"anh_xa": []}}.
+
+CÁC MỤC NGHIỆP VỤ CHƯA ÁNH XẠ:
+{items}
+
+CẤU TRÚC DỮ LIỆU:
+{cau_truc}"""
+
+
+def _nap_yaml_viet_tat(path: Path) -> dict[str, str]:
+    if not path.is_file():
+        return {}
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out: dict[str, str] = {}
+    for k, v in data.items():
+        if isinstance(k, str) and isinstance(v, str):
+            kk, vv = query.chuan_hoa(k), query.chuan_hoa(v)
+            if kk and vv:
+                out[kk] = vv
+    return out
+
+
+def doc_viet_tat(domain: str | None = None) -> dict[str, str]:
+    """Đọc từ điển viết tắt mặc định (`studio/viet_tat.yaml`), gộp đè `domain_dir(domain)/viet_tat.yaml` nếu hợp lệ."""
+    vt = _nap_yaml_viet_tat(VIET_TAT_MAC_DINH)
+    if domain:
+        try:
+            rieng = config.domain_dir(domain) / "viet_tat.yaml"
+        except ValueError:
+            return vt
+        vt.update(_nap_yaml_viet_tat(rieng))
+    return vt
+
+
+def _bo_dau_giu_hoa(s: str) -> str:
+    s = unicodedata.normalize("NFD", s or "")
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return s.replace("đ", "d").replace("Đ", "D")
+
+
+def chuan_hoa_ten(ten: str, viet_tat: dict[str, str] | None = None) -> str:
+    """Chuẩn hoá tên mục hoặc tên bảng/cột: bỏ dấu, bỏ tiền tố tbl_/tb_/t_, tách CamelCase và `_`, mở rộng viết tắt."""
+    s = _bo_dau_giu_hoa(ten).strip()
+    s = _TIEN_TO_BANG.sub("", s)
+    s = _CAMEL_2.sub(r"\1 \2", s)
+    s = _CAMEL_1.sub(r"\1 \2", s)
+    s = query.chuan_hoa(s)
+    if not s:
+        return ""
+    vt = viet_tat if viet_tat is not None else doc_viet_tat()
+    return " ".join(vt.get(t) or vt.get(t.upper()) or t for t in s.split())
+
+
+def _phan_tich_cau_truc(ct: dict[str, str]) -> tuple[list[str], list[tuple[str, str, str]], list[str]]:
+    """Tách danh sách bảng, danh sách cột `(bang, ten_cot, bang.cot)` và các dòng BẢNG/CỘT từ văn bản cấu trúc."""
+    bang_ds: list[str] = []
+    cot_ds: list[tuple[str, str, str]] = []
+    dong_ct: list[str] = []
+    thay_bang: set[str] = set()
+    thay_cot: set[str] = set()
+    for text in ct.values():
+        for dong in text.splitlines():
+            if dong.startswith("BẢNG ") and " (" in dong:
+                dong_ct.append(dong)
+                ten = dong[len("BẢNG "):].split(" (", 1)[0].strip()
+                if ten and ten not in thay_bang:
+                    thay_bang.add(ten)
+                    bang_ds.append(ten)
+            elif dong.startswith("CỘT ") and ":" in dong:
+                dong_ct.append(dong)
+                day_du = dong[len("CỘT "):].split(":", 1)[0].strip()
+                if "." in day_du and day_du not in thay_cot:
+                    b, c = day_du.split(".", 1)
+                    thay_cot.add(day_du)
+                    cot_ds.append((b, c, day_du))
+    return bang_ds, cot_ds, dong_ct
+
+
+def de_xuat_anh_xa(domain: str, *, runner: Callable[[str], str] | None = None, dung_llm: bool = True,
+                   ids: list[str] | set[str] | frozenset[str] | None = None,
+                   progress: Callable[[str], None] = lambda s: None) -> dict:
+    """Đề xuất ánh xạ mục nghiệp vụ ↔ bảng/cột: lớp luật trước, lớp LLM cho phần còn lại, tất cả qua `them_anh_xa`."""
+    doc = store.load(domain)
+    ct = van_ban_cau_truc(domain)
+    if not ct:
+        return {"luat": 0, "llm": 0, "added": 0, "skipped": 0, "rejected": []}
+    bang_ds, cot_ds, dong_ct = _phan_tich_cau_truc(ct)
+    vt = doc_viet_tat(domain)
+    theo_ma = {i["id"]: i for i in doc["items"]}
+    da_anh_xa: set[str] = set()
+    bang_cua_thuc_the: dict[str, str] = {}
+    for it in doc["items"]:
+        if it.get("kind") == "anh_xa" and it.get("status") != "da_bo":
+            muc = it.get("muc")
+            if muc:
+                da_anh_xa.add(muc)
+            cot = it.get("cot") or ""
+            if muc and cot and "." not in cot and muc in theo_ma:
+                m = theo_ma[muc]
+                bang_cua_thuc_the[chuan_hoa_ten(m.get("name") or "", vt)] = cot
+                bang_cua_thuc_the[chuan_hoa_ten(m["id"], vt)] = cot
+
+    id_loc = set(ids) if ids is not None else None
+    ung_vien = [
+        i for i in doc["items"]
+        if i.get("status") != "da_bo"
+        and i.get("kind") in LOAI_ANH_XA
+        and not str((i.get("source") or {}).get("file") or "").endswith(".cau-truc")
+        and i["id"] not in da_anh_xa
+        and (id_loc is None or i["id"] in id_loc)
+    ]
+    if not ung_vien:
+        return {"luat": 0, "llm": 0, "added": 0, "skipped": 0, "rejected": []}
+
+    progress("Đề xuất ánh xạ: đối chiếu theo luật")
+    bang_chuan: dict[str, list[str]] = {}
+    for b in bang_ds:
+        k = chuan_hoa_ten(b, vt)
+        if k:
+            bang_chuan.setdefault(k, []).append(b)
+    cot_chuan: dict[str, list[tuple[str, str]]] = {}
+    for b, c, day_du in cot_ds:
+        k = chuan_hoa_ten(c, vt)
+        if k:
+            cot_chuan.setdefault(k, []).append((b, day_du))
+
+    raw_luat: list[dict] = []
+    khop_luat: set[str] = set()
+
+    # Lượt 1: thực thể ↔ bảng, ghi lại để lượt 2 ưu tiên cột trong bảng của thực thể chủ.
+    for it in ung_vien:
+        if it.get("kind") != "thuc_the":
+            continue
+        k = chuan_hoa_ten(it.get("name") or "", vt)
+        cands = bang_chuan.get(k) or []
+        if len(cands) == 1:
+            bang = cands[0]
+            src = it.get("source") or {}
+            raw_luat.append({"muc": it["id"], "cot": bang, "file": src.get("file") or "",
+                             "quote": src.get("quote") or "", "note": "luat", "proposed_by": "luat"})
+            khop_luat.add(it["id"])
+            bang_cua_thuc_the[k] = bang
+            bang_cua_thuc_the[chuan_hoa_ten(it["id"], vt)] = bang
+
+    # Lượt 2: thuộc tính và trạng thái ↔ cột.
+    for it in ung_vien:
+        if it.get("kind") not in ("thuoc_tinh", "trang_thai"):
+            continue
+        k = chuan_hoa_ten(it.get("name") or "", vt)
+        cands = cot_chuan.get(k) or []
+        if not cands:
+            continue
+        bang_uu_tien = None
+        m_thuoc = _THUOC.search(it.get("note") or "")
+        if m_thuoc:
+            bang_uu_tien = bang_cua_thuc_the.get(chuan_hoa_ten(m_thuoc.group(1), vt))
+        chon_cot = None
+        if bang_uu_tien:
+            trong_bang = [day_du for b, day_du in cands if b == bang_uu_tien]
+            if trong_bang:
+                chon_cot = trong_bang[0]
+            elif len(cands) == 1:
+                chon_cot = cands[0][1]
+        elif len(cands) == 1:
+            chon_cot = cands[0][1]
+        if chon_cot:
+            src = it.get("source") or {}
+            raw_luat.append({"muc": it["id"], "cot": chon_cot, "file": src.get("file") or "",
+                             "quote": src.get("quote") or "", "note": "luat", "proposed_by": "luat"})
+            khop_luat.add(it["id"])
+
+    raw_llm: list[dict] = []
+    con_lai = [i for i in ung_vien if i["id"] not in khop_luat]
+    if dung_llm and con_lai:
+        runner = runner or _mac_dinh()
+        cau_truc_txt = "\n".join(dong_ct)
+        lots = [con_lai[i:i + ANH_XA_MOI_LO] for i in range(0, len(con_lai), ANH_XA_MOI_LO)]
+        theo_ma_con = {i["id"]: i for i in con_lai}
+        for n, lot in enumerate(lots, 1):
+            progress(f"Đề xuất ánh xạ (LLM): lô {n}/{len(lots)}")
+            muc_lo = [{"id": i["id"], "kind": i["kind"], "name": i["name"],
+                       "definition": i.get("definition") or "", "note": i.get("note") or "",
+                       "file": (i.get("source") or {}).get("file") or "",
+                       "quote": (i.get("source") or {}).get("quote") or ""} for i in lot]
+            tra_loi = runner(PROMPT_ANH_XA.format(items=json.dumps(muc_lo, ensure_ascii=False, indent=1),
+                                                  cau_truc=cau_truc_txt))
+            try:
+                data = _json(tra_loi)
+            except ValueError:
+                continue
+            ds = data.get("anh_xa") if isinstance(data, dict) else None
+            if not isinstance(ds, list):
+                continue
+            for r in ds:
+                if not isinstance(r, dict):
+                    continue
+                muc_id = _clean_id(r.get("muc") or "")
+                file_mac_dinh = ((theo_ma_con.get(muc_id) or {}).get("source") or {}).get("file") or ""
+                raw_llm.append({"muc": r.get("muc") or "", "cot": r.get("cot") or "",
+                                "file": r.get("file") or file_mac_dinh,
+                                "quote": r.get("quote") or "", "note": r.get("note") or ""})
+
+    tat_ca = raw_luat + raw_llm
+    res = them_anh_xa(domain, tat_ca) if tat_ca else {"added": 0, "skipped": 0, "thay": 0, "rejected": []}
+    return {"luat": len(raw_luat), "llm": len(raw_llm), "added": res["added"], "skipped": res["skipped"],
+            "rejected": res["rejected"]}
 
 
 def verify_mau_thuan(domain: str, raw: list[dict], names: list[str],
