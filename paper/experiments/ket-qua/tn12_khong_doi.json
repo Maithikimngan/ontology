@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "commit": "c3bdb47-dirty",
+    "model": "không gọi model",
+    "claude_version": "2.1.337 (Claude Code)",
+    "chay_luc": "2026-12-06T03:20:23+00:00",
+    "so_luot": 3
+  },
+  "dinh_nghia": "Mục mới: mục của `quy-trinh-lap-to-khai.md` có lần đề xuất đầu tiên trong lượt cập nhật (ngày chạy tn12, 2026-12-03).\n\"Lấy từ đoạn không đổi\": câu trích (đã gộp khoảng trắng, thẳng hoá ngoặc kép cong) có nguyên văn trong bản tài liệu\ntrước khi sửa, tức bản ghim không trùng tài liệu hiện tại.",
+  "vung-doi": {
+    "cac_luot": [
+      {
+        "muc_moi": 12,
+        "tu_doan_khong_doi": 0,
+        "ma": [],
+        "so_ban_cu": 1
+      },
+      {
+        "muc_moi": 12,
+        "tu_doan_khong_doi": 0,
+        "ma": [],
+        "so_ban_cu": 1
+      },
+      {
+        "muc_moi": 13,
+        "tu_doan_khong_doi": 1,
+        "ma": [
+          "luat_soat_truoc_xac_nhan"
+        ],
+        "so_ban_cu": 1
+      }
+    ],
+    "tu_doan_khong_doi": [
+      0,
+      0,
+      1
+    ]
+  },
+  "ca-tai-lieu": {
+    "cac_luot": [
+      {
+        "muc_moi": 16,
+        "tu_doan_khong_doi": 7,
+        "ma": [
+          "qh_truong_nhom_duyet_chenh_doanh_thu",
+          "hoa_don_huy",
+          "qh_bang_ke_thuoc_ky_khai",
+          "qh_bang_ke_gom_hoa_don",
+          "qh_co_quan_thue_tra_lai_to_khai",
+          "qh_ke_toan_lap_to_khai_bo_sung",
+          "qh_cong_thue_tra_ma_giao_dich"
+        ],
+        "so_ban_cu": 1
+      },
+      {
+        "muc_moi": 18,
+        "tu_doan_khong_doi": 4,
+        "ma": [
+          "hoa_don_huy",
+          "qh_hoa_don_huy_la_hoa_don",
+          "qh_co_quan_thue_tra_lai_to_khai",
+          "qh_ke_toan_lap_to_khai_bo_sung"
+        ],
+        "so_ban_cu": 1
+      },
+      {
+        "muc_moi": 13,
+        "tu_doan_khong_doi": 1,
+        "ma": [
+          "hoa_don_huy"
+        ],
+        "so_ban_cu": 1
+      }
+    ],
+    "tu_doan_khong_doi": [
+      7,
+      4,
+      1
+    ]
+  }
+}

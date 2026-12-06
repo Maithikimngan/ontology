@@ -1,0 +1,406 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\newcommand{\sys}{VerbaOnto}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{\sys: Quote-Pinned Review Decisions for LLM-Built Agent Ontologies}
+\titlerunning{\sys: Quote-Pinned Review Decisions}
+
+\author{Mai Thi Kim Ngan}
+\authorrunning{M. T. K. Ngan}
+\institute{Quantum -- AI -- Cybersecurity Institute (QACI), FPT Corporation,\\
+Ho Chi Minh City, Vietnam\\
+\email{maithikimngan88@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+LLMs can draft an ontology for an AI agent from business documents, but a
+human approval of a drafted element is only as good as the text it was
+checked against, and that text changes. We present \sys{}, an open-source web
+application in which an LLM proposes entities, attributes, relations, states,
+internal rules and regulations from Vietnamese documents and legacy database
+schemas; every element must carry a verbatim quote that code finds in the source by
+string matching, every element needs a recorded human decision before an agent
+sees it, and agents read only numbered, frozen versions through a read-only MCP
+server. Each element pins the SHA-256 hash of the document it quotes. When a
+document is re-uploaded and the reviewer runs an update, \sys{} diffs the old and new text by line, relocates every
+quote, reopens exactly the approved elements whose quote was changed or deleted,
+keeps all other decisions, and sends only the changed regions to the LLM.
+On a synthetic corpus with three simultaneous edits, it reopened 3/3 affected
+elements with no false reopenings in three runs, while re-proposing from the whole
+document produced 1--7 new elements from unchanged text that a reviewer would have
+to check again. When a newly read document contradicts an existing element, the
+element is flagged with the conflicting quote and cannot be approved without a written
+justification; on 15 planted contradictions, relevance-based context selection plus an
+ontology-wide conflict pass found 0.82 of them (0.47 for the baseline) with no
+false alarms on distractors. All evaluation results come from a self-authored corpus and LLM or
+simulated reviewers; we make no claim yet about real reviewers or real documents.
+\keywords{Ontology engineering \and LLM \and Provenance \and Human-in-the-loop \and MCP}
+\end{abstract}
+
+\section{Introduction}
+
+Agents built on large language models (LLMs) often answer business questions
+wrongly because they lack context: which objects exist, how they relate, and which
+rules apply. An ontology records that context, and recent work generates ontologies
+with LLMs from documents or relational schemas~\cite{rigor,groil,evoontology,talukder}.
+Deploying such an ontology behind a production agent raises three questions: where in
+the source does an element come from, who is accountable for it being right, and is
+the agent reading an approved version or a draft? Existing systems answer each
+question separately: per-element provenance~\cite{rigor,groil,aevs,lmkg,edgequote},
+accept/edit/reject review~\cite{yang,plantmemory,colrows}, or ontology serving over the
+Model Context Protocol (MCP)~\cite{evoontology,plantmemory,autoontology,colrows}.
+
+\sys{} combines the three behind four code-enforced rules: (1)~an element whose quote
+cannot be found in the source is rejected; (2)~the machine only proposes, every element
+needs a recorded human decision, later runs never overwrite one, and contradictions
+become flags rather than edits; (3)~over MCP, agents see only frozen versions and receive
+``not in the ontology'' instead of a guess; (4)~searches that fail are returned to the
+reviewer as gaps. Each rule exists elsewhere (Table~\ref{tab:related}); the commercial,
+closed-source Colrows~\cite{colrows} covers most of them. What we target is a question
+these systems leave open: \emph{how long does a human decision stay valid?} Business
+documents change with new regulations, and documents of the same company contradict one
+another. Because \sys{} ties every decision to a quote and to the hash of the document
+containing it, it knows exactly which decisions a document change invalidates
+(Sect.~\ref{sec:update}), and it forces a written justification instead of letting the
+machine pick a side when documents disagree (Sect.~\ref{sec:conflict}). The system targets
+Vietnamese enterprises: Vietnamese process documents, legacy systems (e.g., Visual
+Basic~6) whose domain knowledge lives in table and column names, and reviewers who are
+domain staff, not engineers. Code (MIT licence) is at
+\url{https://github.com/Maithikimngan/ontology}.
+
+\section{System}
+
+\sys{} is a single-process FastAPI application that stores state in JSON and YAML files
+and serves a static HTML interface. Fig.~\ref{fig:loop} shows the path of one element.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=2pt, fill=gray!8},
+  llm/.style={box, fill=blue!8},
+  hum/.style={box, fill=green!10},
+  bad/.style={box, fill=red!8},
+  dec/.style={draw, diamond, aspect=2, align=center, inner sep=0pt, fill=yellow!12},
+  ar/.style={-{Stealth[length=1.6mm]}}]
+\node[box] (doc) at (0.6,0) {documents\\or DB schema};
+\node[llm] (prop) at (3.35,0) {LLM proposes elements\\and flags contradictions,\\each with a quote};
+\node[dec] (match) at (6.5,0) {quote found by\\string match?};
+\node[box] (queue) at (8.85,0) {review\\queue};
+\node[hum] (rev) at (10.7,0) {reviewer:\\approve, edit,\\reject};
+\node[bad] (rej) at (6.5,1.35) {rejected, reason shown};
+\node[llm, dashed] (judge) at (9.75,1.35) {optional LLM judge:\\marks suspicious items};
+\node[bad] (flag) at (6.5,-1.45) {flag on existing element:\\justification required};
+\node[box] (freeze) at (10.7,-2.6) {freeze\\version $v_N$};
+\node[box] (mcp) at (7.75,-2.6) {\code{onto-mcp}: agent reads\\frozen versions only};
+\node[box] (gap) at (3.35,-2.6) {gap list};
+\draw[ar] (doc) -- (prop);
+\draw[ar] (prop) -- (match);
+\draw[ar] (match) -- node[right]{no} (rej);
+\draw[ar] (match) -- node[above]{new} (queue);
+\draw[ar] (match) -- node[right]{contradicts} (flag);
+\draw[ar] (queue) -- (rev);
+\draw[ar, dashed] (queue.north) -- (queue.north |- judge.south);
+\draw[ar, dashed] (rev.north |- judge.south) -- (rev.north);
+\draw[ar] (flag.east) -| ([xshift=-4mm]rev.south);
+\draw[ar] ([xshift=4mm]rev.south) -- ([xshift=4mm]rev.south |- freeze.north);
+\draw[ar] (freeze) -- (mcp);
+\draw[ar] (mcp) -- node[above]{searches that miss} (gap);
+\draw[ar] (gap.west) -| node[pos=0.3, above]{add documents} (doc.south);
+\end{tikzpicture}
+\caption{The loop. LLMs appear only in the proposer and the optional judge; both inform the
+reviewer. Accept/reject decisions are made by code (string matching) and by people.}
+\label{fig:loop}
+\end{figure}
+
+\paragraph{Proposal and quote gate.} Documents (\code{.md}, \code{.txt}, text
+\code{.pdf}, \code{.docx}) are split into chunks of about 60{,}000 characters; schema text
+goes in chunks of at most 40 lines. For each chunk one LLM call returns up to 60 JSON
+elements of six kinds (entity, attribute, relation, state, internal rule, legal
+regulation), each with an identifier, name, definition, quote, and one of three
+confidence levels. The prompt lists up to 200 existing elements so the model does not
+re-propose them. The provider is configurable (Claude CLI or API, or any
+OpenAI-compatible server, including self-hosted models). A deterministic check rejects an
+element whose quote is not found in the named document (or, if the named file does not
+exist, in any document of the run): first by exact substring, then after NFC normalisation,
+whitespace collapsing and straightening of curly double quotes and right single quotes; quotes
+shorter than 8 characters count as not found, and relations pointing to a missing
+identifier are rejected too. The check costs no model call and is reproducible. It does
+not check meaning; that is the reviewer's job.
+
+\paragraph{Review and conflict flags.} A reviewer can approve, edit (name and
+definition), reject or reopen an element; every action appends who and when, and an edit also
+records the prior value. A bulk-approve button skips elements that need a justification. When a later
+document contradicts an existing element, the model reports a flag with the element's
+identifier and a verbatim quote; the flag's quote passes the same gate, the element itself
+is not modified, and approving or editing a flagged element is refused until the reviewer
+writes a justification, which closes the flag. Re-running the proposal skips identifiers
+that already exist, including rejected ones, so human decisions are never overwritten.
+
+\paragraph{Freezing and serving agents.} Approved elements are frozen into numbered
+versions ($v_1, v_2, \ldots$) that can be diffed and downloaded. The stdio MCP server
+\code{onto-mcp} exposes four read-only tools (list, search, view, related) over frozen
+versions only; an empty result returns ``not in ontology version $v_N$''. Viewing an element
+returns its file, line and quote, plus any open contradiction with the other document's
+quote. Searches with no result are logged, and the last 30 days of misses that still miss
+on the latest version are shown to reviewers as a gap list. Outside MCP, the
+application also writes an \code{approved.yaml} file that includes approved but not yet
+frozen elements; an agent reading that file directly bypasses the freezing step. Frozen
+versions are also exported as RDF: SKOS concepts with PROV-O provenance nodes (file, line, quote, hash),
+checked by a SHACL shape set, and as a minimal OWL~2 file sharing the same IRIs: entities
+become classes, relations between two entities object properties with domain and range, and
+attributes datatype properties. Because attributes do not record their owning entity, a domain
+is written only when it can be derived through column mappings, and a range only when the SQL
+type maps to an XSD datatype of the OWL~2 datatype map. On two workspaces with document-to-schema mappings
+(the corpus of Sect.~3, and 20 Odoo~17 documentation pages with the 52-table Odoo schema),
+with all business elements auto-approved and mappings approved against a mapping answer
+key written beforehand by LLM agents (not by people), the export had 20 classes, 6/6 object properties with domain
+and range, and 3/4 datatype properties with a domain (3/4 with a range) for the first corpus,
+and 36 classes, 25/25, 8/21 and 11/21 for the second. The OWL file has so far been
+checked only with rdflib, not with Prot\'eg\'e or an OWL reasoner.
+
+\paragraph{From database schemas.} Table and column names, types, keys and comments are
+read from \code{.sql}, \code{.csv}, \code{.json}, or a live database through a database MCP
+server, using two fixed \code{SELECT} statements over system catalogues. Each schema
+element becomes one line of text (e.g., \code{COLUMN tbl\_KH.MaKH: int, primary key})
+that goes through the same proposal, quote gate and review as prose.
+
+\paragraph{Quote pinning and update by diff.}\label{sec:pin} Each proposal run stores the
+text of every document under its SHA-256 hash, and every element records that hash, which
+travels into frozen versions. Re-uploading a document by itself only warns: each
+element card reports whether its quote was removed, moved, or its document deleted, without
+changing any status. When the reviewer then runs \emph{update from the new version}, \sys{}
+diffs the new text against the last text the machine read, line by line, and relocates each
+element's quote. An element whose quote survived gets its line number and document hash
+updated. An element whose quote is gone from its place receives a ``document changed'' flag
+and returns to the review queue. Only the changed regions are sent to the model, which is
+asked to re-propose the elements that lost their quote under the same identifiers; a
+re-proposed element carries a quote found in the new text, its flag is closed, and it waits
+for ordinary review, while an element that was not re-proposed keeps its open flag, so
+re-approving it requires a justification. Decisions a reviewer made for a given document
+hash are not reopened by later runs, and a decision sent against a stale view of an element
+that has just been reopened or re-proposed is refused (HTTP~409).
+
+\section{Demonstration}
+
+Visitors walk through a synthetic corpus for a fictitious company offering tax-filing
+services to Vietnamese household businesses: two process documents, an internal policy and
+a legacy \code{.sql} schema (8{,}609 characters in total), written by us with LLM assistance; two
+documents deliberately give different invoice deadlines (the 5th vs.\ the 10th of the
+month). A recorded run (2026-12-01) went as follows. (1)~Create a domain, upload the
+documents, read 6 tables from the schema. (2)~Propose with the judge enabled: 146 elements,
+none rejected, 5 flags, the judge marked 1 element as suspicious. (3)~Open ``Invoice
+deadline'': the card shows the original quote and, in red, the contradicting quote;
+\emph{Approve} stays locked, and the API refuses it, until a justification is written.
+(4)~Open ``Employee'', whose quote is the schema line \code{TABLE tbl\_NV (table, 4
+columns)}; 39 elements came from the schema. (5)~Open the element the judge doubted and edit
+its definition; the judge's note disappears because it referred to the old text.
+(6)~Bulk-approve 28 entities (26 approved, 2 skipped for needing a justification) and
+re-run: no prior decision changes. (7)~Freeze $v_1$ (29 elements) and $v_2$ (83) and diff
+them. (8)~Ask an agent connected to \code{onto-mcp} for the invoice deadline (it answers the
+10th, citing quote, file, line, version and the reviewer's justification) and for a price
+the documents never state (it answers that version $v_2$ has no such price); the missed
+keyword appears in the gap list. (9)~Re-upload the policy without the deadline sentence: the
+four elements quoting it report that their quote is gone and link to the text as proposed.
+Because model output varies, the live demo opens a workspace saved after step~2.
+
+\section{Evaluation}
+
+All numbers come from result files in \code{paper/experiments/ket-qua/} in the
+repository; the script \code{tong\_hop.py} prints each with its source file and key, except
+the tally of 1{,}249 proposals and the breakdown of rejected elements in tn13, which are
+counted from per-run and per-item records in the same directory. The proposer is Claude Code's default model; ``mean
+$\pm$ s.d.'' is over independent runs. The corpus is the synthetic one above, so the numbers
+describe behaviour on this corpus, not on real documents.
+
+\paragraph{Update after a document change (tn12).}\label{sec:update} On a copy of the
+approved ontology (146 elements), we edited one process document in three places at once:
+changed a number inside a quoted sentence, inserted a new 5-line paragraph, and deleted a
+4-line block quoted by 2 elements. The answer key (3 elements to re-review) was computed
+from quote positions beforehand. The baseline re-proposes from the whole document with the
+same prompt frame, on another copy.
+
+\begin{table}[t]
+\centering
+\caption{Update by diff vs.\ re-proposing the whole document ($n=3$).}
+\label{tab:update}
+\begin{tabular}{lcc}
+\toprule
+ & Update by diff & Whole document \\
+\midrule
+Elements needing re-review found & 3/3, 0 missed, 0 extra & no mechanism \\
+Approved elements reopened & 3 (exactly those) & none \\
+Cost per run (USD) & $0.144 \pm 0.073$ & $0.169 \pm 0.081$ \\
+New elements proposed & $12.3 \pm 0.6$ & $15.7 \pm 2.5$ \\
+New elements from unchanged text & 0, 0, 1 & 7, 4, 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On this short document the cost saving is small (cost ratio $0.85 \pm 0.05$), because fixed
+instructions and the existing-element list take about 18{,}000 characters per call while the
+document part only falls from 2{,}601 to 1{,}754 characters. The gain is in review work:
+update by diff finds exactly the three elements to recheck and almost never proposes
+elements from unchanged text, whereas re-proposing the whole document adds 1--7 such
+elements per run.
+
+\paragraph{Planted contradictions (tn11).}\label{sec:conflict} To the same approved
+ontology we added a document of 20 sentences: 15 contradict an existing element (8 target
+elements beyond position 60 in storage order, i.e., outside what the model is shown) and
+5 are near-duplicates that contradict nothing. The answer key and test document were written before running;
+after the first run, an independent review led us to add secondary targets to the answer key
+and rewrite two distractor sentences, after which all conditions were rerun.
+With the first 60 stored elements in the prompt (baseline), recall was $0.47 \pm 0$; it
+found no contradiction against elements outside those 60. Selecting the 60 most relevant
+elements (word overlap of name and definition with the chunk) gave $0.67 \pm 0$, and adding
+an ontology-wide conflict pass gave $0.82 \pm 0.04$ ($n=3$). Precision was 1.00 and 0/5
+distractors were flagged in every condition. Relevance selection dropped 3 of 7 targets
+inside the first 60, because long definitions full of common words crowd out short,
+specific ones; we did not tune the scoring on this test set.
+
+\paragraph{The quote gate with a small local model (tn13).} With Claude models the gate
+rejected nothing: 1{,}249 proposals over ten runs had no bad quote, partly because clean,
+LLM-assisted text is easy to quote verbatim. With Qwen2.5-7B-Instruct (Q4\_K\_M, llama.cpp,
+temperature 0, at most 20 elements and 6{,}144 tokens per call) through the same
+OpenAI-compatible path, three earlier attempts each hit a repetition loop and were stopped;
+the fourth run completed with 22 accepted elements, 20 rejected for their quote, 7 rejected
+by structural checks (dangling relation, invalid kind, duplicate identifier within the run)
+and 7 skipped as duplicates of existing identifiers. A second model (Claude Opus~5.5) labelled every
+element once, without human checking: of the 20 rejections, 15 had empty or fabricated
+quotes for concepts absent from the corpus (about 4 distinct concepts, 11 being repeats of
+one identifier), 4 were wrongly rejected paraphrases of a real foreign key, and 1 was
+partly right; of the 22 accepted elements, 12 were correct, 9 wrong and 1 useless. The gate
+stops ungrounded elements; it does not catch wrong meanings attached to real quotes, which
+is left to the reviewer.
+
+\paragraph{Agent answers (tn9).} An agent (Claude Sonnet~5.5) answered 32 answerable and
+10 unanswerable questions with four context sources: the ontology after review, BM25
+retrieval over chunks (4 chunks), the ontology with every element auto-approved, and the
+latter with contradiction warnings hidden. Correct answers out of 32 were 28, 30, 31 and 29;
+no condition fabricated an answer to the 10 unanswerable questions. Two caveats dominate:
+the review was \emph{simulated} by an LLM, which rejected 13 elements including four core
+ones, and the reviewed condition failed all three questions depending on those four, on top
+of one question that the auto-approved condition also missed; answers were graded by
+another model (Claude Opus~5.5); and with $n=1$,
+differences of 1--3 questions do not support any ranking.
+
+\section{Related Work}
+
+\begin{table}[t]
+\centering
+\caption{Closest systems. P: per-element source; D: a deterministic check gates LLM-proposed elements; H: human
+decision per element; F: agents served frozen versions only; C: approved elements reopened at
+quote level when the source changes. ``?'': not stated in what we read.}
+\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccl}
+\toprule
+System & P & D & H & F & C & Note \\
+\midrule
+RIGOR~\cite{rigor} & yes & no & no & ? & ? & LLM judge \\
+AEVS~\cite{aevs}, LMKG~\cite{lmkg} & yes & partly & no & no & ? & LLM after matching \\
+Every Edge\ldots~\cite{edgequote} & yes & partly & no & no & ? & LLM vote after matching \\
+Plant Memory~\cite{plantmemory} & yes & partly & yes & no & no & rules first; value-level \\
+Auto Ontology~\cite{autoontology} & yes & partly & yes & no & no & schema-level, planned \\
+Colrows~\cite{colrows} & ? & ? & yes & yes & ? & quote check in Q\&A only \\
+Collate~\cite{collate} & ? & ? & ? & ? & no & releases are frozen \\
+\sys{} & yes & yes & yes & yes & yes & SHA-256 pin, line diff \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Deterministic quote matching exists in AEVS~\cite{aevs}, LMKG~\cite{lmkg} and Every Edge
+Needs a Quote~\cite{edgequote}; all three place an LLM after the match to keep or drop an
+element, whereas here that decision belongs to a person. Plant Memory~\cite{plantmemory} is
+the closest paper in shape: a review queue that keeps decisions across rebuilds, MCP serving,
+gap questions, and an LLM as non-overriding second reader. The closest system overall is
+Colrows~\cite{colrows}, a closed commercial product without a paper, which proposes terms
+from schemas and documents, versions them, serves agents over MCP, opens requests for agent
+misses and definition conflicts, and checks verbatim quotes in its document Q\&A. We
+therefore do not claim these stages as new. Routing contradictions to people rather than
+resolving them automatically appears in Knowledge Pull Requests~\cite{kpr} and
+SAGE~\cite{sage}; pinning a quote to a hashed source appears in Warranted
+Extraction~\cite{warranted} and in~\cite{edgequote}; COATER~\cite{coater} hands ontology parts
+challenged by changing external resources to people. What we found in none of the systems we
+read is the last column of Table~\ref{tab:related}: pinning each element to the hash of its
+document, diffing old and new text by line, relocating every quote, and reopening exactly the
+approved elements whose quote changed. Plant Memory, Colrows and Auto Ontology reason at the
+level of values or schemas, not sentences. This claim is bounded by what we read: full text
+for some systems, abstracts or product documentation for others.
+
+\section{Limitations}
+
+A found quote does not make an element right; the string match only guarantees that the
+quote exists, and the 8-character threshold is low. Flags depend on the model noticing a
+contradiction, and the model sees at most 200 existing elements with the first 120
+characters of each definition. Reviewers can only edit names and definitions: they cannot add
+elements by hand, merge duplicates, or rewire relations, and duplicates are detected by
+identifier only. The output is a lightweight ontology: six element kinds and labelled
+relations, without class hierarchy, axioms or consistency checking; the OWL export carries only
+classes, properties, domains and ranges. Documents are sent
+verbatim to the chosen model provider, and prompt-injection text inside documents is not
+filtered. Above all, every evaluation number in Sect.~4 comes from a self-authored corpus and one
+to three runs per experiment, with LLM labelling or a simulated reviewer; how much effort review costs, whether
+reviewed ontologies make agents more accurate, and how many gaps close per version remain to
+be measured with real documents and real reviewers.
+
+\begin{thebibliography}{99}
+\bibitem{rigor} Fathallah, N., Nayyeri, M., Yogi, A.A., Thapa, R.B., Tautenhahn, H.M.,
+Schnurpel, A., Staab, S.: Retrieval-augmented generation of ontologies from relational
+databases. arXiv:2506.01232 (2025)
+\bibitem{groil} Mridul, M.A., Talukder, A., Seneviratne, O.: GrOIL: Graph-grounded domain
+ontology induction with constrained LLM mediation. arXiv:2608.22135 (2026)
+\bibitem{aevs} Yang, Y., Chen, G., He, B., Zhao, Y.: Grounded knowledge graph extraction via
+LLMs: An anchor-constrained framework with provenance tracking. Computers \textbf{15}(3), 178
+(2026)
+\bibitem{yang} Yang, Y., Min, S., Cai, A., Wang, X., Nishtha, A., Sun, S., YeckehZaare, I.,
+Malone, T.W.: Human-AI collaborative ontology editing: An LLM-assisted dashboard for improving
+an ontology of work activities. In: Collective Intelligence Conference (CI '26) (2026)
+\bibitem{evoontology} Chong, M., Zhang, S., Fan, J., Du, X.: EvoOntology: A self-evolving
+ontology layer for data agents. arXiv:2609.15779 (2026)
+\bibitem{talukder} Talukder, A., Mridul, M.A., Seneviratne, O.: Towards automated ontology
+generation from unstructured text: A multi-agent LLM approach. In: LLMS4KGOE @ ESWC 2026.
+arXiv:2604.23090 (2026)
+\bibitem{plantmemory} Raj, A.: Plant Memory: Technical language processing and a verified
+maintenance ontology for agent-accessible failure knowledge from SAP PM work orders.
+arXiv:2610.19131 (2026)
+\bibitem{autoontology} NVIDIA: Auto Ontology. \url{https://github.com/NVIDIA/auto-ontology},
+accessed 2026-12-01
+\bibitem{colrows} Colrows: Colrows Docs (Concepts, Review \& Curation, Document Sources, Ask
+Your Documents, MCP). \url{https://colrows.com/docs/saas/index.html}, accessed 2026-12-01
+\bibitem{lmkg} Pappacoda, G., Torroni, P.: LMKG: a flexible method for ontology-aware
+knowledge graph extraction from text. In: Proc.\ 11th Workshop on Automated Knowledge Base
+Construction (AKBC 2026), pp.~334--342 (2026)
+\bibitem{edgequote} Duran, J.F., Tobler, A., Valli\`eres, M.: Every edge needs a quote:
+Building a quote-grounded knowledge graph of healthcare software adoption with language-model
+agents. arXiv:2610.32781 (2026)
+\bibitem{kpr} Martin, A., Van Durme, B.: Knowledge pull requests for continual document
+authoring. arXiv:2609.26634 (2026)
+\bibitem{sage} Sediqin, M., Dalmia, S., Thoppanahalli, S., Kovvuri, S.K.R., Mukherji, A.:
+SAGE: Governed artifact generation from enterprise guidelines. arXiv:2609.17775 (2026)
+\bibitem{warranted} Rosing, J.H.: Warranted extraction: A verification architecture for
+machine-read coverage. Technical Disclosure Commons, Defensive Publications Series 11564
+(2026)
+\bibitem{collate} Collate: Ontology \& Knowledge Graph; Ontology Studio (Collate AI 2.0
+documentation). \url{https://docs.getcollate.io/ai-2-0/how-to-guides/ontology}, accessed
+2026-12-03
+\bibitem{coater} L\"ammel, R.: Continuous ontology assurance through external resources: An
+ontology engineering method with a case study in software language engineering.
+arXiv:2610.24322 (2026)
+\end{thebibliography}
+
+\end{document}
