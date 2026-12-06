@@ -181,11 +181,14 @@ trị), đặt sau một proxy HTTPS. Bộ test có 567 test (ngày 2026-12-03, 
   rồi lấy N mục điểm cao nhất.
 - **Lượt rà mâu thuẫn toàn ontology.** Một lượt riêng chia các mục đã có thành lô, hỏi model chỗ nào trong ontology nói
   khác nhau. Cờ chỉ được nhận khi câu trích của cả hai phía có trong tài liệu, như cờ của bước đề xuất.
-- **Cập nhật khi tài liệu đổi.** Khi một tài liệu được tải lại, hệ thống so bản mới với bản máy đọc gần nhất (bản này
-  được giữ theo mã băm SHA-256). Mục có câu trích không còn ở đúng chỗ của nó nhận cờ "tài liệu đổi" và về hàng chờ
-  duyệt; duyệt lại phải ghi căn cứ. Mục còn câu trích chỉ đổi số dòng. Chỉ các vùng đổi được gửi cho model, và model
-  được nhờ đề xuất lại các mục mất câu trích, giữ nguyên mã. Mục người đã quyết giữ cho đúng bản tài liệu đó không bị
-  mở lại ở lần chạy sau; quyết định gửi lên khi mục vừa bị máy đề xuất lại dưới nền bị từ chối (HTTP 409).
+- **Cập nhật khi tài liệu đổi.** Tải lại tài liệu chỉ làm thẻ của mục cảnh báo, không đổi trạng thái. Khi người duyệt
+  bấm "Cập nhật theo bản mới", hệ thống so bản mới với bản máy đọc gần nhất (bản này được giữ theo mã băm SHA-256).
+  Mục còn câu trích được đổi số dòng và mã băm sang bản mới. Mục có câu trích không còn ở đúng chỗ của nó nhận cờ "tài
+  liệu đổi" và về hàng chờ duyệt. Chỉ các vùng đổi được gửi cho model, và model được nhờ đề xuất lại các mục mất câu
+  trích, giữ nguyên mã: mục được đề xuất lại mang câu trích có trong bản mới, cờ của nó đóng và nó chờ duyệt như
+  thường; mục không được đề xuất lại giữ cờ mở, nên duyệt lại phải ghi căn cứ. Mục người đã quyết giữ cho đúng bản
+  tài liệu đó không bị mở lại ở lần chạy sau; quyết định gửi lên theo trạng thái cũ của một mục vừa bị mở lại hay vừa
+  được máy đề xuất lại bị từ chối (HTTP 409).
 - **Nhãn NLI cho từng mục.** Một mô hình suy diễn ngôn ngữ chạy trên máy (mDeBERTa-v3 đa ngữ) xét câu trích có kéo theo
   tên và định nghĩa của mục không, và gắn nhãn kéo theo, trung lập hay mâu thuẫn. Nhãn chỉ để người duyệt nhìn; không
   loại mục, không chặn duyệt. Đây là phép kiểm khác loại với so khớp chuỗi: so khớp chuỗi biết câu trích có trong tài

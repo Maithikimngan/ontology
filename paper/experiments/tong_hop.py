@@ -40,6 +40,24 @@ SO_LIEU: list[tuple[str, str, str]] = [
       for k in ("dung", "thieu", "thua", "mo_lai", "added", "thay", "ky_tu_gui", "ky_tu_ca_tai_lieu",
                 "ky_tu_tai_lieu_gui", "ky_tu_tai_lieu_ca_tai_lieu", "chi_phi_usd", "chi_phi_ca_tai_lieu_usd")
       for t in ("tb", "do_lech")],
+    *[(f"tn12.{k}.{t}", "tn12_cap_nhat", f"bang.{k}.{t}")
+      for k in ("ti_le_chi_phi", "added_ca_tai_lieu") for t in ("tb", "do_lech")],
+    # tn12: mục mới lấy từ đoạn không đổi, từng lượt (tn12_khong_doi.py)
+    *[(f"tn12.khong_doi.{kieu}.luot{n + 1}", "tn12_khong_doi", f"{kieu}.tu_doan_khong_doi.{n}")
+      for kieu in ("vung-doi", "ca-tai-lieu") for n in range(3)],
+    # tn13: cổng câu trích với Qwen2.5-7B, một lượt; nhãn do Opus gán
+    ("tn13.nhan", "tn13_cong_7b_luot1", "nhan"),
+    ("tn13.loai_vi_cau_trich", "tn13_cong_7b_luot1", "ly_do_loai.câu trích không có trong tài liệu"),
+    ("tn13.loai_khac.quan_he_treo", "tn13_cong_7b_luot1", "ly_do_loai.quan hệ trỏ tới thực thể không có"),
+    ("tn13.loai_khac.loai_sai", "tn13_cong_7b_luot1", "ly_do_loai.loại không hợp lệ: conflicts"),
+    ("tn13.loai_khac.trung_trong_luot", "tn13_cong_7b_luot1", "ly_do_loai.trùng mã trong cùng lượt"),
+    ("tn13.trung_ma", "tn13_cong_7b_luot1", "trung_ma"),
+    ("tn13.bi_loai.sua_nhe", "tn13_cong_7b_luot1", "nhan_muc_bi_loai.sua_nhe"),
+    *[(f"tn13.duoc_nhan.{k}", "tn13_cong_7b_luot1", f"nhan_muc_duoc_nhan.{k}") for k in ("dung", "sai", "vo_ich")],
+    # tn9: agent trả lời 32 + 10 câu, bốn điều kiện, một lượt
+    *[(f"tn9.{dk}.{k}", "tn9_tong_hop", f"bang.{dk}.{k}.tb")
+      for dk in ("a", "b", "c", "c-co")
+      for k in ("ti_le_dung", "ti_le_tu_choi_sai", "ti_le_sai", "ti_le_thieu", "ti_le_bia", "ti_le_trich_dung")],
     # xuất OWL: bản chốt duyệt theo đáp án ánh xạ (owl_thong_ke.py)
     *[(f"owl.{bo}.{k}", "owl_thong_ke", f"bo.{bo}.owl.{k}")
       for bo in ("sao-mai", "d2")
