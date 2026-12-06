@@ -2,7 +2,7 @@
 
 **Mai Thị Kim Ngân**
 Quantum – AI – Cybersecurity Institute (QACI), FPT Corporation, Thành phố Hồ Chí Minh, Việt Nam
-nganmtk2@fpt.com
+maithikimngan88@gmail.com
 
 Bản thảo paper nghiên cứu, tiếng Việt. Mô tả mã ở commit `db0e599` của `github.com/Maithikimngan/ontology`.
 

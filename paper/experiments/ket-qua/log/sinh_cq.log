@@ -1,0 +1,26 @@
+[ngansach] cộng dồn: 0.1108 / 3.00 USD
+[ngansach] cộng dồn: 0.2108 / 3.00 USD
+[ngansach] cộng dồn: 0.3125 / 3.00 USD
+[ngansach] cộng dồn: 0.4006 / 3.00 USD
+[ngansach] cộng dồn: 0.4953 / 3.00 USD
+{
+ "meta": {
+  "commit": "dd6a6ce-dirty",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.335 (Claude Code)",
+  "chay_luc": "2026-12-03T09:40:32+00:00",
+  "so_luot": 1
+ },
+ "ghi_chu": "CQ do model sinh (không phải người soạn), mỗi miền một lời gọi chỉ thấy tài liệu miền đó; câu trích đã kiểm nguyên văn.",
+ "so_cq": 107,
+ "theo_mien": {
+  "ban_hang": 22,
+  "kho": 22,
+  "mua_hang": 21,
+  "nhan_su": 20,
+  "tai_chinh": 22
+ },
+ "khong_co_dap_an": 10,
+ "chi_phi_usd": 0.4953
+}
+bị loại: 0

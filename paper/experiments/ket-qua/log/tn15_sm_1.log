@@ -1,0 +1,11 @@
+  Đang đọc phần 1/1
+[ngansach] cộng dồn: 0.4731 / 6.00 USD
+  Đề xuất ánh xạ: đối chiếu theo luật
+sao-mai lượt 1 luat: {"so_anh_xa": 5, "khop_dap_an": 5, "ngoai_dap_an": 0, "ngoai_dap_an_may_cham_dung": 0, "ngoai_dap_an_chua_cham": 0, "precision_theo_dap_an": 1.0, "precision_dap_an_va_may_cham": 1.0, "so_dap_an": 33, "recall": 0.15151515151515152, "dap_an_co_muc": 30, "recall_khi_co_muc": 0.16666666666666666}
+  Đề xuất ánh xạ: đối chiếu theo luật
+  Đề xuất ánh xạ (LLM): lô 1/1
+[ngansach] cộng dồn: 0.6099 / 6.00 USD
+[ngansach] cộng dồn: 0.6471 / 6.00 USD
+sao-mai lượt 1 luat_llm: {"so_anh_xa": 12, "khop_dap_an": 11, "ngoai_dap_an": 1, "ngoai_dap_an_may_cham_dung": 1, "ngoai_dap_an_chua_cham": 0, "precision_theo_dap_an": 0.9166666666666666, "precision_dap_an_va_may_cham": 1.0, "so_dap_an": 33, "recall": 0.3333333333333333, "dap_an_co_muc": 30, "recall_khi_co_muc": 0.36666666666666664}
+schema đổi: {"cap_nhat": {"vung": 3, "dong_doi": 31, "muc_mat_trich": 5, "muc_doi_dong": 6, "mo_lai": 5, "added": 0, "thay": 0, "flags": 5, "lam_moi_anh_xa": 3}, "mong_mo_lai": 5, "dung": 5, "thieu": 0, "thua": 0, "muc_thuong_ve_hang_cho": 0, "anh_xa_da_duyet_truoc": 7}
+chi phí lượt: 0.6471 USD
