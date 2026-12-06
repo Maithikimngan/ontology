@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "commit": "e962a32-dirty",
+    "model": "không gọi model",
+    "claude_version": "2.1.337 (Claude Code)",
+    "chay_luc": "2026-12-06T02:46:13+00:00",
+    "so_luot": 1
+  },
+  "ghi_chu": "Duyệt theo đáp án ánh xạ lưu trước (by = theo-dap-an), không phải người duyệt.",
+  "bo": {
+    "sao-mai": {
+      "workspace": "paper/experiments/workspaces/owl-sao-mai-theo-dap-an",
+      "nguon": "tn15-sao-mai-luot1-luat_llm",
+      "phien_ban": 1,
+      "duyet": {
+        "muc_dong_y": 0,
+        "anh_xa_dong_y": 11,
+        "anh_xa_bo": 1
+      },
+      "owl": {
+        "lop": 20,
+        "object_prop": 6,
+        "co_domain_range": 6,
+        "datatype_prop": 4,
+        "dp_co_domain": 3,
+        "dp_co_range": 3
+      },
+      "kiem": {
+        "bo_ba": 173,
+        "so_ontology": 1,
+        "domain_range_treo": []
+      }
+    },
+    "d2": {
+      "workspace": "paper/experiments/workspaces/owl-d2-theo-dap-an",
+      "nguon": "tn15-d2-luot1-luat_llm",
+      "phien_ban": 1,
+      "duyet": {
+        "muc_dong_y": 0,
+        "anh_xa_dong_y": 35,
+        "anh_xa_bo": 18
+      },
+      "owl": {
+        "lop": 36,
+        "object_prop": 25,
+        "co_domain_range": 25,
+        "datatype_prop": 21,
+        "dp_co_domain": 8,
+        "dp_co_range": 11
+      },
+      "kiem": {
+        "bo_ba": 484,
+        "so_ontology": 1,
+        "domain_range_treo": []
+      }
+    }
+  }
+}

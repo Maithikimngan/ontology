@@ -55,7 +55,7 @@ hướng dẫn cấp cho Studio một tài khoản database chỉ đọc đượ
   người duyệt phải bắt. Vì vậy bước duyệt là bắt buộc.
 - **Người duyệt mới sửa được tên và định nghĩa.** Chưa thêm mục bằng tay, chưa gộp hai mục trùng nghĩa. Sửa xong thì mục được tính là đã duyệt, kể cả mục mà các tài liệu nói khác nhau.
 - **Câu trích chỉ được kiểm lúc đề xuất.** Bạn tải lại hay xoá tài liệu sau đó thì các mục cũ không được kiểm lại.
-- **Đầu ra là YAML riêng**, chưa xuất OWL.
+- **Đầu ra là YAML riêng**; bản chốt tải được thêm dạng SKOS và OWL tối thiểu (lớp, thuộc tính, domain/range), không có tiên đề.
 - **Chạy một tiến trình**, hợp cho một nhóm nhỏ.
 - **Chưa có số đo.** Chưa ai đo Studio chặn được bao nhiêu mục bịa, hay agent dùng nó thì sai ít hơn bao nhiêu so với
   RAG thông thường. Đó là việc tiếp theo.
