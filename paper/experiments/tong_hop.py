@@ -40,6 +40,10 @@ SO_LIEU: list[tuple[str, str, str]] = [
       for k in ("dung", "thieu", "thua", "mo_lai", "added", "thay", "ky_tu_gui", "ky_tu_ca_tai_lieu",
                 "ky_tu_tai_lieu_gui", "ky_tu_tai_lieu_ca_tai_lieu", "chi_phi_usd", "chi_phi_ca_tai_lieu_usd")
       for t in ("tb", "do_lech")],
+    # xuất OWL: bản chốt duyệt theo đáp án ánh xạ (owl_thong_ke.py)
+    *[(f"owl.{bo}.{k}", "owl_thong_ke", f"bo.{bo}.owl.{k}")
+      for bo in ("sao-mai", "d2")
+      for k in ("lop", "object_prop", "co_domain_range", "datatype_prop", "dp_co_domain", "dp_co_range")],
 ]
 
 

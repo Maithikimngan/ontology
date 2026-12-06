@@ -196,6 +196,15 @@ trị), đặt sau một proxy HTTPS. Bộ test có 567 test (ngày 2026-12-03, 
   có nhãn, nguồn là một nút `os:Excerpt` (tệp, dòng, câu trích, mã băm) nối bằng PROV-O. Một bộ hình SHACL kiểm nhãn,
   câu trích, mã băm và hai đầu quan hệ. Bản chốt v1 của lượt 1 trong thí nghiệm tn9 (168 mục) xuất ra 2.135 bộ ba và
   đạt kiểm SHACL.
+- **Xuất OWL tối thiểu.** Mỗi bản chốt còn xuất được một tệp OWL 2 dạng Turtle, dùng cùng IRI với bản SKOS: thực thể
+  là `owl:Class`, quan hệ giữa hai thực thể là `owl:ObjectProperty` có domain và range, thuộc tính là
+  `owl:DatatypeProperty`. Thuộc tính không ghi thực thể chủ, nên domain chỉ được ghi khi suy được qua ánh xạ cột
+  (cột thuộc một bảng mà đúng một thực thể ánh xạ tới), và range chỉ được ghi khi kiểu SQL của cột tra được sang một
+  kiểu XSD hợp lệ trong OWL 2 (`DATE`, `TIME` không ghi). Trên bản chép của workspace ánh xạ tn15, duyệt theo đáp án
+  ánh xạ lưu trước (đáp án do agent soạn, chưa người kiểm; không phải người duyệt), bản Sao Mai có 20 lớp, 6/6 quan hệ có domain và range, 3/4 thuộc tính
+  có domain và 3/4 có range; bản D2 có 36 lớp, 25/25 quan hệ, 8/21 thuộc tính có domain và 11/21 có range
+  (`experiments/owl_thong_ke.py`). Tệp mới chỉ được kiểm bằng rdflib (parse được, mọi domain và range của quan hệ trỏ
+  tới một lớp đã khai), chưa mở bằng Protégé hay một reasoner OWL.
 
 ## 3. Kịch bản trình diễn
 
@@ -520,7 +529,7 @@ bỏ qua.
 **Quy mô và định dạng.** Mỗi lần gọi model chỉ thấy một khối. Một tệp cấu trúc database đứng giữa theo thứ tự tên sẽ
 tách các tài liệu trước và sau nó thành hai khối dù chúng ngắn. Ứng dụng chỉ chạy đúng với một tiến trình vì khoá ghi
 nằm trong bộ nhớ. Đầu ra là một danh sách mục thuộc sáu loại và các quan hệ có nhãn, ở dạng YAML riêng: không có phân
-cấp lớp, tiên đề hay kiểm nhất quán, và chưa xuất OWL. Theo nghĩa của cộng đồng web ngữ nghĩa, đây là một ontology nhẹ.
+cấp lớp, tiên đề hay kiểm nhất quán; bản xuất OWL chỉ có lớp, thuộc tính và domain/range. Theo nghĩa của cộng đồng web ngữ nghĩa, đây là một ontology nhẹ.
 
 **Dữ liệu gửi ra ngoài.** Tài liệu và cấu trúc database được gửi nguyên văn tới nhà cung cấp model đã chọn. Văn bản
 trong tài liệu có thể chứa câu chỉ dẫn nhằm vào model; hệ thống không lọc chúng, và chỉ có phép kiểm câu trích cùng
