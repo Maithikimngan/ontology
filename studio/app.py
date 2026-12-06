@@ -588,6 +588,14 @@ def get_graph(request: Request, domain: str, version: str | None = None, chua_du
     return _guard(graph.du_lieu, domain, phien_ban, chua_duyet)
 
 
+@app.get("/api/{domain}/versions/{n}.owl.ttl", response_class=PlainTextResponse)
+def export_owl(request: Request, domain: str, n: int) -> PlainTextResponse:
+    """Bản chốt dạng Turtle (OWL 2 tối thiểu: lớp, thuộc tính, domain/range)."""
+    text = _guard(rdf.version_owl, domain, n)
+    return PlainTextResponse(text, media_type="text/turtle",
+                             headers={"content-disposition": f'attachment; filename="{domain}-v{n}.owl.ttl"'})
+
+
 @app.get("/api/{domain}/versions/{n}.ttl", response_class=PlainTextResponse)
 def export_ttl(request: Request, domain: str, n: int) -> PlainTextResponse:
     """Bản chốt dạng Turtle (SKOS + PROV-O), mỗi mục kèm câu trích nguồn."""
