@@ -10,12 +10,13 @@ từng điểm mã nên NFD với NFC là hai nhãn khác nhau.
 """
 from __future__ import annotations
 
+import re
 import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
-from rdflib.namespace import DCTERMS, PROV, RDF, RDFS, SKOS, XSD
+from rdflib.namespace import DCTERMS, OWL, PROV, RDF, RDFS, SKOS, XSD
 
 from . import store
 
@@ -116,3 +117,154 @@ def kiem_shacl(ttl: str, *, co_so: str = "urn:onto:") -> tuple[bool, str]:
     dat, _, bao_cao = validate(Graph().parse(data=ttl, format="turtle"),
                                shacl_graph=Graph().parse(data=shapes, format="turtle"))
     return bool(dat), str(bao_cao)
+
+
+_KIEU_XSD: dict[str, URIRef] = {
+    **{k: XSD.string for k in (
+        "CHAR", "VARCHAR", "VARCHAR2", "NCHAR", "NVARCHAR", "NVARCHAR2",
+        "TEXT", "NTEXT", "CHARACTER VARYING", "STRING", "CHUỖI",
+    )},
+    **{k: XSD.integer for k in (
+        "INT", "INTEGER", "SMALLINT", "MEDIUMINT", "BIGINT", "TINYINT", "SERIAL", "BIGSERIAL",
+    )},
+    **{k: XSD.decimal for k in ("DECIMAL", "NUMERIC", "MONEY", "SMALLMONEY")},
+    **{k: XSD.double for k in ("FLOAT", "REAL", "DOUBLE", "DOUBLE PRECISION")},
+    **{k: XSD.dateTime for k in (
+        "DATETIME", "DATETIME2", "SMALLDATETIME", "TIMESTAMP",
+        "TIMESTAMP WITHOUT TIME ZONE", "TIMESTAMP WITH TIME ZONE", "TIMESTAMPTZ", "DATETIMEOFFSET",
+    )},
+    **{k: XSD.boolean for k in ("BIT", "BOOLEAN", "BOOL", "ĐÚNG/SAI")},
+}
+
+
+def _kieu_xsd(cot: str, quote_ct: str) -> URIRef | None:
+    """Tách kiểu SQL từ dòng `CỘT <cot>: <kieu>, ...` và tra sang kiểu XSD hợp lệ trong OWL 2 DL."""
+    cot_nfc = _nfc(cot)
+    q_nfc = _nfc(quote_ct)
+    m = re.match(rf"^CỘT {re.escape(cot_nfc)}: (.*)$", q_nfc)
+    if not m:
+        return None
+    s = m.group(1).split(" — ", 1)[0]
+    s = re.sub(r"\([^)]*\)", "", s)
+    s = s.split(",", 1)[0]
+    kieu = " ".join(s.split()).upper()
+    return _KIEU_XSD.get(kieu)
+
+
+def _owl_graph(domain: str, n: int, co_so: str = "urn:onto:") -> tuple[Graph, dict]:
+    """Dựng đồ thị OWL 2 tối thiểu (lớp, thuộc tính, domain/range) và số đếm đi kèm."""
+    snap = store.bo_quan_he_treo(store._snapshot(domain, n))
+    os = Namespace(f"{co_so}vocab#")
+    g = Graph()
+    g.bind("os", os)
+    g.bind("owl", OWL)
+    g.bind("rdfs", RDFS)
+    g.bind("xsd", XSD)
+
+    bo = quote(domain, safe="")
+
+    def iri(ma: str) -> URIRef:
+        return URIRef(f"{co_so}{bo}/muc/{quote(ma, safe='')}")
+
+    ont = URIRef(f"{co_so}{bo}/owl/v{n}")
+    g.add((ont, RDF.type, OWL.Ontology))
+    g.add((ont, OWL.versionInfo, Literal(f"v{n}")))
+    g.add((ont, RDFS.seeAlso, URIRef(f"{co_so}{bo}/ban-chot/v{n}")))
+    g.add((os.quote, RDF.type, OWL.AnnotationProperty))
+    g.add((os.sourceFile, RDF.type, OWL.AnnotationProperty))
+
+    thuc_the = {ma for ma, v in snap.items() if v.get("kind") == "thuc_the"}
+
+    # Gom ánh xạ cấp bảng (BẢNG ...) và cấp cột (CỘT ...) để suy domain/range cho thuoc_tinh.
+    tap_bang: set[str] = set()
+    bang_lop: dict[str, set[str]] = {}
+    cot_cua_muc: dict[str, list[tuple[str, str]]] = {}
+    for v in snap.values():
+        if v.get("kind") != "anh_xa":
+            continue
+        src_ct = v.get("source_ct")
+        q_ct = _nfc(src_ct.get("quote") or "") if isinstance(src_ct, dict) else ""
+        cot_nfc = _nfc(v.get("cot") or "")
+        muc = v.get("muc")
+        if q_ct.startswith("BẢNG ") and cot_nfc:
+            b = cot_nfc.casefold()
+            tap_bang.add(b)
+            if muc in thuc_the:
+                bang_lop.setdefault(b, set()).add(muc)
+        elif q_ct.startswith("CỘT ") and cot_nfc and muc:
+            cot_cua_muc.setdefault(muc, []).append((cot_nfc, q_ct))
+
+    def _lop_cua_cot(cot_nfc: str) -> str | None:
+        cot_cf = cot_nfc.casefold()
+        khop = [b for b in tap_bang if cot_cf.startswith(b + ".")]
+        if not khop:
+            return None
+        bang = max(khop, key=len)
+        cac_lop = bang_lop.get(bang, set())
+        return next(iter(cac_lop)) if len(cac_lop) == 1 else None
+
+    tk = {
+        "lop": 0,
+        "object_prop": 0,
+        "co_domain_range": 0,
+        "datatype_prop": 0,
+        "dp_co_domain": 0,
+        "dp_co_range": 0,
+    }
+
+    for ma, v in snap.items():
+        kind = v.get("kind")
+        if kind not in ("thuc_the", "quan_he", "thuoc_tinh"):
+            continue
+        s = iri(ma)
+        g.add((s, RDFS.label, Literal(_nfc(v.get("name") or ma), lang="vi")))
+        if v.get("definition"):
+            g.add((s, RDFS.comment, Literal(_nfc(v["definition"]), lang="vi")))
+        src = v.get("source")
+        if isinstance(src, dict):
+            if src.get("quote"):
+                g.add((s, os.quote, Literal(_nfc(src["quote"]))))
+            if src.get("file"):
+                g.add((s, os.sourceFile, Literal(_nfc(src["file"]))))
+
+        if kind == "thuc_the":
+            g.add((s, RDF.type, OWL.Class))
+            tk["lop"] += 1
+        elif kind == "quan_he":
+            g.add((s, RDF.type, OWL.ObjectProperty))
+            tk["object_prop"] += 1
+            fr, to = v.get("from"), v.get("to")
+            if fr in thuc_the and to in thuc_the:
+                g.add((s, RDFS.domain, iri(fr)))
+                g.add((s, RDFS.range, iri(to)))
+                tk["co_domain_range"] += 1
+            else:
+                g.add((s, RDFS.comment,
+                       Literal("Không đặt domain/range vì đầu quan hệ không phải thực thể.", lang="vi")))
+        elif kind == "thuoc_tinh":
+            g.add((s, RDF.type, OWL.DatatypeProperty))
+            tk["datatype_prop"] += 1
+            ds_cot = cot_cua_muc.get(ma, [])
+            if ds_cot:
+                ds_lop = [_lop_cua_cot(c) for c, _ in ds_cot]
+                if all(x is not None for x in ds_lop) and len(set(ds_lop)) == 1:
+                    g.add((s, RDFS.domain, iri(ds_lop[0])))
+                    tk["dp_co_domain"] += 1
+                ds_kieu = [_kieu_xsd(c, q) for c, q in ds_cot]
+                if all(x is not None for x in ds_kieu) and len(set(ds_kieu)) == 1:
+                    g.add((s, RDFS.range, ds_kieu[0]))
+                    tk["dp_co_range"] += 1
+
+    return g, tk
+
+
+def version_owl(domain: str, n: int, *, co_so: str = "urn:onto:") -> str:
+    """Turtle OWL 2 tối thiểu của bản chốt `n`. Không có bản đó → ValueError (route trả 400)."""
+    g, _ = _owl_graph(domain, n, co_so=co_so)
+    return g.serialize(format="turtle")
+
+
+def owl_thong_ke(domain: str, n: int) -> dict:
+    """Số đếm lớp, thuộc tính và tỉ lệ có domain/range của bản chốt `n`."""
+    _, tk = _owl_graph(domain, n)
+    return tk

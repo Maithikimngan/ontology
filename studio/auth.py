@@ -58,6 +58,7 @@ QUYEN: dict[tuple[str, str], str | None] = {
     ("GET", "/api/{domain}/graph"): "xem",
     ("GET", "/api/{domain}/diff"): "xem",
     ("GET", "/api/{domain}/export.yaml"): "xem",
+    ("GET", "/api/{domain}/versions/{n}.owl.ttl"): "xem",
     ("GET", "/api/{domain}/versions/{n}.ttl"): "xem",
     ("GET", "/api/{domain}/ghim/{sha}"): "duyet",  # trả nguyên văn tài liệu, kể cả tài liệu đã gỡ
     ("GET", "/api/cau-truc/ket-noi"): "xem",

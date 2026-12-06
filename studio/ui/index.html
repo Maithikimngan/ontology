@@ -1073,11 +1073,11 @@ pre.code { margin-top:10px; padding:12px 14px; background:var(--code-bg); border
           ${v.length ? `<ul class="list" style="margin-top:10px">${v.slice().reverse().map((x) => `<li>
               <span class="pill mono">v${x.version}</span>
               <span class="grow">${esc(x.note || "Không ghi chú")}<span class="t-caption" style="display:block">${x.items} mục${x.by ? ` · chốt bởi <span class="mono">${esc(x.by)}</span>` : ""} · ${esc(new Date(x.at).toLocaleString("vi-VN"))}</span></span>
-              <a class="btn btn-secondary" href="${D_}/export.yaml?version=${x.version}">${icon("download")}YAML</a></li>`).join("")}</ul>
+              <a class="btn btn-secondary" href="${D_}/export.yaml?version=${x.version}">${icon("download")}YAML</a><a class="btn btn-secondary" href="${D_}/versions/${x.version}.ttl" download>${icon("download")}SKOS</a><a class="btn btn-secondary" href="${D_}/versions/${x.version}.owl.ttl" download>${icon("download")}OWL</a></li>`).join("")}</ul>
             <div class="row" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--separator)">
               <span class="t-dim" style="font-size:var(--fs-small)">So</span>${sel("da", false)}<span class="t-dim" style="font-size:var(--fs-small)">với</span>${sel("db", true)}
               <button class="btn btn-secondary" data-diff ${busy ? "disabled" : ""}>${icon("git-compare")}Xem khác nhau</button></div>${d}`
-            : `<div class="empty"><div class="ring">${icon("archive")}</div><div class="e-title">Chưa chốt bản nào</div><div class="t-caption">Bản đầu tiên sẽ hiện ở đây kèm nút tải YAML.</div></div>`}
+            : `<div class="empty"><div class="ring">${icon("archive")}</div><div class="e-title">Chưa chốt bản nào</div><div class="t-caption">Bản đầu tiên sẽ hiện ở đây kèm nút tải YAML, SKOS, OWL.</div></div>`}
         </div>
         <div class="card">
           <h2 class="t-section">Câu agent hỏi mà chưa có</h2>
