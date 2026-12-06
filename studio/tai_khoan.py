@@ -102,7 +102,7 @@ def _kiem_ten_hien_thi(ten_hien_thi) -> str:
 
 def _hong(p: Path) -> ValueError:
     return ValueError(f"File tài khoản {p} bị hỏng hoặc không đúng định dạng. Hãy khôi phục từ bản sao lưu; "
-                      "Studio không ghi đè file này.")
+                      "VerbaOnto không ghi đè file này.")
 
 
 def _ban_ghi_hop_le(ten, r) -> bool:
@@ -339,7 +339,7 @@ def _nhap_mat_khau() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="onto-user", description="Quản lý tài khoản Ontology Studio (chế độ server).")
+    ap = argparse.ArgumentParser(prog="onto-user", description="Quản lý tài khoản VerbaOnto (chế độ server).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     p = sub.add_parser("add", help="thêm tài khoản")
     p.add_argument("ten")

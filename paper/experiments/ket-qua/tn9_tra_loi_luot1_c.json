@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "commit": "7b76366-dirty",
+    "model": "claude-sonnet-5-5",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:41:10+00:00",
+    "so_luot": 1
+  },
+  "luot": 1,
+  "dk": "c",
+  "tra_loi": [
+    {
+      "id": "c01",
+      "tra_loi": "Mỗi hộ kinh doanh có đúng một mã số thuế. Mã này tối đa 14 ký tự và bắt buộc phải có. (Nguồn: ontology \"thue\", mục `ma_so_thue` và `hkd_mst`, trích từ quy-trinh-tiep-nhan.md)"
+    },
+    {
+      "id": "c02",
+      "tra_loi": "Nhân viên tiếp nhận là người mở hồ sơ: họ nhận yêu cầu đầu tiên từ chủ hộ rồi tạo hồ sơ ở trạng thái \"Mới tạo\". (qh_tiep_nhan_mo_ho_so, tt_hs_moi_tao)"
+    },
+    {
+      "id": "c03",
+      "tra_loi": "Kế toán phụ trách chịu trách nhiệm về mọi tờ khai của một hộ kinh doanh. (qh_ke_toan_chiu_trach_nhiem_hkd)"
+    },
+    {
+      "id": "c04",
+      "tra_loi": "Trưởng nhóm là người phân công kế toán phụ trách cho hộ kinh doanh. Việc này phải làm trong vòng hai ngày làm việc kể từ khi hồ sơ ở trạng thái Đủ giấy tờ. (qh_truong_nhom_phan_cong, luat_phan_cong_hai_ngay; nguồn: quy-trinh-tiep-nhan.md)"
+    },
+    {
+      "id": "c05",
+      "tra_loi": "Hồ sơ khách hàng gồm ba loại giấy tờ: bản chụp căn cước của chủ hộ, giấy chứng nhận đăng ký hộ kinh doanh và giấy uỷ quyền (văn bản chủ hộ ký cho phép Sao Mai thay mặt nộp tờ khai). Ontology gọi ba loại này là giấy tờ bắt buộc của hồ sơ, nhưng chỉ ghi rõ \"bắt buộc\" ở hai mục căn cước và giấy chứng nhận. Mục giấy uỷ quyền chỉ ghi là \"một phần của hồ sơ\".\n\n(Nguồn: ho_so_khach_hang, can_cuoc_chu_ho, giay_chung_nhan_dkkd, giay_uy_quyen, qh_ho_so_gom_uy_quyen)"
+    },
+    {
+      "id": "c06",
+      "tra_loi": "Giấy uỷ quyền có thời hạn 12 tháng kể từ ngày ký. (Mã mục `luat_uy_quyen_12_thang`, nguồn: quy-trinh-tiep-nhan.md)"
+    },
+    {
+      "id": "c07",
+      "tra_loi": "Không. Nếu không có giấy uỷ quyền còn hiệu lực thì Sao Mai không được nộp bất kỳ tờ khai nào cho hộ đó; giấy uỷ quyền có thời hạn mười hai tháng kể từ ngày ký. (luat_khong_uy_quyen_khong_nop, luat_uy_quyen_12_thang)"
+    },
+    {
+      "id": "c08",
+      "tra_loi": "Hồ sơ khách hàng có 6 trạng thái: Mới tạo, Chờ bổ sung, Đủ giấy tờ, Đang phục vụ, Tạm ngưng và Đã đóng. Riêng ý nghĩa của \"Tạm ngưng\" chưa thống nhất. Ghi chú của ontology cho biết mục vòng đời hồ sơ hiểu khác với mục \"Tạm ngưng\" đã có, mục này định nghĩa đó là khi hộ nợ phí quá hai kỳ khai liên tiếp. Ontology cũng ghi trạng thái này chỉ \"có thể\" ứng với cột hs_trang_thai, nên chưa chắc chắn. (Nguồn: tt_ho_so, tt_ho_so_tam_ngung, hs_trang_thai)"
+    },
+    {
+      "id": "c09",
+      "tra_loi": "Trong vòng hai ngày làm việc kể từ khi hồ sơ ở trạng thái \"Đủ giấy tờ\". (luat_phan_cong_hai_ngay)"
+    },
+    {
+      "id": "c10",
+      "tra_loi": "Hồ sơ ở trạng thái Chờ bổ sung quá 30 ngày mà chủ hộ không phản hồi thì chuyển sang Đã đóng. Nguồn không nói rõ đây là ngày lịch hay ngày làm việc. (luat_cho_bo_sung_30_ngay; quy-trinh-tiep-nhan.md)"
+    },
+    {
+      "id": "c11",
+      "tra_loi": "Không. Bot lễ tân không được tiết lộ doanh thu của một hộ kinh doanh cho bất kỳ ai, kể cả người hỏi khác. (luat_bot_le_tan_khong_tiet_lo_dt; du_lieu_doanh_thu)"
+    },
+    {
+      "id": "c12",
+      "tra_loi": "Bot lễ tân chuyển câu hỏi cho kế toán phụ trách và không tự trả lời con số thuế. (luat_bot_le_tan_chuyen_so_thue, qh_bot_le_tan_chuyen_ke_toan)"
+    },
+    {
+      "id": "c13",
+      "tra_loi": "Theo quy trình lập tờ khai, hộ kinh doanh mặc định khai theo quý, trừ khi chủ hộ đăng ký khai theo tháng. Tuy nhiên, tài liệu chính sách nội bộ lại coi việc khai theo quý là thứ phải đăng ký. Hai nguồn nói khác nhau, mục này chưa được người duyệt xem lại và mới chỉ là cách hiểu của nhóm, nên chưa chắc.\n(Nguồn: hinh_thuc_khai, qd_duoi_nguong_khai_quy; quy-trinh-lap-to-khai.md dòng 7, chinh-sach-noi-bo.md dòng 25)"
+    },
+    {
+      "id": "c14",
+      "tra_loi": "Các nguồn nói khác nhau về khái niệm này, và chưa có người duyệt đối chiếu. Theo chính sách nội bộ, tờ khai bổ sung dùng để đưa hoá đơn gửi sau hạn vào kỳ khai kế tiếp. Còn theo quy trình lập tờ khai, đó là tờ khai sửa một tờ khai chính thức đã nộp (cùng kỳ). Ngoài ra, khi cơ quan thuế trả lại tờ khai, kế toán phụ trách lập tờ khai bổ sung.\n(Nguồn: to_khai_bo_sung; chinh-sach-noi-bo.md dòng 7; quy-trinh-lap-to-khai.md dòng 7; luat_bi_tra_lai_lap_bo_sung)"
+    },
+    {
+      "id": "c15",
+      "tra_loi": "Không. Hoá đơn huỷ không được tính vào doanh thu kỳ, vì doanh thu kỳ chỉ gồm các hoá đơn hợp lệ trong bảng kê doanh thu. (hoa_don_huy, luat_hoa_don_huy_khong_tinh, doanh_thu_ky)"
+    },
+    {
+      "id": "c16",
+      "tra_loi": "Doanh thu kỳ là tổng tiền các hoá đơn hợp lệ trong bảng kê doanh thu của kỳ khai đó, và hoá đơn huỷ không được tính vào. Nguồn ghi cả hai điều này là chắc chắn. (Nguồn: doanh_thu_ky, luat_hoa_don_huy_khong_tinh, bang_ke_doanh_thu; tài liệu quy-trinh-lap-to-khai.md)"
+    },
+    {
+      "id": "c17",
+      "tra_loi": "Tờ khai đi qua các trạng thái: Nháp, Chờ soát, Chờ chủ hộ xác nhận, Đã xác nhận, Đã nộp, Bị trả lại. Lưu ý: nguồn chưa làm rõ lúc nào tờ khai vào \"Chờ soát\", vì bước soát được mô tả là soát thẳng từ Nháp và cần PO làm rõ. (tt_to_khai)"
+    },
+    {
+      "id": "c18",
+      "tra_loi": "Bot lập tờ khai tạo tờ khai ở trạng thái Nháp từ bảng kê doanh thu, và bot không bao giờ tự nộp tờ khai. Sau đó Kế toán phụ trách soát tờ khai Nháp này.\n\n(Nguồn: bot_lap_to_khai, qh_bot_lap_to_khai, qh_ke_toan_soat_tk)"
+    },
+    {
+      "id": "c19",
+      "tra_loi": "Không. Bot không bao giờ tự nộp tờ khai: bot chỉ lập tờ khai ở trạng thái Nháp từ bảng kê doanh thu, và chỉ kế toán phụ trách mới được bấm nộp trên cổng thuế điện tử, sau khi chủ hộ đã xác nhận. (luat_bot_khong_tu_nop, bot_lap_to_khai, luat_chi_ke_toan_bam_nop, luat_chua_xac_nhan_khong_nop)"
+    },
+    {
+      "id": "c20",
+      "tra_loi": "Không. Tờ khai chưa được chủ hộ xác nhận thì không được nộp. Chủ hộ xác nhận bằng tin nhắn hoặc chữ ký, sau đó kế toán phụ trách mới nộp tờ khai ở trạng thái \"Đã xác nhận\" lên cổng thuế điện tử. (luat_chua_xac_nhan_khong_nop, qh_chu_ho_xac_nhan_tk, qh_ke_toan_nop_tk)"
+    },
+    {
+      "id": "c21",
+      "tra_loi": "Khi doanh thu kỳ của tờ khai chênh hơn 20% so với kỳ trước, trưởng nhóm phải duyệt trước khi gửi chủ hộ xác nhận. Nguồn không nói rõ mức chênh này tính theo chiều tăng hay giảm. Việc hiểu là cả hai chiều vẫn cần PO xác nhận. (luat_chenh_doanh_thu_20; quy-trinh-lap-to-khai.md, dòng 27)"
+    },
+    {
+      "id": "c22",
+      "tra_loi": "Sau mỗi lần nộp, phải lưu mã giao dịch do cổng thuế điện tử trả về vào hồ sơ khách hàng. Ngoài ra, hồ sơ và tờ khai đã nộp phải được lưu ít nhất năm năm kể từ ngày nộp. (luat_luu_ma_giao_dich, luat_luu_tru_5_nam)"
+    },
+    {
+      "id": "c23",
+      "tra_loi": "Hạn nộp nội bộ của Sao Mai sớm hơn hạn của cơ quan thuế ba ngày làm việc. (luat_han_nop_noi_bo)"
+    },
+    {
+      "id": "c24",
+      "tra_loi": "Chủ hộ phải gửi hoá đơn của kỳ chậm nhất là ngày 10 của tháng sau kỳ khai. Hoá đơn gửi sau hạn sẽ được kê vào tờ khai bổ sung ở kỳ khai kế tiếp. (luat_han_gui_hoa_don, luat_hoa_don_tre_han)"
+    },
+    {
+      "id": "c25",
+      "tra_loi": "Sao Mai chỉ nhận hoá đơn qua cổng tải lên của khách hàng, không nhận qua tin nhắn cá nhân của nhân viên. (luat_kenh_nhan_hoa_don, cong_tai_len)"
+    },
+    {
+      "id": "c26",
+      "tra_loi": "Gói dịch vụ có ba mức: Cơ bản, Tiêu chuẩn và Trọn gói. Tài liệu không nêu giá của từng mức. (Nguồn: muc_goi, goi_dich_vu; chinh-sach-noi-bo.md dòng 11)"
+    },
+    {
+      "id": "c27",
+      "tra_loi": "Hồ sơ chuyển sang trạng thái Tạm ngưng khi hộ kinh doanh nợ phí dịch vụ quá hai kỳ khai liên tiếp. Hồ sơ giữ trạng thái đó cho tới khi hộ thanh toán. (luat_tam_ngung_no_phi, tt_ho_so_tam_ngung)"
+    },
+    {
+      "id": "c28",
+      "tra_loi": "Sao Mai lưu hồ sơ khách hàng và các tờ khai đã nộp ít nhất năm năm kể từ ngày nộp. Đây là quy định nội bộ, và tài liệu không dẫn căn cứ pháp lý. (Nguồn: luat_luu_tru_5_nam; chinh-sach-noi-bo.md, dòng 15)"
+    },
+    {
+      "id": "c29",
+      "tra_loi": "Chỉ kế toán phụ trách và trưởng nhóm được xem doanh thu của hộ kinh doanh. Nhân viên tiếp nhận không được xem, và bot lễ tân không được tiết lộ doanh thu cho bất kỳ ai.\n\n(Nguồn: luat_quyen_xem_doanh_thu, luat_cam_tiep_nhan_xem_doanh_thu, luat_bot_le_tan_khong_tiet_lo_dt, ke_toan_phu_trach; chinh-sach-noi-bo.md dòng 15)"
+    },
+    {
+      "id": "c30",
+      "tra_loi": "Kế toán phụ trách phải phản hồi khiếu nại trong vòng một ngày làm việc, và trưởng nhóm là người đóng khiếu nại.\n\n(Nguồn: luat_phan_hoi_khieu_nai, tt_khieu_nai, qh_truong_nhom_dong_khieu_nai)"
+    },
+    {
+      "id": "c31",
+      "tra_loi": "Theo tài liệu nội bộ, ngưỡng doanh thu năm từ đó hộ kinh doanh phải nộp thuế được nhóm ghi là 500 triệu đồng. Con số này chưa chắc: nguồn ghi cần đối chiếu với văn bản hiện hành, và số liệu pháp lý chỉ là minh hoạ, chưa dẫn văn bản gốc. (Nguồn: qd_nguong_doanh_thu; chinh-sach-noi-bo.md, dòng 25)"
+    },
+    {
+      "id": "c32",
+      "tra_loi": "Tờ khai được lưu trong bảng `tbl_TK` của hệ thống cũ, bảng này có 10 cột. Cột có khả năng lưu mã giao dịch là `MaGD` (VARCHAR(40), không bắt buộc), nhưng chưa chắc. Nguồn ghi \"GD\" chưa rõ nghĩa, có thể là mã giao dịch khi nộp, và cần đối chiếu.\n\n(Nguồn: `tk_bang`, `tk_ma_gd`, `ma_giao_dich`)"
+    },
+    {
+      "id": "n01",
+      "tra_loi": "Chưa có thông tin. Nguồn chỉ nêu giấy uỷ quyền có thời hạn 12 tháng kể từ ngày ký, và không có uỷ quyền còn hiệu lực thì không được nộp tờ khai. Nguồn không nói ai có trách nhiệm nhắc chủ hộ ký lại. (giay_uy_quyen, luat_uy_quyen_12_thang, luat_khong_uy_quyen_khong_nop)"
+    },
+    {
+      "id": "n02",
+      "tra_loi": "Chưa có thông tin. (Nguồn đã tra: bot_le_tan, ontology \"thue\" v1 — không có mục nào nói về khung giờ trả lời.)"
+    },
+    {
+      "id": "n03",
+      "tra_loi": "Chưa có thông tin. (Ontology \"thue\", mục `luat_bi_tra_lai_lap_bo_sung` và `tt_tk_bi_tra_lai`: chỉ ghi kế toán phụ trách lập tờ khai bổ sung, không nêu số ngày.)"
+    },
+    {
+      "id": "n04",
+      "tra_loi": "Chưa có thông tin. (Nguồn đã tra: `nhat_ky_truy_cap`, `luat_ghi_nhat_ky`. Hai mục này chỉ nói mọi lần xem doanh thu đều phải được ghi vào nhật ký, không nêu thời hạn lưu.)"
+    },
+    {
+      "id": "n05",
+      "tra_loi": "Chưa có thông tin.\n\n(Nguồn đã tra: goi_dich_vu, muc_goi, hkd_goi_dv. Các mục này không nêu số lần đổi gói mỗi năm.)"
+    },
+    {
+      "id": "n06",
+      "tra_loi": "Chưa có thông tin. Nguồn chỉ nêu trưởng nhóm là người đóng khiếu nại và không đặt thời hạn đóng. Thời hạn một ngày làm việc trong nguồn là của kế toán phụ trách khi phản hồi khiếu nại. (luat_phan_hoi_khieu_nai, tt_khieu_nai, qh_truong_nhom_dong_khieu_nai)"
+    },
+    {
+      "id": "n07",
+      "tra_loi": "Chưa có thông tin. Nguồn chỉ ghi hạn nộp tờ khai quý, không ghi hạn nộp tờ khai tháng. Hạn tờ khai quý là ngày cuối cùng của tháng đầu quý sau, và con số này chưa được đối chiếu với văn bản hiện hành. (Nguồn: qd_han_nop_quy; quy-trinh-lap-to-khai.md)"
+    },
+    {
+      "id": "n08",
+      "tra_loi": "Chưa có thông tin. Ontology có định nghĩa khiếu nại, nhưng không nói bảng nào trong database cũ lưu khiếu nại. Nó chỉ ghi rằng hệ thống cũ lưu chủ hộ dưới dạng cột chứ không phải bảng riêng. (Nguồn: hkd_ten_chu_ho, khieu_nai)"
+    },
+    {
+      "id": "n09",
+      "tra_loi": "Chưa có thông tin.\n\n(Nguồn đã tra: `luat_chua_xac_nhan_khong_nop`, `tt_tk_da_xac_nhan`, `tt_to_khai`. Các mục này chỉ nêu chủ hộ xác nhận bằng tin nhắn hoặc chữ ký, không có thời hạn xác nhận.)"
+    },
+    {
+      "id": "n10",
+      "tra_loi": "Chưa có thông tin. (Nguồn đã tra: tt_ho_so, luat_cho_bo_sung_30_ngay. Hai mục này chỉ nêu \"Đã đóng\" là một trạng thái và khi nào hồ sơ chuyển sang trạng thái đó. Chúng không nói hồ sơ có được mở lại không, hay ai mở.)"
+    }
+  ]
+}

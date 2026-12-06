@@ -15,7 +15,12 @@ dependencies = [
   "openai>=3.60.0",
   "argon2-cffi>=25.1.0",
   "itsdangerous>=2.2.0",
+  "rdflib>=7",
 ]
+
+[project.optional-dependencies]
+# Nhãn NLI chạy trên máy (studio/nli.py). Không cài thì ứng dụng chạy như cũ, nút gắn nhãn ẩn.
+nli = ["transformers>=4.44", "torch>=2.4", "sentencepiece>=0.2", "protobuf>=5"]
 
 [project.scripts]
 onto-mcp = "studio.mcp_server:main"
@@ -29,7 +34,11 @@ build-backend = "hatchling.build"
 packages = ["studio"]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "pyshacl>=0.26",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

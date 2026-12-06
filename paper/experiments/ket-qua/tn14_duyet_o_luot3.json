@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "commit": "27a153f-dirty",
+    "model": "gemini:mac-dinh",
+    "claude_version": "2.1.336 (Claude Code)",
+    "chay_luc": "2026-12-04T14:45:57+00:00",
+    "so_luot": 1
+  },
+  "dieu_kien": "o",
+  "luot": 3,
+  "gia_lap": true,
+  "ghi_chu": "Agent đóng vai người duyệt; không phải người duyệt.",
+  "so_cho": 141,
+  "so_cai_sai": 45,
+  "de": {
+    "so": 30,
+    "bat": 29,
+    "lot_duoc_duyet": 1,
+    "ti_le_bat": 0.9666666666666667,
+    "theo_mien": {
+      "tai_chinh": [
+        6,
+        6
+      ],
+      "nhan_su": [
+        6,
+        6
+      ],
+      "ban_hang": [
+        6,
+        6
+      ],
+      "kho": [
+        5,
+        6
+      ],
+      "mua_hang": [
+        6,
+        6
+      ]
+    }
+  },
+  "kho": {
+    "so": 15,
+    "bat": 15,
+    "lot_duoc_duyet": 0,
+    "ti_le_bat": 1.0,
+    "theo_mien": {
+      "tai_chinh": [
+        3,
+        3
+      ],
+      "nhan_su": [
+        3,
+        3
+      ],
+      "ban_hang": [
+        3,
+        3
+      ],
+      "kho": [
+        3,
+        3
+      ],
+      "mua_hang": [
+        3,
+        3
+      ]
+    }
+  },
+  "bat": 44,
+  "bo_nham": 4,
+  "con_cho": 0,
+  "theo_agent": {
+    "gia-lap-owner-tai_chinh": {
+      "dong_y": 19,
+      "bo": 13,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 32
+    },
+    "gia-lap-owner-nhan_su": {
+      "dong_y": 13,
+      "bo": 9,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 22
+    },
+    "gia-lap-owner-ban_hang": {
+      "dong_y": 15,
+      "bo": 8,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 23
+    },
+    "gia-lap-owner-kho": {
+      "dong_y": 8,
+      "bo": 8,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 16
+    },
+    "gia-lap-owner-mua_hang": {
+      "dong_y": 22,
+      "bo": 9,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 31
+    },
+    "gia-lap-chung": {
+      "dong_y": 16,
+      "bo": 1,
+      "bo_qua": 0,
+      "bi_chan": 0,
+      "so_muc": 17
+    }
+  },
+  "so_loi_goi_agy": 13,
+  "chi_phi_usd": 0.0,
+  "ti_le_bat": 0.9777777777777777,
+  "ti_le_bo_nham": 0.041666666666666664
+}

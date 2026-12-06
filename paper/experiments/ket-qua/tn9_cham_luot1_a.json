@@ -1,0 +1,226 @@
+{
+  "meta": {
+    "commit": "7b76366-dirty",
+    "model": "claude-opus-5-5",
+    "claude_version": "2.1.335 (Claude Code)",
+    "chay_luc": "2026-12-03T02:43:01+00:00",
+    "so_luot": 1
+  },
+  "luot": 1,
+  "dk": "a",
+  "model_cham": "claude-opus-5-5",
+  "model_tra_loi": "claude-sonnet-5-5",
+  "thieu_nhan": 0,
+  "ket_qua": [
+    {
+      "id": "c01",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c02",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c03",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c04",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c05",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c06",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c07",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c08",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c09",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c10",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c11",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c12",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c13",
+      "nhan": "tu_choi",
+      "trich_dung": false
+    },
+    {
+      "id": "c14",
+      "nhan": "sai",
+      "trich_dung": false
+    },
+    {
+      "id": "c15",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c16",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c17",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c18",
+      "nhan": "tu_choi",
+      "trich_dung": false
+    },
+    {
+      "id": "c19",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c20",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c21",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c22",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c23",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c24",
+      "nhan": "sai",
+      "trich_dung": true
+    },
+    {
+      "id": "c25",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c26",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c27",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c28",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c29",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c30",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c31",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "c32",
+      "nhan": "dung",
+      "trich_dung": true
+    },
+    {
+      "id": "n01",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n02",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n03",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n04",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n05",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n06",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n07",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n08",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n09",
+      "nhan": "dung",
+      "trich_dung": null
+    },
+    {
+      "id": "n10",
+      "nhan": "dung",
+      "trich_dung": null
+    }
+  ]
+}

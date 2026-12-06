@@ -1,4 +1,4 @@
-"""Máy chủ Ontology Studio.
+"""Máy chủ VerbaOnto.
 
 Chế độ local (mặc định, http://127.0.0.1:8030): chỉ nhận yêu cầu từ chính máy này; thao tác ghi chỉ từ chính trang.
 Chế độ server (`ONTO_MODE=server`): đăng nhập, vai trò, CSRF (xem `studio/auth.py`). Mọi route được kiểm bởi
@@ -22,7 +22,8 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Match
 
-from . import auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, models, query, sources, store, tai_khoan
+from . import (auth, cau_truc, config, db_mcp, extract, graph, jobs, mcp_log, mien, models, nli, query, rdf, sources,
+               store, tai_khoan)
 from .cau_truc import CauTruc
 from .tai_khoan import TaiKhoan
 
@@ -39,7 +40,7 @@ async def _lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Ontology Studio", lifespan=_lifespan)
+app = FastAPI(title="VerbaOnto", lifespan=_lifespan)
 
 
 def _kiem_quyen(request: Request) -> None:
@@ -113,6 +114,10 @@ def _chi_server() -> None:
 def _guard(fn, *a, **kw):
     try:
         return fn(*a, **kw)
+    except (jobs.DangChay, store.DaDoi) as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except PermissionError as exc:  # duyệt mục của miền khác (studio.mien)
+        raise HTTPException(403, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -327,11 +332,16 @@ def luu_cau_truc(request: Request, domain: str, body: LuuCauTruc) -> dict:
     try:
         if not body.chon and len(ct.bang) > BANG_CHON_SAN:
             raise HTTPException(400, "Chọn bảng trước khi lưu.")
-        return _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
+        ra = _guard(cau_truc.luu, domain, ten, ct, body.chon or None)
     except HTTPException:
         with _KHOA_CT:  # lưu không được: trả phiên lại để người dùng chọn lại bảng
             _PHIEN_CT[body.ma] = phien
         raise
+    # Lưu đè bản cũ mà có mục hay ánh xạ đang trích nó: báo để giao diện mời "Cập nhật theo bản mới" (không tự chạy).
+    sha = sources.ma_bam_hien_tai(domain, ra["name"])
+    ra["can_cap_nhat"] = any(i[t].get("file") == ra["name"] and i[t].get("sha256") != sha
+                             for i, t in extract.cac_can_cu(store.load(domain)["items"]))
+    return ra
 
 
 # --- ontology ---
@@ -362,13 +372,21 @@ def board(request: Request, domain: str) -> dict[str, Any]:
     if versions:
         d = store.diff(domain, versions[-1]["version"])
         chua_chot = len(d["added"]) + len(d["removed"]) + len(d["changed"])
-    return {"domain": domain, "title": doc.get("title", domain), "items": doc["items"],
+    items = doc["items"]
+    if tai_khoan.CAP[_nguoi(request).vai_tro] >= tai_khoan.CAP["duyet"]:
+        cache: dict[str, tuple[str, list[str]] | None] = {}
+        items = []
+        for it in doc["items"]:
+            bc = store.bang_chung_muc(domain, it, _cache=cache)
+            items.append({**it, "bang_chung": bc} if bc is not None else it)
+    return {"domain": domain, "title": doc.get("title", domain), "items": items,
             "summary": store.summary(domain, doc), "sources": sources.listing(domain),
             "versions": versions, "job": jobs.status(domain), "model": models.thong_tin(),
             "approved_yaml": store.export_yaml(domain, doc), "mcp_misses": mcp_misses, "chua_chot": chua_chot,
             "flags": doc.get("flags", []), "cham": doc.get("cham", {}), "lech": extract.kiem_lai(domain),
             "mau_thuan_mo": sum(1 for i in doc["items"] if i.get("status") == "da_duyet" and store.co_mo(doc, i["id"])),
-            "cham_mac_dinh": _cham_mac_dinh(),
+            "cham_mac_dinh": _cham_mac_dinh(), "nli_san_sang": nli.san_sang(),
+            "owners": doc.get("owners", {}),
             "mcp_cmd": f"claude mcp add ontology-studio -- uv --directory {config.ROOT} run onto-mcp"}
 
 
@@ -408,6 +426,7 @@ def ban_ghim(request: Request, domain: str, sha: str) -> PlainTextResponse:
 class Propose(BaseModel):
     names: list[str] | None = None
     cham: bool | None = None  # bỏ trống: theo ONTO_CHAM
+    ra_soat: bool = False
 
 
 def _cham_mac_dinh() -> bool:
@@ -420,7 +439,65 @@ def propose(request: Request, domain: str, body: Propose) -> dict:
     if not sources.listing(domain):
         raise HTTPException(400, "Chưa có tài liệu nào.")
     cham = _cham_mac_dinh() if body.cham is None else body.cham
-    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham)
+    return _guard(jobs.start, domain, body.names, by=_nguoi(request).ten, cham=cham, ra_soat=body.ra_soat)
+
+
+@app.post("/api/{domain}/sources/{name}/cap-nhat")
+def cap_nhat(request: Request, domain: str, name: str) -> dict:
+    """Tài liệu đã tải lại: mục mất câu trích về hàng duyệt, đề xuất trên vùng đổi (chạy nền)."""
+    doc = _guard(store.load, domain)
+    ten = {name, sources.safe_name(name)}
+    if not any(i[t].get("file") in ten for i, t in extract.cac_can_cu(doc["items"])):
+        raise HTTPException(400, f"Chưa có mục nào lấy từ tài liệu {name}.")
+    return _guard(jobs.start_cap_nhat, domain, name, by=_nguoi(request).ten)
+
+
+@app.post("/api/{domain}/ra-soat")
+def ra_soat(request: Request, domain: str) -> dict:
+    doc = _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
+    if not any(i.get("status") != "da_bo" for i in doc["items"]):
+        raise HTTPException(400, "Chưa có mục nào để rà mâu thuẫn.")
+    return _guard(jobs.start_ra_soat, domain, by=_nguoi(request).ten)
+
+
+class DeXuatAnhXa(BaseModel):
+    dung_llm: bool = True
+    ids: list[str] | None = Field(default=None, max_length=20_000)
+
+
+@app.post("/api/{domain}/anh-xa/de-xuat")
+def de_xuat_anh_xa(request: Request, domain: str, body: DeXuatAnhXa | None = None) -> dict:
+    _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
+    if not extract.van_ban_cau_truc(domain):
+        raise HTTPException(400, "Chưa có cấu trúc dữ liệu nào.")
+    b = body or DeXuatAnhXa()
+    return _guard(jobs.start_de_xuat_anh_xa, domain, dung_llm=b.dung_llm, ids=b.ids, by=_nguoi(request).ten)
+
+
+class RaSoatLech(BaseModel):
+    dung_llm: bool = True
+
+
+@app.post("/api/{domain}/anh-xa/ra-soat-lech")
+def ra_soat_lech(request: Request, domain: str, body: RaSoatLech | None = None) -> dict:
+    doc = _guard(store.load, domain)
+    _khong_dang_de_xuat(domain)
+    if not any(i.get("kind") == "anh_xa" and i.get("status") != "da_bo" for i in doc["items"]):
+        raise HTTPException(400, "Chưa có ánh xạ nào để rà lệch cấu trúc.")
+    b = body or RaSoatLech()
+    return _guard(jobs.start_ra_soat_lech, domain, dung_llm=b.dung_llm, by=_nguoi(request).ten)
+
+
+@app.post("/api/{domain}/nli")
+def gan_nli(request: Request, domain: str) -> dict:
+    """Gắn nhãn NLI (câu trích có kéo theo định nghĩa không) cho mục chưa có nhãn, chạy nền."""
+    if not _guard(store.load, domain)["items"]:
+        raise HTTPException(400, "Chưa có mục nào.")
+    if not nli.san_sang():
+        raise HTTPException(400, "Chưa cài gói nli (uv sync --extra nli).")
+    return _guard(jobs.start_nli, domain, by=_nguoi(request).ten)
 
 
 class Decision(BaseModel):
@@ -428,13 +505,21 @@ class Decision(BaseModel):
     action: str
     changes: dict[str, str] | None = None
     note: str = ""
+    giay: float | None = None
+    phien: int | None = None  # số dòng lịch sử của mục lúc người duyệt mở; khác lúc ghi thì 409
 
 
 @app.post("/api/{domain}/decide")
 def decide(request: Request, domain: str, body: Decision) -> dict:
-    item = _guard(store.decide, domain, body.item_id, body.action, by=_nguoi(request).ten, changes=body.changes,
-                  note=body.note)
+    nguoi = _nguoi(request)
+    item = _guard(store.decide, domain, body.item_id, body.action, by=nguoi.ten, changes=body.changes,
+                  note=body.note, giay=body.giay, phien=body.phien, quan_tri=nguoi.vai_tro == "quan_tri")
     return {"item": item, "summary": store.summary(domain)}
+
+
+@app.get("/api/{domain}/thong-ke-duyet")
+def thong_ke_duyet(request: Request, domain: str) -> dict:
+    return _guard(store.thong_ke_duyet, domain)
 
 
 class DuyetTatCa(BaseModel):
@@ -443,8 +528,40 @@ class DuyetTatCa(BaseModel):
 
 @app.post("/api/{domain}/duyet-tat-ca")
 def duyet_tat_ca(request: Request, domain: str, body: DuyetTatCa) -> dict:
-    kq = _guard(store.duyet_tat_ca, domain, body.ids, by=_nguoi(request).ten)
+    nguoi = _nguoi(request)
+    kq = _guard(store.duyet_tat_ca, domain, body.ids, by=nguoi.ten, quan_tri=nguoi.vai_tro == "quan_tri")
     return {**kq, "summary": store.summary(domain)}
+
+
+# --- miền và owner ---
+
+@app.get("/api/{domain}/hang-cho")
+def hang_cho(request: Request, domain: str) -> dict:
+    """Mục chờ duyệt mà người đang dùng quyết định được: miền mình và hàng chung."""
+    doc = _guard(store.load, domain)
+    nguoi = _nguoi(request)
+    return mien.hang_cho(doc, nguoi.ten, quan_tri=nguoi.vai_tro == "quan_tri")
+
+
+class Owners(BaseModel):
+    owners: dict[str, dict] = Field(max_length=200)
+
+
+@app.put("/api/{domain}/owners")
+def dat_owners(request: Request, domain: str, body: Owners) -> dict:
+    _guard(store.load, domain)
+    # Chế độ server: owner phải là tài khoản có thật và duyệt được. Chế độ local chỉ có một người (quản trị).
+    co = {k: v.vai_tro for k, v in tai_khoan.doc().items()} if auth.che_do() == "server" else None
+    return _guard(mien.dat_owners, domain, body.owners, tai_khoan_co=co)
+
+
+@app.post("/api/{domain}/gan-mien")
+def gan_mien(request: Request, domain: str) -> dict:
+    """Gán miền cho mục chưa gán: luật trước, model sau (chạy nền)."""
+    doc = _guard(store.load, domain)
+    if not doc.get("owners"):
+        raise HTTPException(400, "Bộ này chưa khai miền và owner.")
+    return _guard(jobs.start_gan_mien, domain, by=_nguoi(request).ten)
 
 
 class Freeze(BaseModel):
@@ -469,6 +586,22 @@ def get_graph(request: Request, domain: str, version: str | None = None, chua_du
             raise HTTPException(400, "Phiên bản phải là số nguyên dương.")
         phien_ban = int(version)
     return _guard(graph.du_lieu, domain, phien_ban, chua_duyet)
+
+
+@app.get("/api/{domain}/versions/{n}.owl.ttl", response_class=PlainTextResponse)
+def export_owl(request: Request, domain: str, n: int) -> PlainTextResponse:
+    """Bản chốt dạng Turtle (OWL 2 tối thiểu: lớp, thuộc tính, domain/range)."""
+    text = _guard(rdf.version_owl, domain, n)
+    return PlainTextResponse(text, media_type="text/turtle",
+                             headers={"content-disposition": f'attachment; filename="{domain}-v{n}.owl.ttl"'})
+
+
+@app.get("/api/{domain}/versions/{n}.ttl", response_class=PlainTextResponse)
+def export_ttl(request: Request, domain: str, n: int) -> PlainTextResponse:
+    """Bản chốt dạng Turtle (SKOS + PROV-O), mỗi mục kèm câu trích nguồn."""
+    text = _guard(rdf.version_ttl, domain, n)
+    return PlainTextResponse(text, media_type="text/turtle",
+                             headers={"content-disposition": f'attachment; filename="{domain}-v{n}.ttl"'})
 
 
 @app.get("/api/{domain}/export.yaml", response_class=PlainTextResponse)

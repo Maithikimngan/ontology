@@ -26,7 +26,7 @@ def test_cross_site_write_blocked(c):
 
 
 def test_full_flow(c, monkeypatch):
-    assert "Ontology Studio" in c.get("/").text
+    assert "VerbaOnto" in c.get("/").text
     assert c.post("/api/domains", json={"domain": "thue", "title": "Thuế hộ"}, headers=SAME).status_code == 200
     up = c.post("/api/thue/sources", files=[("files", ("quy dinh.md", "Bot không bao giờ tự nộp tờ khai.\n".encode()))],
                 headers=SAME)
@@ -485,3 +485,68 @@ def test_khong_doi_tai_lieu_khi_dang_de_xuat(c, monkeypatch):
     assert c.post("/api/ban/sources", files=f, headers=SAME).status_code == 409
     assert c.delete("/api/ban/sources/a.md", headers=SAME).status_code == 409
     assert c.post("/api/ban/cau-truc/luu", json={"ma": "x", "chon": []}, headers=SAME).status_code == 409
+
+
+def test_api_ra_soat_409(c, monkeypatch):
+    from studio import jobs
+    c.post("/api/domains", json={"domain": "ban"}, headers=SAME)
+    monkeypatch.setitem(jobs._STATE, "ban", {"state": "dang_chay", "started_at": "x", "message": "", "by": "po"})
+    assert c.post("/api/ban/ra-soat", json={}, headers=SAME).status_code == 409
+    assert c.post("/api/ban/propose", json={}, headers=SAME).status_code == 400  # chưa có tài liệu
+    sources.add("ban", "a.md", "Một câu đủ dài để đọc.\n".encode())
+    assert c.post("/api/ban/propose", json={}, headers=SAME).status_code == 409
+
+
+def test_api_ra_soat_va_jobs_start_kem_ra_soat(c, monkeypatch, data):
+    from studio import jobs
+    c.post("/api/domains", json={"domain": "ra-soat"}, headers=SAME)
+    assert c.post("/api/ra-soat/ra-soat", json={}, headers=SAME).status_code == 400  # chưa có mục nào
+    c.post("/api/ra-soat/sources", files=[
+        ("files", ("a.md", "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5.\n".encode())),
+        ("files", ("b.md", "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10.\n".encode())),
+    ], headers=SAME)
+
+    def cho():
+        for _ in range(100):
+            b = c.get("/api/ra-soat").json()
+            if b["job"]["state"] != "dang_chay":
+                return b
+            time.sleep(0.05)
+        raise AssertionError("việc nền không xong")
+
+    thu_tu: list[str] = []
+
+    def runner_gop(prompt: str) -> str:
+        if "CÁC MỤC TRONG LÔ" in prompt:
+            thu_tu.append("ra_soat")
+            return json.dumps({"conflicts": []})
+        if "CÁC MỤC CẦN KIỂM" in prompt:
+            thu_tu.append("cham")
+            return json.dumps({"verdicts": [{"id": "han_5", "ok": True}, {"id": "han_10", "ok": True}]})
+        thu_tu.append("propose")
+        return json.dumps({"items": [
+            {"id": "han_5", "kind": "luat", "name": "Hạn ngày 5", "definition": "Chậm nhất ngày 5.",
+             "file": "a.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 5."},
+            {"id": "han_10", "kind": "luat", "name": "Hạn ngày 10", "definition": "Chậm nhất ngày 10.",
+             "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10."},
+        ]})
+
+    jobs.start("ra-soat", runner=runner_gop, by="po", ra_soat=True, cham=True, cham_runner=runner_gop)
+    cho()
+    assert thu_tu == ["propose", "ra_soat", "cham"]
+    last_job = json.loads((data / "ra-soat" / "last_job.json").read_text(encoding="utf-8"))
+    assert last_job["ra_soat"] == {"lo": 1, "co_moi": 0, "co_ke_thua": 0, "bi_loai": 0}
+
+    # Chạy riêng POST /api/{domain}/ra-soat phát hiện cặp mâu thuẫn.
+    monkeypatch.setattr(extract, "run_claude", lambda p: json.dumps({"conflicts": [
+        {"id": "han_5", "file": "b.md", "quote": "Chủ hộ gửi hoá đơn chậm nhất vào ngày 10.", "note": "ngày 10"}
+    ]}))
+    r = c.post("/api/ra-soat/ra-soat", json={}, headers=SAME)
+    assert r.status_code == 200
+    b = cho()
+    assert "1 cờ mới" in b["job"]["message"]
+    assert {f["item"] for f in b["flags"]} == {"han_5", "han_10"}
+    assert all(f["by"] == "ra-soat" for f in b["flags"])
+    last_job = json.loads((data / "ra-soat" / "last_job.json").read_text(encoding="utf-8"))
+    assert last_job["ra_soat"]["co_moi"] == 1
+

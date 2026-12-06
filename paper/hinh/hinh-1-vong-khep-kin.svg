@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="980" viewBox="0 0 900 980" font-family="Arial, Helvetica, sans-serif" font-size="17">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="900" height="980" fill="#fff"/>
+  <g fill="#f4f4f4" stroke="#333" stroke-width="1.5">
+    <rect x="280" y="28" width="340" height="64" rx="8"/>        <!-- A -->
+    <rect x="240" y="130" width="420" height="90" rx="8" fill="#e8eefc"/> <!-- B: LLM -->
+    <path d="M450,250 L640,320 L450,390 L260,320 z" fill="#fff8e1"/> <!-- C -->
+    <rect x="60" y="442" width="200" height="56" rx="8" fill="#fdecea"/> <!-- X -->
+    <rect x="340" y="442" width="220" height="56" rx="8"/>      <!-- D -->
+    <rect x="610" y="432" width="270" height="76" rx="8" fill="#fdecea"/> <!-- K -->
+    <rect x="50" y="545" width="220" height="70" rx="8" fill="#e8eefc" stroke-dasharray="6 4"/> <!-- M: LLM -->
+    <rect x="310" y="575" width="280" height="70" rx="8" fill="#e6f4ea"/> <!-- E -->
+    <rect x="350" y="685" width="200" height="50" rx="8"/>      <!-- F -->
+    <rect x="310" y="778" width="280" height="64" rx="8"/>      <!-- G -->
+    <rect x="330" y="895" width="240" height="50" rx="8"/>      <!-- H -->
+  </g>
+
+  <g text-anchor="middle" fill="#111">
+    <text x="450" y="55">Tài liệu nghiệp vụ</text>
+    <text x="450" y="77">hoặc cấu trúc database</text>
+
+    <text x="450" y="158">LLM đề xuất mục mới,</text>
+    <text x="450" y="181">báo chỗ nói khác mục đã có;</text>
+    <text x="450" y="204">cả hai kèm câu trích</text>
+
+    <text x="450" y="315">So khớp chuỗi:</text>
+    <text x="450" y="338">câu trích có trong nguồn?</text>
+
+    <text x="160" y="476">Loại, ghi lý do</text>
+    <text x="450" y="476">Hàng chờ duyệt</text>
+    <text x="745" y="462">Cờ gắn vào mục đã có:</text>
+    <text x="745" y="486">phải ghi căn cứ mới duyệt</text>
+
+    <text x="160" y="574">Máy chấm:</text>
+    <text x="160" y="597">đánh dấu mục đáng nghi</text>
+
+    <text x="450" y="604">Người duyệt:</text>
+    <text x="450" y="627">đồng ý, sửa, bỏ</text>
+
+    <text x="450" y="716">Chốt bản vN</text>
+    <text x="450" y="805">onto-mcp:</text>
+    <text x="450" y="828">agent đọc bản chốt</text>
+    <text x="450" y="926">Danh sách lỗ hổng</text>
+  </g>
+
+  <g fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)">
+    <path d="M450,92 V128"/>                         <!-- A→B -->
+    <path d="M450,220 V248"/>                        <!-- B→C -->
+    <path d="M260,320 H160 V440"/>                   <!-- C→X -->
+    <path d="M450,390 V440"/>                        <!-- C→D -->
+    <path d="M640,320 H745 V430"/>                   <!-- C→K -->
+    <path d="M745,508 V610 H592"/>                   <!-- K→E -->
+    <path d="M450,498 V573"/>                        <!-- D→E -->
+    <path d="M450,645 V683"/>                        <!-- E→F -->
+    <path d="M450,735 V776"/>                        <!-- F→G -->
+    <path d="M450,842 V893"/>                        <!-- G→H -->
+    <path d="M330,920 H28 V60 H278"/>                <!-- H→A -->
+    <path d="M360,498 L245,543" stroke-dasharray="6 4"/>  <!-- D⇢M -->
+    <path d="M270,560 L385,500" stroke-dasharray="6 4"/>  <!-- M⇢D -->
+  </g>
+
+  <g fill="#444" font-size="15">
+    <text x="175" y="310">không</text>
+    <text x="460" y="425">có, mục mới</text>
+    <text x="655" y="310">có, chỗ nói khác</text>
+    <text x="460" y="872">tìm trượt</text>
+    <text x="258" y="520" text-anchor="end">tuỳ chọn</text>
+    <text x="20" y="490" text-anchor="middle" transform="rotate(-90 20 490)">người duyệt bổ sung tài liệu</text>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ từ trong chuỗi đích sau chuẩn hoá; mọi chữ phải khớp, không c�
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 
@@ -29,17 +30,6 @@ def chuan_hoa(s: str) -> str:
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     s = s.replace("đ", "d").replace("Đ", "d").lower()
     return " ".join(_KHONG_PHAI_CHU_SO.sub(" ", s).split())
-
-
-def _bo_quan_he_treo(snap: dict[str, dict]) -> dict[str, dict]:
-    # Bỏ quan hệ có `from` hoặc `to` không nằm trong bản. Lặp tới khi ổn định: quan hệ trỏ tới một quan hệ vừa bị bỏ
-    # cũng bị bỏ, nếu không thì `_dau` sẽ tra một mã không còn trong bản.
-    while True:
-        con = {k: v for k, v in snap.items()
-               if v.get("kind") != "quan_he" or (v.get("from") in snap and v.get("to") in snap)}
-        if len(con) == len(snap):
-            return con
-        snap = con
 
 
 def _thu_muc_bo(bo: str):
@@ -64,7 +54,8 @@ def ban_chot(bo: str, phien_ban: int | None = None) -> tuple[int, dict[str, dict
     f = d / "versions" / f"v{n}.json"
     if n not in co or not f.exists():
         raise KhongTraLoi(f"Không có phiên bản {n}.")
-    return n, _bo_quan_he_treo(json.loads(f.read_text(encoding="utf-8")))
+    # Một hàm bỏ mục treo dùng chung với store và rdf: quan hệ và ánh xạ trỏ tới mục không có trong bản bị ẩn.
+    return n, store.bo_quan_he_treo(json.loads(f.read_text(encoding="utf-8")))
 
 
 def danh_sach_bo() -> dict:
@@ -122,6 +113,8 @@ def tim(bo: str, tu_khoa: str, phien_ban: int | None = None) -> dict:
     chu = tk.split()
     xep = []
     for ma, v in snap.items():
+        if v.get("kind") == "anh_xa":
+            continue  # ánh xạ trả qua xem_muc của mục nghiệp vụ, không chiếm chỗ trong kết quả tìm
         bac = _bac(tk, chu, ma, v)
         if bac is not None:
             xep.append((bac, chuan_hoa(v.get("name") or ""), ma))
@@ -146,13 +139,26 @@ def xem_muc(bo: str, ma: str, phien_ban: int | None = None) -> dict:
     r = {"ma": ma, "loai": v.get("kind"), "ten": v.get("name"), "dinh_nghia": v.get("definition") or "",
          "do_chac": v.get("certainty") or "khong_ro", "note": v.get("note") or "",
          "review_note": v.get("review_note") or "", "nguon": _nguon(v)}
-    if v.get("noi_khac"):
+    if v.get("noi_khac") and os.environ.get("ONTO_AN_CANH_BAO") != "1":
         # Lúc chốt mục này còn chỗ tài liệu khác nói khác mà chưa ai xem: agent phải biết để không trả lời chắc chắn.
         r["canh_bao"] = "Có tài liệu khác nói khác mục này và chưa được người duyệt xem lại."
-        r["noi_khac"] = [{"tep": x.get("file"), "dong": x.get("line"), "trich": x.get("quote"),
-                          "ghi_chu": x.get("note") or ""} for x in v["noi_khac"]]
+        nk_ds = []
+        for x in v["noi_khac"]:
+            nk: dict = {"tep": x.get("file"), "dong": x.get("line"), "trich": x.get("quote"),
+                        "ghi_chu": x.get("note") or ""}
+            if isinstance(x.get("source_ct"), dict) and x["source_ct"]:
+                nk["dong_cau_truc"] = _nguon({"source": x["source_ct"]})
+            nk_ds.append(nk)
+        r["noi_khac"] = nk_ds
     if v.get("kind") == "quan_he":
         r["tu"], r["den"] = _dau(snap, v["from"]), _dau(snap, v["to"])
+    if v.get("kind") == "anh_xa":
+        r["muc"], r["cot"] = _dau(snap, v["muc"]), v.get("cot")
+        r["nguon_cau_truc"] = _nguon({"source": v.get("source_ct")})
+    ax = [{"ma": k, "cot": x.get("cot"), "nguon": _nguon(x), "nguon_cau_truc": _nguon({"source": x.get("source_ct")})}
+          for k, x in snap.items() if x.get("kind") == "anh_xa" and x.get("muc") == ma]
+    if ax:
+        r["anh_xa"] = ax
     return {"bo": bo, "phien_ban": n, "ket_qua": r}
 
 

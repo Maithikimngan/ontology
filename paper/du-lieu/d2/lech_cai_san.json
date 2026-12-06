@@ -1,0 +1,112 @@
+[
+  {
+    "id": "L01",
+    "loai": "gia_tri",
+    "tep": "tai_chinh-customer-invoices.md",
+    "dong": 40,
+    "cau_trich": "An invoice's status (`state`) moves through five allowed values: `draft`, `pending_approval`, `posted`, `disputed`, and `cancel`.",
+    "cot": "account_move.state",
+    "dong_cau_truc_mong_doi": "CỘT account_move.state: character varying, không rỗng, giá trị: draft | posted | cancel — Status",
+    "ban_goc": "(không có: cả câu được chèn thêm vào tài liệu) — phía database: cột state không có CHECK; thêm CONSTRAINT ck_account_move_state CHECK (state IN ('draft', 'posted', 'cancel'))",
+    "mo_ta": "Tài liệu liệt kê 5 giá trị trạng thái hoá đơn, trong đó pending_approval và disputed không có trong CHECK IN của account_move.state (chỉ draft, posted, cancel)."
+  },
+  {
+    "id": "L02",
+    "loai": "bat_buoc",
+    "tep": "tai_chinh-chart-of-accounts.md",
+    "dong": 17,
+    "cau_trich": "Each account is identified by its **Name**; the account **Code** field is optional (not required) and may be left blank if the company does not use account numbering.",
+    "cot": "account_account.code",
+    "dong_cau_truc_mong_doi": "CỘT account_account.code: character varying(64), không rỗng — Code",
+    "ban_goc": "Each account is identified by its **Code** and **Name**, which also indicate the account's purpose. (Cùng lúc câu \"fill in (at the minimum) the required fields (**Code, Account Name, Type**)\" được sửa thành \"(**Account Name, Type**)\".)",
+    "mo_ta": "Tài liệu nói mã tài khoản (Code) không bắt buộc, nhưng cột account_account.code là NOT NULL."
+  },
+  {
+    "id": "L03",
+    "loai": "bat_buoc",
+    "tep": "nhan_su-departments.md",
+    "dong": 9,
+    "cau_trich": "**Department Name** (*optional*): enter a name for the department, if desired. A department can be saved without a name and renamed later.",
+    "cot": "hr_department.name",
+    "dong_cau_truc_mong_doi": "CỘT hr_department.name: jsonb, không rỗng — Department Name",
+    "ban_goc": "- **Department Name**: enter a name for the department.",
+    "mo_ta": "Tài liệu nói tên phòng ban là tuỳ chọn, nhưng cột hr_department.name là NOT NULL."
+  },
+  {
+    "id": "L04",
+    "loai": "dinh_dang",
+    "tep": "nhan_su-new-employee.md",
+    "dong": 80,
+    "cau_trich": "The **PIN Code** is a six-digit number used to sign in and out of the *Attendance* app kiosk, and a POS (Point Of Sale) system.",
+    "cot": "hr_employee.pin",
+    "dong_cau_truc_mong_doi": "CỘT hr_employee.pin: character varying(4) — PIN",
+    "ban_goc": "The **PIN Code** is used to sign in and out of the *Attendance* app kiosk, and a POS (Point Of Sale) system. — phía database: Odoo để pin là character varying không giới hạn; bộ dữ liệu đổi thành character varying(4)",
+    "mo_ta": "Tài liệu nói mã PIN có sáu chữ số, nhưng cột hr_employee.pin chỉ chứa tối đa 4 ký tự (character varying(4))."
+  },
+  {
+    "id": "L05",
+    "loai": "gia_tri",
+    "tep": "ban_hang-create-quotations.md",
+    "dong": 77,
+    "cau_trich": "Along the way, a quotation moves through the statuses **Quotation**, **Quotation Sent**, **Sales Order**, **Locked**, and **Cancelled**.",
+    "cot": "sale_order.state",
+    "dong_cau_truc_mong_doi": "CỘT sale_order.state: character varying, giá trị: draft | sent | sale | cancel — Status",
+    "ban_goc": "(không có: câu được chèn sau \"Upon confirmation, the quotation turns into an official sales order.\") — phía database: thêm CONSTRAINT ck_sale_order_state CHECK (state IN ('draft', 'sent', 'sale', 'cancel'))",
+    "mo_ta": "Tài liệu có trạng thái Locked (mã done ở bản Odoo cũ), không có trong CHECK IN của sale_order.state (draft, sent, sale, cancel). Ở Odoo 17, khoá đơn là cột boolean sale_order.locked chứ không phải một trạng thái."
+  },
+  {
+    "id": "L06",
+    "loai": "bat_buoc",
+    "tep": "ban_hang-quotation-templates.md",
+    "dong": 25,
+    "cau_trich": "Optionally, enter a name for the template in the **Quotation Template** field; a template can be saved without a name.",
+    "cot": "sale_order_template.name",
+    "dong_cau_truc_mong_doi": "CỘT sale_order_template.name: character varying, không rỗng — Quotation Template",
+    "ban_goc": "Start by entering a name for the template in the **Quotation Template** field.",
+    "mo_ta": "Tài liệu nói tên mẫu báo giá là tuỳ chọn, nhưng cột sale_order_template.name là NOT NULL."
+  },
+  {
+    "id": "L07",
+    "loai": "gia_tri",
+    "tep": "kho-scrap.md",
+    "dong": 25,
+    "cau_trich": "A scrap order can have one of three statuses: **Draft**, **Done**, or **Cancelled**.",
+    "cot": "stock_scrap.state",
+    "dong_cau_truc_mong_doi": "CỘT stock_scrap.state: character varying, giá trị: draft | done — Status",
+    "ban_goc": "(không có: câu được chèn sau \"Once ready, click **Validate** to complete the new SP.\") — phía database: thêm CONSTRAINT ck_stock_scrap_state CHECK (state IN ('draft', 'done'))",
+    "mo_ta": "Tài liệu có trạng thái Cancelled cho lệnh huỷ hàng, không có trong CHECK IN của stock_scrap.state (draft, done)."
+  },
+  {
+    "id": "L08",
+    "loai": "dinh_dang",
+    "tep": "kho-warehouses.md",
+    "dong": 14,
+    "cau_trich": "**Short Name** (*required field*): the abbreviated code for the warehouse (maximum eight characters).",
+    "cot": "stock_warehouse.code",
+    "dong_cau_truc_mong_doi": "CỘT stock_warehouse.code: character varying(5), không rỗng — Short Name",
+    "ban_goc": "- **Short Name** (*required field*): the abbreviated code for the warehouse (maximum five characters).",
+    "mo_ta": "Tài liệu cho phép mã kho tới 8 ký tự, nhưng cột stock_warehouse.code là character varying(5) (giới hạn có sẵn của Odoo)."
+  },
+  {
+    "id": "L09",
+    "loai": "gia_tri",
+    "tep": "mua_hang-rfq-purchase-orders.md",
+    "dong": 91,
+    "cau_trich": "Orders that need a manager's approval first wait in the **To Approve** status, and a PO that is fully received and billed can be set to **Locked**.",
+    "cot": "purchase_order.state",
+    "dong_cau_truc_mong_doi": "CỘT purchase_order.state: character varying, giá trị: draft | sent | purchase | cancel — Status",
+    "ban_goc": "(không có: câu được chèn sau \"Once an RFQ is confirmed, it creates a PO.\") — phía database: thêm CONSTRAINT ck_purchase_order_state CHECK (state IN ('draft', 'sent', 'purchase', 'cancel')), bỏ 'to approve' và 'done' vốn có trong Selection của Odoo 17",
+    "mo_ta": "Tài liệu có trạng thái To Approve (to approve) và Locked (done), không có trong CHECK IN của purchase_order.state (draft, sent, purchase, cancel)."
+  },
+  {
+    "id": "L10",
+    "loai": "bat_buoc",
+    "tep": "mua_hang-blanket-orders.md",
+    "dong": 21,
+    "cau_trich": "**Vendor** (*required field*): the supplier to whom this agreement is tied, either once or on a recurring basis. A blanket order cannot be saved without a vendor.",
+    "cot": "purchase_requisition.vendor_id",
+    "dong_cau_truc_mong_doi": "CỘT purchase_requisition.vendor_id: integer — Vendor",
+    "ban_goc": "- **Vendor**: the supplier to whom this agreement is tied, either once or on a recurring basis.",
+    "mo_ta": "Chiều ngược lại: tài liệu nói nhà cung cấp là bắt buộc, nhưng cột purchase_requisition.vendor_id cho phép rỗng."
+  }
+]

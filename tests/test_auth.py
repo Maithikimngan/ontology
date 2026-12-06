@@ -135,13 +135,15 @@ def test_bang_quyen_dung_spec():
               ("POST", "/api/dang-xuat")]:
         assert q[k] is None, k
     for k in [("GET", "/api/phien"), ("GET", "/api/domains"), ("GET", "/api/{domain}"),
-              ("GET", "/api/{domain}/graph"), ("GET", "/api/{domain}/diff"), ("GET", "/api/{domain}/export.yaml"),
+              ("GET", "/api/{domain}/thong-ke-duyet"), ("GET", "/api/{domain}/graph"),
+              ("GET", "/api/{domain}/diff"), ("GET", "/api/{domain}/export.yaml"),
               ("GET", "/api/cau-truc/ket-noi")]:
         assert q[k] == "xem", k
     for k in [("POST", "/api/{domain}/sources"), ("DELETE", "/api/{domain}/sources/{name}"),
-              ("POST", "/api/{domain}/propose"), ("POST", "/api/{domain}/decide"), ("POST", "/api/{domain}/versions"),
+              ("POST", "/api/{domain}/propose"), ("POST", "/api/{domain}/ra-soat"),
+              ("POST", "/api/{domain}/decide"), ("POST", "/api/{domain}/versions"),
               ("POST", "/api/{domain}/cau-truc/file"), ("POST", "/api/{domain}/cau-truc/luu"),
-              ("POST", "/api/{domain}/duyet-tat-ca")]:
+              ("POST", "/api/{domain}/duyet-tat-ca"), ("POST", "/api/{domain}/nli")]:
         assert q[k] == "duyet", k
     for k in [("POST", "/api/domains"), ("POST", "/api/{domain}/cau-truc/ket-noi/{ten}")]:
         assert q[k] == "quan_tri", k
@@ -160,7 +162,7 @@ def _route_hien_co():
 
 
 def _dien(path: str) -> str:
-    gia_tri = {"domain": "thue", "name": "khong-co.md", "ten": "muc-tieu", "path": "fonts.css"}
+    gia_tri = {"domain": "thue", "name": "khong-co.md", "ten": "muc-tieu", "path": "fonts.css", "n": "1"}
     return re.sub(r"\{(\w+)(?::\w+)?\}", lambda m: gia_tri.get(m.group(1), "x"), path)
 
 
@@ -223,8 +225,11 @@ def test_cookie_insecure(server, monkeypatch):
 def test_cookie_sua_mot_ky_tu(server):
     v, h = _phien("xem1")
     assert server.get("/api/domains", headers=h).status_code == 200
+    b64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
     for i in (0, len(v) // 2, len(v) - 1):
-        doi = v[:i] + ("A" if v[i] != "A" else "B") + v[i + 1:]
+        # Lật bit cao nhất của ký tự base64: ký tự cuối của chuỗi không đệm có vài bit thấp chỉ để đệm, đổi "B" thành
+        # "A" ở đó không đổi byte nào sau khi giải mã (test cũ hỏng ngẫu nhiên khoảng 1/3 lần vì vậy).
+        doi = v[:i] + (b64[b64.index(v[i]) ^ 32] if v[i] in b64 else "A") + v[i + 1:]
         assert server.get("/api/domains", headers={"cookie": f"{auth.COOKIE}={doi}"}).status_code == 401, i
 
 

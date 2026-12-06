@@ -1,0 +1,37 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix os:   <urn:onto:vocab#> .
+
+# Mỗi khái niệm: đúng một tên không rỗng, thuộc một bản chốt, có ít nhất một câu trích làm nguồn.
+os:ConceptShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ; sh:minLength 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:class os:Excerpt ] ;
+    sh:property [ sh:path os:conflictingExcerpt ; sh:class os:Excerpt ] ;
+    sh:property [ sh:path os:mapsTo ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path skos:inScheme ; sh:minCount 1 ; sh:class skos:ConceptScheme ] .
+
+# Quan hệ: đúng một đầu đi, một đầu đến; đầu là khái niệm hoặc quan hệ khác. Có tên, thuộc bản chốt, có câu trích.
+os:RelationShape a sh:NodeShape ;
+    sh:targetClass os:Relation ;
+    sh:property [ sh:path os:from ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:class skos:Concept ] [ sh:class os:Relation ] ) ] ;
+    sh:property [ sh:path os:to ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:class skos:Concept ] [ sh:class os:Relation ] ) ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype rdf:langString ; sh:minLength 1 ] ;
+    sh:property [ sh:path skos:inScheme ; sh:minCount 1 ; sh:class skos:ConceptScheme ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ; sh:class os:Excerpt ] ;
+    sh:property [ sh:path os:conflictingExcerpt ; sh:class os:Excerpt ] .
+
+# Câu trích: đúng một tệp và một câu trích, đều là chuỗi không rỗng. Mã băm không bắt buộc (bản chốt trước khi có mã
+# băm không có), nhưng có thì phải là SHA-256 dạng hex thường. Dòng, nếu có, là số nguyên ≥ 1.
+os:ExcerptShape a sh:NodeShape ;
+    sh:targetClass os:Excerpt ;
+    sh:property [ sh:path os:file ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path os:quote ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path os:sha256 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path os:line ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] .

@@ -2,7 +2,7 @@
 
 **Mai Thị Kim Ngân**
 Quantum – AI – Cybersecurity Institute (QACI), FPT Corporation, Thành phố Hồ Chí Minh, Việt Nam
-nganmtk2@fpt.com
+maithikimngan88@gmail.com
 
 Bản thảo paper nghiên cứu, tiếng Việt. Mô tả mã ở commit `db0e599` của `github.com/Maithikimngan/ontology`.
 
@@ -330,7 +330,7 @@ thống đó dựng. `[chưa có số liệu]`
 - B2 xét theo mã. Hai mục cùng nghĩa khác mã cùng tồn tại; một mục mới khác nghĩa mà trùng mã với mục cũ bị bỏ qua.
 - Mỗi lời gọi model chỉ thấy một khối, nên mâu thuẫn giữa hai tài liệu ở hai khối khác nhau khó được model phát hiện.
 - Phép "so hai bản" chỉ xét tên, định nghĩa và hai đầu quan hệ; đổi riêng mức chắc chắn hay ghi chú không hiện ra.
-- Ứng dụng chỉ chạy đúng với một tiến trình. Đầu ra là YAML riêng, chưa xuất OWL.
+- Ứng dụng chỉ chạy đúng với một tiến trình. Đầu ra là YAML riêng; bản chốt xuất được SKOS và một tệp OWL tối thiểu (lớp, thuộc tính, domain/range), không có tiên đề.
 - Thuộc tính không có trường trỏ tới thực thể chủ; hệ thống đoán chủ từ ghi chú của model.
 
 **Mối đe doạ tới tính hợp lệ của đánh giá dự kiến.**
